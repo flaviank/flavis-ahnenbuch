@@ -3,7 +3,11 @@
 Was sich für Nutzer geändert hat, das Neueste zuerst.
 
 ## Noch nicht veröffentlicht
+
+## 1.1 (25.12.2026)
+- Karte mit Zeitstrahl: Auf Knopfdruck („Jahre“) zeigt die Karte ruhig, wie viele Leute in welchem Jahr lebten, auch zum Abspielen. Bei langen Vorläufen startet der Zeitstrahl im Hauptbereich, ältere Jahre lassen sich links aufklappen.
 - Sparen mit Unteragents: Auf Wunsch gibt der Agent große Fleißarbeit an ein günstigeres Modell weiter und prüft die Funde selbst. Er fragt dich einmal, wenn die erste große Aufgabe ansteht.
+- Schärfere Vorschaubilder der Beispielfamilie in der Anleitung.
 
 ## 1.0 (25.12.2026)
 Erste Version.

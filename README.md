@@ -2,7 +2,7 @@
 
 Flavis Ahnenbuch hilft dir, mit deinem KI-Programm deine Vorfahren zu finden und die Ergebnisse schön anzusehen.
 
-![Fächer mit der erfundenen Beispielfamilie](bilder/kreis.jpg)
+![Fächer mit der erfundenen Beispielfamilie](bilder/kreis.png)
 
 - **Forschen:** Dein Agent sucht in Quellen, liest alte Dokumente und hält fest, was belegt ist und was nur vermutet. Grundlage ist der Skill [ancestor-helper](https://github.com/LifeGood-acc/ancestor-helper).
 - **Speichern:** Personen, Quellen und offene Fragen liegen in einer SQLite-Datenbank auf deinem Computer.

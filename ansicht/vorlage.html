@@ -78,21 +78,29 @@ h1{font-size:27px;font-style:italic}
 .keys.when,.year .keys.level{display:none}.year .keys.when{display:flex}
 .when .sure{--mix:62%}.when .guess{--mix:32%}.when .off{--mix:8%}
 #kinfo small{display:block;font-size:13px}
-#kall{pointer-events:auto;font-size:14px;min-height:32px;background:var(--card);box-shadow:var(--shade);color:var(--ink)}
-#kall:hover{background:var(--soft)}
-#kyears[aria-expanded=true]{background:var(--main);color:var(--on)}
-#years{height:88px;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:8px}
-#years svg{position:absolute;left:0;top:24px;width:100%;height:42px}
-#years path{vector-effect:non-scaling-stroke;stroke:var(--bg);stroke-width:.75}
-#years p{position:absolute;left:0;top:0;margin:0;font-size:13px;color:var(--dim)}.year #years p{display:none}
-#years div{position:absolute;left:0;right:0;top:66px;border-top:1px solid var(--line)}
-#years span{position:absolute;top:1px;font-size:12px;color:var(--dim);transform:translateX(-50%)}
-#years span:first-child{transform:none}
-#years i{position:absolute;top:20px;height:47px;width:2px;margin-left:-1px;background:var(--main)}
-#years b{position:absolute;top:-3px;padding:2px 12px;border-radius:99px;background:var(--main);color:var(--on);font-weight:500;font-size:14px;line-height:1.45;white-space:nowrap;transform:translateX(-50%)}
-#years b.rest{transform:translateX(-100%)}
-@media(prefers-reduced-motion:reduce){.cell{transition:none}}
-@media(max-width:560px){#years span:nth-child(even){display:none}nav{max-width:calc(100vw - 12px)}nav button{padding:4px clamp(4px,1.7vw,9px);font-size:clamp(11.5px,3.3vw,13px)}}
+#kall,#mall{pointer-events:auto;font-size:14px;min-height:32px;background:var(--card);box-shadow:var(--shade);color:var(--ink)}
+#kall:hover,#mall:hover{background:var(--soft)}
+#kyears[aria-expanded=true],#myears[aria-expanded=true]{background:var(--main);color:var(--on)}
+#years,#mstrip{height:88px;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:8px;position:relative}
+#years svg,#mstrip svg{position:absolute;left:0;top:24px;width:100%;height:42px}
+#years path,#mstrip path{vector-effect:non-scaling-stroke;stroke:var(--bg);stroke-width:.75}
+#years p,#mstrip p{position:absolute;left:0;top:0;margin:0;font-size:13px;color:var(--dim)}.year #years p,.year #mstrip p{display:none}
+#years div,#mstrip div{position:absolute;left:0;right:0;top:66px;border-top:1px solid var(--line)}
+#years span,#mstrip span{position:absolute;top:1px;font-size:12px;color:var(--dim);transform:translateX(-50%)}
+#years span:first-child,#mstrip span:first-child{transform:none}
+#years i,#mstrip i{position:absolute;top:20px;height:47px;width:2px;margin-left:-1px;background:var(--main)}
+#years b,#mstrip b{position:absolute;top:-3px;padding:2px 12px;border-radius:99px;background:var(--main);color:var(--on);font-weight:500;font-size:14px;line-height:1.45;white-space:nowrap;transform:translateX(-50%)}
+#years b.start,#mstrip b.start{transform:none}
+#years b.rest,#mstrip b.rest{transform:translateX(-100%)}
+#myearbar{display:flex;align-items:center;gap:10px}
+#mstrip{flex:1;min-width:0}
+#mrange{flex:none;min-height:30px;margin-top:6px;padding:3px 10px;font-size:12px;background:var(--soft);color:var(--dim);white-space:nowrap}
+#mrange:hover{background:var(--line);color:var(--ink)}
+#mplay{flex:none;width:40px;height:40px;min-height:40px;margin-top:6px;padding:0;font-size:14px;line-height:1;background:var(--card);box-shadow:var(--shade);color:var(--ink)}
+#mplay:hover{background:var(--soft)}
+#mplay[aria-pressed=true]{background:var(--main);color:var(--on)}
+@media(prefers-reduced-motion:reduce){.cell,.spot,.here{transition:none}}
+@media(max-width:560px){#years span:nth-child(even),#mstrip span:nth-child(even){display:none}nav{max-width:calc(100vw - 12px)}nav button{padding:4px clamp(4px,1.7vw,9px);font-size:clamp(11.5px,3.3vw,13px)}}
 /* Karte */
 :root{--sea:light-dark(#dfe8e6,#10171a);--land:light-dark(#faf9f4,#242a25);--edge:light-dark(#cfd2c5,#454d45);--flow:light-dark(#cbdad9,#182327);--none:light-dark(#b9bdb2,#858a83)}
 #globe{background:var(--sea)}#atlas{position:absolute;inset:0;width:100%;height:100%}
@@ -100,14 +108,16 @@ h1{font-size:27px;font-style:italic}
 #atlas text{text-anchor:middle}#atlas .off{opacity:0}
 #towns{pointer-events:none}#towns>*{transition:opacity .25s}
 .town{font:14px var(--serif);fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:3.5px;stroke-linejoin:round}
-.spot{cursor:pointer;outline:none}.spot text{font:500 13px system-ui,sans-serif;fill:var(--ink);pointer-events:none}
+.spot{cursor:pointer;outline:none;transition:opacity .28s}.spot text{font:500 13px system-ui,sans-serif;fill:var(--ink);pointer-events:none}
+.spot.idle{opacity:.1}.spot.idle:hover{opacity:.55}
+.spot.guess .rim{stroke:var(--dim);stroke-width:1.25;stroke-dasharray:2 2}
 .spot .grip{fill:transparent}.spot .rim{fill:var(--card)}.spot path{stroke:var(--card);stroke-width:1}.spot:hover .rim,.spot.on .rim{fill:var(--ink)}.spot:focus-visible .rim{fill:var(--ink);stroke:var(--main);stroke-width:3}
-#minfo{margin:0;color:var(--dim);font-size:15px;line-height:1.5}#minfo b{font-weight:400;margin-right:.3em}#minfo button{pointer-events:auto;font-size:14px}
+#minfo{margin:0;color:var(--dim);font-size:15px;line-height:1.5}#minfo b{font-weight:400;margin-right:.3em}#minfo small{display:block;font-size:13px}#minfo button{pointer-events:auto;font-size:14px}
 #mlines button{display:flex;align-items:center;gap:7px;min-height:28px;padding:0 6px;background:none;font-size:13px;color:var(--dim)}#mlines button:hover,#mlines [aria-pressed=true]{color:var(--ink)}
 #mlines.some [aria-pressed=false]{opacity:.5}#mlines{gap:0 8px}
 .ln.none{--c:var(--none)}#mlines .none{margin:0 7px 0 6px}
 #credit{margin:0;font-size:11px;color:var(--dim)}
-.here{display:flex;gap:10px;align-items:baseline}.here .link{font:400 17px/1.3 var(--serif);color:var(--ink);text-decoration:none}.here .link:hover{text-decoration:underline}.here .vague{font-style:italic}.here small{display:block;font-size:13px;line-height:1.4}
+.here{display:flex;gap:10px;align-items:baseline;transition:opacity .2s}.here.past{opacity:.42}.here .link{font:400 17px/1.3 var(--serif);color:var(--ink);text-decoration:none}.here .link:hover{text-decoration:underline}.here .vague{font-style:italic}.here small{display:block;font-size:13px;line-height:1.4}
 /* Baum */
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
 #world svg{position:absolute;overflow:visible;left:0;top:0;width:1px;height:1px}
@@ -219,17 +229,18 @@ nav{position:fixed;left:26px;bottom:26px;z-index:21}
 aside{position:absolute;right:22px;top:80px;bottom:26px;width:352px;z-index:4}
 .head{position:absolute;left:28px;top:76px;z-index:2;display:flex;align-items:start;gap:16px}
 /* --floor: Oberkante der Leisten, --rise: Höhe des offenen Jahresreglers */
-#kreis,#karte{--floor:84px;--rise:0px}#kreis.timeline{--rise:98px}
-#years{position:absolute;left:28px;right:calc(28px + var(--side));bottom:var(--floor);z-index:2}
+#kreis,#karte{--floor:84px;--rise:0px}#kreis.timeline{--rise:98px}#karte.timeline{--rise:108px}
+#years,#myearbar{position:absolute;left:28px;right:calc(28px + var(--side));bottom:var(--floor);z-index:2}
+#myearbar{padding:6px 14px 2px 10px;border-radius:16px;background:color-mix(in oklab,var(--card) 88%,transparent);box-shadow:var(--shade)}
 #credit{position:absolute;left:calc((100% - var(--side))/2);transform:translateX(-50%);bottom:5px;white-space:nowrap;z-index:2}#karte .keys{background:color-mix(in oklab,var(--card) 88%,transparent)}
 .keys{position:fixed;left:calc((100% - var(--side))/2);transform:translateX(-50%);bottom:calc(var(--floor) + var(--rise));flex-wrap:nowrap;white-space:nowrap;padding:1px 14px;border-radius:99px;background:var(--bg)}
 #personen,#forschung,#dokumente{position:absolute;inset:0 var(--side) 0 0;overflow:auto;padding:88px 28px 110px}
 body:not([data-view=kreis],[data-view=karte]) header::before{content:'';position:absolute;inset:0 var(--side) -14px 0;z-index:-1;background:linear-gradient(var(--bg) 72%,transparent)}
 }
 @media(min-width:901px) and (max-width:1540px){.tools{bottom:84px}#kreis{--floor:142px}}
-@media(min-width:1251px){#karte .tools{bottom:26px}}@media(min-width:901px) and (max-width:1250px){#karte{--floor:142px}}
+@media(min-width:1271px){#karte .tools{bottom:26px}}@media(min-width:901px) and (max-width:1270px){#karte{--floor:142px}}
 @media(min-width:901px) and (max-width:1100px){#kreis .tools button,nav button{padding:4px 10px}}
-@media(min-width:901px) and (max-height:560px){#years,#kyears{display:none}#kreis.timeline{--rise:0px}}
+@media(min-width:901px) and (max-height:560px){#years,#kyears,#myearbar,#myears{display:none}#kreis.timeline,#karte.timeline{--rise:0px}}
 @media(max-width:900px){
 body{height:auto;padding:0 16px 90px}
 header{flex-wrap:wrap;padding:16px 0}
@@ -238,7 +249,8 @@ nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:21}
 #kreis,#baum,#karte{display:flex;flex-direction:column}.head{order:-2}.tools{order:-1}
 .find{flex:1 1 240px;max-width:380px}
 .stage{position:relative;height:66vh;margin:0 -16px}#disc{height:min(66vh,76vw)}
-#years{position:relative;margin:14px 0 8px}
+#years,#myearbar{position:relative;margin:14px 0 8px}
+#karte.timeline #globe{height:clamp(220px,42vh,400px)}#karte.timeline #myearbar{margin:10px 0 4px}
 .tools{width:fit-content;max-width:100%;flex-wrap:wrap;border-radius:24px;margin:10px auto}
 /* Details am Handy: fahren von unten über die Seite, wie in Karten-Apps */
 aside{position:fixed;left:0;right:0;bottom:0;z-index:30;max-height:46vh;max-height:46dvh;padding:0 20px 24px;border-radius:22px 22px 0 0;overscroll-behavior:contain;box-shadow:0 -6px 30px #0003,0 90px 0 var(--card);animation:rise .28s cubic-bezier(.2,.8,.2,1);transition:transform .22s ease-out,max-height .25s ease-out}
@@ -274,10 +286,11 @@ body.lift{padding-bottom:70vh}
 <div class="tools low"><label>Vorfahren <select id="up"><option>1<option>2<option selected>3<option>4<option>5<option>6</select></label><label>Nachkommen <select id="down"><option>0<option>1<option selected>2<option>3<option>4</select></label><button id="minus" aria-label="Verkleinern">−</button><button id="plus" aria-label="Vergrößern">+</button><button id="fit">Einpassen</button><button id="home" title="Zur Ausgangsperson"></button></div>
 </section>
 <section id="karte" hidden>
-<div class="head"><p id="minfo" role="status"></p></div>
+<div class="head"><p id="minfo" role="status"></p><button id="mall" hidden>Alle Jahre</button></div>
 <div id="globe" class="stage"><canvas id="ground" aria-hidden="true"></canvas><svg id="atlas" role="group" aria-label="Karte der Familienorte"><g id="spots"></g><g id="towns" aria-hidden="true"></g></svg><div id="mtip" class="tip" hidden></div></div>
+<div id="myearbar" class="low" hidden><button id="mplay" type="button" aria-label="Abspielen" aria-pressed="false" title="Abspielen (Leertaste)">▶</button><button id="mrange" type="button" hidden></button><div id="mstrip" role="slider" tabindex="0" aria-label="Jahr auf der Karte wählen"></div></div>
 <ul class="keys" id="mlines" aria-label="Linien"></ul>
-<div class="tools low"><button id="mminus" aria-label="Verkleinern">−</button><button id="mplus" aria-label="Vergrößern">+</button><button id="mfit">Einpassen</button><button id="mworld">Welt</button></div>
+<div class="tools low"><button id="mminus" aria-label="Verkleinern">−</button><button id="mplus" aria-label="Vergrößern">+</button><button id="mfit">Einpassen</button><button id="mworld">Welt</button><button id="myears" aria-expanded="false" aria-controls="myearbar" title="Orte nach Jahr aufleuchten lassen">Jahre</button></div>
 <p id="credit">Natural Earth · GeoNames · heutige Grenzen</p>
 </section>
 <section id="personen" hidden>
@@ -978,6 +991,8 @@ const visits = new Map();                                               // Perso
 for (const e of D.events) for (const id of e.persons) if (P.has(id)) { const o = TOWN.get(e.place); o.events.push([id, e]); o.people.add(id); add(visits, id, o); }
 const mapped = id => of(visits, id).filter(o => o.y != null);
 let town = null, only = 0, grown = '', tops = [], spots = [], labels = [], turning = 0, home = null, drawnAt = 0;
+let mYear = null, mTimeline = false, mStrip = null, mPlay = 0, mPlayAt = 0, mPlayPos = 0, mLinesKey = '', mFull = false;
+const aliveAt = (id, y) => { const k = state(id, y); return k === 'sure' || k === 'guess' ? k : ''; };
 const MAP = board($('globe'), () => ask(), () => fitMap(), NEAREST, 2);
 const ask = () => { turning ||= requestAnimationFrame(paint); };         // höchstens einmal je Bild zeichnen
 
@@ -1049,7 +1064,8 @@ function draw(n) {
   const parts = sums.map((s, i) => [s, i]).filter(p => p[0]), g = svg('g', { class: 'spot', role: 'button', tabindex: 0, 'aria-label': `${called(n)}, ${crowd(n.who.size)}` }); let a = -Math.PI / 2;
   g.append(svg('circle', { r: n.r + 7, class: 'grip' }), svg('circle', { r: n.r + 2, class: 'rim' }));
   for (const [s, i] of parts) { const b = a + s / n.who.size * 2 * Math.PI, c = i ? hue(i) : 'var(--none)'; g.append(parts.length === 1 ? svg('circle', { r: n.r, fill: c }) : svg('path', { fill: c, d: `M0 0L${at(n.r, a)}A${arc(n.r, a, b)}Z` })); a = b; }
-  if (n.who.size > 1) g.append(svg('text', { y: '.35em' }, String(n.who.size)));
+  n.num = n.who.size > 1 ? svg('text', { y: '.35em' }, String(n.who.size)) : null;
+  if (n.num) g.append(n.num);
   g.onclick = () => { if (!MAP.moved) press(n); };
   g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(n); } };
   g.onpointermove = e => hint(n, e); g.onpointerleave = () => { $('mtip').hidden = true; };
@@ -1074,7 +1090,7 @@ function paint() {
   for (const n of spots) {
     const k = n.since ? Math.min(1, (t - n.since) / 320) : 1, e = 1 - (1 - k) ** 3, gx = n.from ? n.from[0] + (n.x - n.from[0]) * e : n.x, gy = n.from ? n.from[1] + (n.y - n.from[1]) * e : n.y;
     if (k < 1) busy = true; n.sx = x + gx * z; n.sy = y + gy * z;
-    n.el.setAttribute('transform', `translate(${n.sx.toFixed(1)} ${n.sy.toFixed(1)})`); n.el.style.opacity = n.from ? 1 : e;
+    n.el.setAttribute('transform', `translate(${n.sx.toFixed(1)} ${n.sy.toFixed(1)})`); if (mYear == null) n.el.style.opacity = n.from ? 1 : e;
     n.seen = n.sx > -40 && n.sx < W + 40 && n.sy > -40 && n.sy < H + 40; n.el.style.display = n.tag.style.display = n.seen ? '' : 'none';
     n.el.classList.toggle('on', town ? n.towns.some(o => o.id === town) : n.who.has(cur) && cur !== start);
     if (n.seen) boxes.push([n.sx - n.r - 2, n.sy - n.r - 2, n.sx + n.r + 2, n.sy + n.r + 2]);
@@ -1098,6 +1114,7 @@ function paint() {
     sheet.fillText(l.s, l.town ? sx + (l.side ? -1 : 1) * (l.w / 2 + 5) : sx, sy + 4); if (l.town) { sheet.beginPath(); sheet.arc(sx, sy, 2, 0, 7); sheet.fill(); }
   }
   sheet.globalAlpha = 1;
+  if (mYear != null) paintTime(true);
   if (busy) ask();
 }
 
@@ -1129,6 +1146,130 @@ function seek(id, always) {
   if (always || !list.some(o => { const sx = MAP.x + o.x * MAP.z, sy = MAP.y + o.y * MAP.z; return sx > f.x && sx < f.x + f.w && sy > 60 && sy < f.y + f.h; })) fly(target(around(list), 160));
 }
 
+function mapSummary() {
+  const all = pedigree(start).lines, own = id => !only || lineOf(id) === all[only - 1], away = D.people.filter(p => own(p.id) && !mapped(p.id).length);
+  const awayBtn = away.length ? [el('br'), el('button', { className: 'link', onclick: () => { town = OPEN; write(); show(); dock(true); } }, `${away.length} ohne Punkt auf der Karte`)] : [];
+  if (mYear == null) {
+    const here = D.people.filter(p => own(p.id) && mapped(p.id).length), sites = [...TOWN.values()].filter(o => o.y != null && [...o.people].some(own)).length;
+    return $('minfo').replaceChildren(el('b', {}, String(here.length)), `${here.length === 1 ? 'Person' : 'Personen'} an ${count(sites, 'Ort', 'Orten')}`, ...awayBtn);
+  }
+  const activePeople = new Set(), guessed = new Set(), undated = new Set(); let activePlaces = 0;
+  for (const o of TOWN.values()) {
+    if (o.y == null) continue; let hit = false;
+    for (const id of o.people) {
+      if (!own(id)) continue;
+      const k = state(id, mYear);
+      if (k === 'blank') { undated.add(id); continue; }
+      if (k === 'sure' || k === 'guess') { hit = true; activePeople.add(id); if (k === 'guess') guessed.add(id); }
+    }
+    if (hit) activePlaces++;
+  }
+  const notes = [guessed.size && `davon ${guessed.size} geschätzt`, undated.size && `bei ${undated.size} fehlen die Jahre`].filter(Boolean);
+  $('minfo').replaceChildren(el('b', {}, String(mYear)), `· ${crowd(activePeople.size)} an ${count(activePlaces, 'Ort', 'Orten')}`, ...notes.length ? [el('small', {}, notes.join(' · '))] : [], ...awayBtn);
+}
+function mapTimeline(force = false) {
+  const key = start + '/' + only + '/' + (mFull ? 1 : 0); if (!force && key === mLinesKey && mStrip) return dockMapYears(); mLinesKey = key;
+  const all = pedigree(start).lines, own = id => !only || lineOf(id) === all[only - 1], rows = [];
+  for (const p of D.people) if (own(p.id) && mapped(p.id).length) { const s = lived(p.id); if (s) rows.push([s, lineOf(p.id)?.no || 0]); }
+  const box = $('mstrip'), rangeBtn = $('mrange'); mStrip = null;
+  if (rows.length < 2) { stopMapPlay(); mYear = null; rangeBtn.hidden = true; return dockMapYears(); }
+  const starts = rows.map(r => r[0].a).sort((p, q) => p - q), latest = Math.max(...rows.map(r => r[0].b));
+  const fullFrom = Math.floor(starts[0] / 50) * 50, to = NOW - latest < 40 ? NOW : Math.min(NOW, Math.max(latest, Math.ceil(latest / 50) * 50));
+  // Hauptbereich automatisch bestimmen: frühe Ausreißer erst bei genügend Daten und langem Vorlauf abtrennen
+  const p8 = starts[Math.floor(starts.length * .08)], coreCand = Math.floor(p8 / 50) * 50;
+  const hasEarlier = rows.length >= 25 && coreCand - fullFrom >= 150 && to - coreCand >= 100;
+  const from = hasEarlier && !mFull ? coreCand : fullFrom, earlier = hasEarlier ? starts.filter(y => y < coreCand).length : 0;
+  rangeBtn.hidden = !hasEarlier;
+  if (hasEarlier) {
+    rangeBtn.textContent = mFull ? `ab ${coreCand} ›` : `‹ ${starts[0]}`;
+    rangeBtn.title = mFull ? `Auf den Hauptbereich ab ${coreCand} zoomen` : `Alle Jahre ab ${starts[0]} zeigen (${count(earlier, 'frühere Person', 'frühere Personen')})`;
+    rangeBtn.setAttribute('aria-label', rangeBtn.title);
+  }
+  const span = Math.max(20, to - from), bin = Math.max(2, Math.min(20, Math.round(span / 80))), bins = Math.ceil(span / bin) + 1;
+  const sum = Array(bins).fill(0), layers = [], order = [...Array(all.length).keys()].map(i => i + 1).concat([0]);
+  for (const no of order) {
+    const mine = rows.filter(r => r[1] === no); if (!mine.length) continue; const low = sum.slice();
+    for (const [s] of mine) { if (s.b < from || s.a > to) continue; const lo = Math.max(0, Math.floor((s.a - from) / bin)), hi = Math.min(bins - 1, Math.floor((s.b - from) / bin)); for (let i = lo; i <= hi; i++) sum[i]++; }
+    layers.push([no, low, sum.slice()]);
+  }
+  const top = Math.max(1, ...sum), pt = (v, i) => `${i} ${(top - v).toFixed(2)}`;
+  const step = span <= 120 ? 20 : span <= 300 ? 50 : span <= 700 ? 100 : 200, axis = el('div');
+  const firstTick = Math.ceil(from / step) * step;
+  for (let y = firstTick; y <= to - step / 3; y += step) { const sp = el('span', {}, String(y)); sp.style.left = (y - from) / span * 100 + '%'; axis.append(sp); }
+  const first = hasEarlier && !mFull ? coreCand : starts[0];
+  mStrip = { from, to, first, span, line: el('i'), knob: el('b') };
+  box.replaceChildren(svg('svg', { viewBox: `0 0 ${bins - 1} ${top}`, preserveAspectRatio: 'none', 'aria-hidden': true }, ...layers.map(([no, low, high]) => svg('path', { fill: no ? hue(no) : 'var(--none)', d: `M${high.map(pt).join('L')}L${low.map(pt).reverse().join('L')}Z` }))),
+    axis, el('p', {}, 'Ziehen oder abspielen: Wer lebte wo?'), mStrip.line, mStrip.knob);
+  box.setAttribute('aria-valuemin', from); box.setAttribute('aria-valuemax', to);
+  if (mYear != null) mYear = Math.max(from, Math.min(to, mYear));
+  dockMapYears();
+}
+function dockMapYears() {
+  const on = mTimeline && !!mStrip;
+  $('myearbar').hidden = !on; $('myears').hidden = !mStrip; $('myears').setAttribute('aria-expanded', on); $('karte').classList.toggle('timeline', on);
+  if (!on) stopMapPlay();
+  paintTime();
+}
+function paintTime(quiet = false) {
+  const on = mYear != null && !!mStrip;
+  $('karte').classList.toggle('year', on); $('mall').hidden = !on;
+  for (const n of spots) {
+    if (!n.el) continue;
+    if (!on) {
+      n.el.classList.remove('idle', 'guess'); n.el.style.opacity = ''; n.tag.style.opacity = '';
+      if (n.num) n.num.textContent = String(n.who.size);
+      continue;
+    }
+    let sure = 0, guess = 0;
+    for (const id of n.who) { const k = aliveAt(id, mYear); if (k === 'sure') sure++; else if (k === 'guess') guess++; }
+    const alive = sure + guess, w = (sure + .6 * guess) / Math.max(1, n.who.size);
+    n.el.classList.toggle('idle', alive === 0);
+    n.el.classList.toggle('guess', alive > 0 && sure === 0);
+    n.el.style.opacity = alive > 0 ? Math.min(1, .28 + .72 * Math.sqrt(w)).toFixed(3) : '';
+    if (n.num) n.num.textContent = alive > 0 ? String(alive) : '';
+    n.tag.style.opacity = n.side < 0 ? '' : alive > 0 ? Math.min(1, .35 + .65 * Math.sqrt(w)).toFixed(3) : '0';
+  }
+  if (!quiet) mapSummary();
+  if (!mStrip) return;
+  const pct = on ? (mYear - mStrip.from) / mStrip.span : 1, x = pct * 100 + '%', box = $('mstrip');
+  mStrip.line.hidden = !on; mStrip.line.style.left = mStrip.knob.style.left = x;
+  mStrip.knob.className = on ? pct < .07 ? 'start' : pct > .93 ? 'rest' : '' : 'rest';
+  mStrip.knob.textContent = on ? mYear : 'alle Jahre';
+  box.setAttribute('aria-valuenow', on ? mYear : mStrip.to);
+  box.setAttribute('aria-valuetext', on ? `Jahr ${mYear}` : 'alle Jahre');
+}
+function stopMapPlay() {
+  if (!mPlay) return;
+  cancelAnimationFrame(mPlay); mPlay = 0; mPlayAt = 0;
+  const b = $('mplay'); b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Abspielen'); b.textContent = '▶';
+  if (town && town !== OPEN && view === 'karte') townCard();
+}
+function stepMapPlay(t) {
+  if (!mPlay || view !== 'karte' || !mStrip) return stopMapPlay();
+  if (!mPlayAt) mPlayAt = t;
+  const dt = Math.min(0.1, (t - mPlayAt) / 1000); mPlayAt = t;
+  const speed = Math.max(3, Math.min(20, mStrip.span / 28));
+  mPlayPos += dt * speed;
+  const next = Math.min(mStrip.to, Math.round(mPlayPos));
+  if (next !== mYear) { mYear = next; paintTime(); }
+  if (mPlayPos >= mStrip.to) return stopMapPlay();
+  mPlay = requestAnimationFrame(stepMapPlay);
+}
+function toggleMapPlay() {
+  if (mPlay) return stopMapPlay();
+  if (!mStrip) return;
+  if (!mTimeline) { mTimeline = true; dockMapYears(); }
+  if (mYear == null || mYear >= mStrip.to) { mYear = mStrip.first; mPlayPos = mStrip.first; } else mPlayPos = mYear;
+  paintTime();
+  const b = $('mplay'); b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', 'Anhalten'); b.textContent = '❚❚';
+  mPlayAt = 0; mPlay = requestAnimationFrame(stepMapPlay);
+}
+function setMapYear(y) {
+  stopMapPlay();
+  if (y != null) y = !mStrip || y >= mStrip.to ? null : Math.max(mStrip.from, Math.round(y));
+  if (y === mYear) return; mYear = y; paintTime();
+  if (town && town !== OPEN && view === 'karte') townCard();
+}
 function atlas() {
   const all = pedigree(start).lines; if (only > all.length) only = 0;
   if (!labels.length && ATLAS) {
@@ -1138,11 +1279,10 @@ function atlas() {
     for (const l of labels) l.a = 0;
   }
   grow();
-  const own = id => !only || lineOf(id) === all[only - 1], here = D.people.filter(p => own(p.id) && mapped(p.id).length), away = D.people.filter(p => own(p.id) && !mapped(p.id).length), sites = [...TOWN.values()].filter(o => o.y != null && [...o.people].some(own)).length;
-  $('minfo').replaceChildren(el('b', {}, String(here.length)), `${here.length === 1 ? 'Person' : 'Personen'} an ${count(sites, 'Ort', 'Orten')}`, ...away.length ? [el('br'), el('button', { className: 'link', onclick: () => { town = OPEN; write(); show(); dock(true); } }, `${away.length} ohne Punkt auf der Karte`)] : []);
   $('mlines').replaceChildren(...all.map((l, i) => { const b = el('button', { title: only === i + 1 ? 'Alle Linien zeigen' : 'Nur diese Linie zeigen', onclick: () => { only = only === i + 1 ? 0 : i + 1; atlas(); if (town) detail(); $('mlines').children[i].firstChild.focus(); } }, spot(l), l.name); b.setAttribute('aria-pressed', only === i + 1); return el('li', {}, b); }));
   if (D.people.some(p => mapped(p.id).length && !lineOf(p.id))) $('mlines').append(el('li', {}, el('i', { className: 'ln none', title: 'Verwandtschaft noch offen' }), 'Keine Linie'));
   $('mlines').classList.toggle('some', !!only);
+  mapTimeline();
   survey(); if (MAP.fitted) fitMap(); else paint();
 }
 
@@ -1152,8 +1292,9 @@ function townCard() {
   const box = $('detail'), line = pedigree(start).lines[only - 1], own = id => !line || lineOf(id) === line, when = e => year(e.date) ?? 9999; $('side').scrollTop = 0;
   const row = (id, events) => {
     const vague = events.filter(e => e.stand === 'hinweis').length, all = vague === events.length;
+    const k = mYear != null ? aliveAt(id, mYear) : null, past = mYear != null && !k;
     const text = [...new Set(events.map(e => [e.kind, date(e.date), e.text && `(${e.text})`, e.stand === 'hinweis' && !all && '(unsicher)'].filter(Boolean).join(' ')))];
-    return el('li', { className: 'here' }, lineOf(id) ? spot(lineOf(id)) : el('i', { className: 'ln none', title: 'Verwandtschaft noch offen' }), el('div', {}, go(id), el('small', {}, text.join(' · ')), vague && all ? el('small', { className: 'vague' }, 'Angaben unsicher') : ''));
+    return el('li', { className: past ? 'here past' : 'here' }, lineOf(id) ? spot(lineOf(id)) : el('i', { className: 'ln none', title: 'Verwandtschaft noch offen' }), el('div', {}, go(id), el('small', {}, text.join(' · ')), k === 'guess' ? el('small', { className: 'vague' }, `${mYear}: lebte wohl`) : vague && all ? el('small', { className: 'vague' }, 'Angaben unsicher') : ''));
   };
   if (town === OPEN) {
     const away = D.people.filter(p => own(p.id) && !mapped(p.id).length), vague = [...TOWN.values()].filter(o => o.y == null && [...o.people].some(own));
@@ -1165,8 +1306,24 @@ function townCard() {
   const towns = n ? n.towns : [TOWN.get(town)], events = new Map(); for (const o of towns) for (const [id, e] of o.events) if (own(id)) add(events, id, e);
   for (const l of events.values()) l.sort((a, b) => when(a) - when(b)); const rows = [...events].sort((a, b) => when(a[1][0]) - when(b[1][0]) || byBirth(a[0], b[0])), all = rows.flatMap(r => r[1].map(e => year(e.date))).filter(Boolean), from = Math.min(...all), to = Math.max(...all);
   const where = o => [o.now && o.now !== o.name && `heute ${o.now}`, o.area, o.land].filter(Boolean).join(', ');
+  const active = mYear != null ? rows.filter(r => aliveAt(r[0], mYear)).length : rows.length;
   box.replaceChildren(el('h2', {}, towns.map(o => o.name).join(' / ')), ...where(towns[0]) ? [el('p', { className: 'dim' }, where(towns[0]))] : [], ...towns.some(o => o.rough) ? [el('p', { className: 'dim' }, 'Lage nur ungefähr')] : [],
-    el('p', {}, crowd(rows.length) + (all.length ? `, ${from === to ? from : `${from} bis ${to}`}` : '')), el('ul', {}, ...rows.map(r => row(...r))));
+    el('p', {}, crowd(rows.length) + (all.length ? `, ${from === to ? from : `${from} bis ${to}`}` : '') + (mYear != null ? ` (${active} lebten ${mYear})` : '')), el('ul', {}, ...rows.map(r => row(...r))));
+}
+{
+  const box = $('mstrip'), to = e => { const r = box.getBoundingClientRect(); setMapYear(mStrip.from + Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * mStrip.span)); };
+  box.onpointerdown = e => { if (e.button || !mStrip) return; box.setPointerCapture(e.pointerId); to(e); };
+  box.onpointermove = e => { if (box.hasPointerCapture(e.pointerId)) to(e); };
+  box.onkeydown = e => {
+    if (!mStrip) return;
+    if (e.key === ' ') { e.preventDefault(); return toggleMapPlay(); }
+    const y = mYear ?? mStrip.to, k = { ArrowLeft: y - 1, ArrowDown: y - 1, ArrowRight: y + 1, ArrowUp: y + 1, PageDown: y - 10, PageUp: y + 10, Home: mStrip.from, End: mStrip.to, Escape: mStrip.to }[e.key];
+    if (k != null) { e.preventDefault(); setMapYear(k); }
+  };
+  $('mall').onclick = () => { setMapYear(null); box.focus({ preventScroll: true }); };
+  $('mplay').onclick = toggleMapPlay;
+  $('mrange').onclick = () => { stopMapPlay(); mFull = !mFull; mapTimeline(true); if (town && town !== OPEN) townCard(); };
+  $('myears').onclick = () => { mTimeline = !mTimeline; if (!mTimeline) { stopMapPlay(); mYear = null; } dockMapYears(); if (MAP.fitted) fitMap(); else paint(); if (town && town !== OPEN) townCard(); };
 }
 $('globe').addEventListener('pointerdown', () => cancelAnimationFrame(gliding)); $('globe').addEventListener('wheel', () => cancelAnimationFrame(gliding), { passive: true });
 $('globe').addEventListener('click', e => { if (risen() && !MAP.moved && !e.target.closest('.spot')) setTimeout(() => { if (!MAP.moved) dock(false); }, 340); });
@@ -1256,6 +1413,7 @@ function show() {
   $('title').textContent = all.length ? 'Familie ' + all.join(' & ') : 'Stammbaum';
   $('khome').hidden = cur === start && mid === start; $('home').hidden = cur === start;
   if (P.has(start)) $('khome').textContent = $('home').textContent = 'Zu ' + P.get(start).name.split(/\s+/)[0];
+  if (view !== 'karte') stopMapPlay();
   detail(); if (view === 'baum') tree(); if (view === 'kreis') { stale = true; circle(); } if (view === 'dokumente') gallery(); if (view === 'karte') atlas();
   placed = place();
 }
