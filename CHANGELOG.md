@@ -3,6 +3,8 @@
 Was sich für Nutzer geändert hat, das Neueste zuerst.
 
 ## Noch nicht veröffentlicht
+
+## 1.2 (25.12.2026)
 - Karte: Sie zeigt normalerweise nur die letzten 12 Generationen. Weiter zurück ist meist nur noch eine einzelne Linie bekannt, oft Adel, und die ließ die Familie überall in Europa zu Hause wirken. Unter „Generationen“ lassen sich alle zeigen, der Zeitstrahl richtet sich danach.
 - Karte: Wer keinen eigenen Ort hat, steht jetzt blass beim Ort eines Kindes oder des Partners, immer als „vermutet“ gekennzeichnet. Im Forschungsbuch wird dabei nichts eingetragen.
 
