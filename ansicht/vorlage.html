@@ -238,8 +238,8 @@ aside{position:absolute;right:22px;top:80px;bottom:26px;width:352px;z-index:4}
 body:not([data-view=kreis],[data-view=karte]) header::before{content:'';position:absolute;inset:0 var(--side) -14px 0;z-index:-1;background:linear-gradient(var(--bg) 72%,transparent)}
 }
 @media(min-width:901px) and (max-width:1540px){.tools{bottom:84px}#kreis{--floor:142px}}
-@media(min-width:1271px){#karte .tools{bottom:26px}}@media(min-width:901px) and (max-width:1270px){#karte{--floor:142px}}
-@media(min-width:901px) and (max-width:1100px){#kreis .tools button,nav button{padding:4px 10px}}
+@media(min-width:1481px){#karte .tools{bottom:26px}}@media(min-width:901px) and (max-width:1480px){#karte{--floor:142px}}
+@media(min-width:901px) and (max-width:1100px){#kreis .tools button,#karte .tools button,nav button{padding:4px 10px}}
 @media(min-width:901px) and (max-height:560px){#years,#kyears,#myearbar,#myears{display:none}#kreis.timeline,#karte.timeline{--rise:0px}}
 @media(max-width:900px){
 body{height:auto;padding:0 16px 90px}
@@ -290,7 +290,7 @@ body.lift{padding-bottom:70vh}
 <div id="globe" class="stage"><canvas id="ground" aria-hidden="true"></canvas><svg id="atlas" role="group" aria-label="Karte der Familienorte"><g id="spots"></g><g id="towns" aria-hidden="true"></g></svg><div id="mtip" class="tip" hidden></div></div>
 <div id="myearbar" class="low" hidden><button id="mplay" type="button" aria-label="Abspielen" aria-pressed="false" title="Abspielen (Leertaste)">▶</button><button id="mrange" type="button" hidden></button><div id="mstrip" role="slider" tabindex="0" aria-label="Jahr auf der Karte wählen"></div></div>
 <ul class="keys" id="mlines" aria-label="Linien"></ul>
-<div class="tools low"><button id="mminus" aria-label="Verkleinern">−</button><button id="mplus" aria-label="Vergrößern">+</button><button id="mfit">Einpassen</button><button id="mworld">Welt</button><button id="myears" aria-expanded="false" aria-controls="myearbar" title="Orte nach Jahr aufleuchten lassen">Jahre</button></div>
+<div class="tools low"><label title="Weiter zurück sind meist nur einzelne Linien bekannt, oft Adel. Sie würden die Karte verzerren.">Generationen <select id="mrings"></select></label><button id="mminus" aria-label="Verkleinern">−</button><button id="mplus" aria-label="Vergrößern">+</button><button id="mfit">Einpassen</button><button id="mworld">Welt</button><button id="myears" aria-expanded="false" aria-controls="myearbar" title="Orte nach Jahr aufleuchten lassen">Jahre</button></div>
 <p id="credit">Natural Earth · GeoNames · heutige Grenzen</p>
 </section>
 <section id="personen" hidden>
@@ -995,6 +995,23 @@ const whence = e => `${({ Geburt: 'Geburtsort', Tod: 'Sterbeort', Heirat: 'Heira
 let town = null, only = 0, grown = '', tops = [], spots = [], labels = [], turning = 0, home = null, drawnAt = 0;
 let mYear = null, mTimeline = false, mStrip = null, mPlay = 0, mPlayAt = 0, mPlayPos = 0, mLinesKey = '', mFull = false;
 const aliveAt = (id, y) => { const k = state(id, y); return k === 'sure' || k === 'guess' ? k : ''; };
+// Wie viele Generationen die Karte zeigt. Weiter zurück ist meist nur noch eine einzelne Linie bekannt, die sonst das Bild bestimmt.
+let reach = 12, standing = new Set(); const depths = new Map();
+function depthOf(id) {                                                    // Abstand von der Ausgangsperson, Seitenverwandte nach ihren nächsten Verwandten
+  if (!depths.has(start)) {
+    const far = new Map([[start, 0]]), queue = [start], put = (x, g) => { if (!far.has(x)) { far.set(x, g); queue.push(x); } };
+    for (const x of queue) for (const y of of(roots, x)) put(y, far.get(x) + 1);
+    for (const x of queue) { const g = far.get(x); for (const y of of(mates, x)) put(y, g); for (const y of of(kids, x)) put(y, g - 1); for (const y of of(parents, x)) put(y, g + 1); }
+    depths.set(start, far);
+  }
+  return depths.get(start).get(id) ?? 0;                                  // ohne Verbindung: immer zeigen
+}
+const within = id => depthOf(id) <= reach;
+const drawnOnMap = id => within(id) && (!only || lineOf(id) === pedigree(start).lines[only - 1]);
+function reachTown() {                                                    // Ort ausdrücklich geöffnet, aber alle dort leben früher: so weit zurück wie nötig
+  const here = town && town !== OPEN && TOWN.get(town).people; if (here?.size && ![...here].some(within)) { reach = Math.min(...[...here].map(depthOf)); home = null; }
+}
+function setReach(n) { reach = n; home = null; atlas(); }
 const MAP = board($('globe'), () => ask(), () => fitMap(), NEAREST, 2);
 const ask = () => { turning ||= requestAnimationFrame(paint); };         // höchstens einmal je Bild zeichnen
 
@@ -1039,8 +1056,8 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { if 
 const radius = n => n === 1 ? 5.5 : Math.min(30, 8.5 + 2.2 * Math.sqrt(n));
 const knot = (who, towns, x, y, kids = [], split = null) => ({ who, towns, x, y, kids, split, r: radius(who.size), since: 0, from: null });
 function grow() {
-  const key = start + '/' + only; if (key === grown) return; grown = key;
-  const line = pedigree(start).lines[only - 1], own = o => new Set([...o.people].filter(id => !line || lineOf(id) === line));
+  const key = start + '/' + only + '/' + reach; if (key === grown) return; grown = key;
+  const own = o => new Set([...o.people].filter(drawnOnMap)); standing = new Set([...TOWN.values()].filter(o => o.y != null && [...o.people].some(within)).map(o => o.name));
   let list = [...TOWN.values()].filter(o => o.y != null).map(o => knot(own(o), [o], o.x, o.y)).filter(n => n.who.size); let last = Infinity;
   const size = new Map(list.map(n => [n.towns[0], n.who.size]));                // ein Kreis heißt nach dem Ort mit den meisten Leuten
   const touch = (a, b) => { const d = Math.hypot(a.x - b.x, a.y - b.y); return d ? (a.r + b.r + 3) / d : Infinity; };
@@ -1110,7 +1127,7 @@ function paint() {
   // Länder und Städte zur Orientierung, blenden weich ein und aus
   const gone = calm.matches ? 1 : Math.min(1, (t - drawnAt) / 250); drawnAt = t; sheet.textAlign = 'center'; sheet.fillStyle = tone.dim;
   for (const l of labels) {
-    const sx = x + l.x * z, sy = y + l.y * z, on = z > l.min && z < l.max && sx > l.w / 2 && sx < W - l.w / 2 && sy > 0 && sy < H; if (!on && !l.a) continue;
+    const sx = x + l.x * z, sy = y + l.y * z, on = !(l.town && standing.has(l.s)) && z > l.min && z < l.max && sx > l.w / 2 && sx < W - l.w / 2 && sy > 0 && sy < H; if (!on && !l.a) continue;
     const i = on ? put(l.w, 15, l.town ? [[sx + l.w / 2 + 5, sy], [sx - l.w / 2 - 5, sy]] : [[sx, sy]], Math.max(0, l.side ?? 0), () => {}) : -1; if (i >= 0) l.side = i;
     l.a = i >= 0 ? Math.min(1, l.a + gone) : Math.max(0, l.a - gone); if (!l.a) continue; if (l.a < 1) busy = true;
     sheet.globalAlpha = l.a * (l.town ? .7 : .75); sheet.font = `${l.town ? 12 : 11}px system-ui,sans-serif`; if ('letterSpacing' in sheet) sheet.letterSpacing = l.town ? '0px' : '1.4px';
@@ -1130,7 +1147,7 @@ function target(box, most = NEAREST) {
 }
 function fitMap() {
   if (view !== 'karte' || !$('globe').clientWidth) return;
-  if (!home) { const all = [...TOWN.values()].filter(o => o.y != null && o.people.size), mid = k => all.map(o => o[k]).sort((p, q) => p - q)[all.length >> 1], x = mid('x'), y = mid('y'), near = all.filter(o => Math.abs(o.x - x) < 8 && Math.abs(o.y - y) < 10); home = near.length ? around(near) : [5, -75, 17, -58]; }
+  if (!home) { const all = [...TOWN.values()].filter(o => o.y != null && [...o.people].some(within)), mid = k => all.map(o => o[k]).sort((p, q) => p - q)[all.length >> 1], x = mid('x'), y = mid('y'), near = all.filter(o => Math.abs(o.x - x) < 8 && Math.abs(o.y - y) < 10); home = near.length ? around(near) : [5, -75, 17, -58]; }
   [MAP.x, MAP.y, MAP.z] = target(home); MAP.fitted = true; paint();
 }
 function fly(to) {
@@ -1145,13 +1162,15 @@ function press(n) {
 }
 // Orte einer Person ins Bild holen, wenn keiner davon zu sehen ist
 function seek(id, always) {
+  if (mapped(id).length && !within(id)) setReach(depthOf(id));            // ausdrücklich gewählt: so weit zurück wie nötig
   const list = mapped(id), f = free($('globe')); if (!list.length) return; if (risen()) f.h = Math.min(f.h, above());
   if (always || !list.some(o => { const sx = MAP.x + o.x * MAP.z, sy = MAP.y + o.y * MAP.z; return sx > f.x && sx < f.x + f.w && sy > 60 && sy < f.y + f.h; })) fly(target(around(list), 160));
 }
 
 function mapSummary() {
-  const all = pedigree(start).lines, own = id => !only || lineOf(id) === all[only - 1], away = D.people.filter(p => own(p.id) && !mapped(p.id).length);
+  const own = drawnOnMap, early = D.people.filter(p => !within(p.id) && mapped(p.id).length && (!only || lineOf(p.id) === pedigree(start).lines[only - 1])).length, away = D.people.filter(p => own(p.id) && !mapped(p.id).length);
   const awayBtn = away.length ? [el('br'), el('button', { className: 'link', onclick: () => { town = OPEN; write(); show(); dock(true); } }, `${away.length} ohne Punkt auf der Karte`)] : [];
+  if (early) awayBtn.push(el('br'), el('button', { className: 'link', title: 'Alle Generationen zeigen', onclick: () => setReach(Infinity) }, `${count(early, 'frühere Person', 'frühere Personen')} ausgeblendet`));
   const pale = who => { const n = who.filter(id => assumed.has(id)).length; return n ? [el('small', {}, `bei ${n} ist der Ort nur vermutet`)] : []; };
   if (mYear == null) {
     const here = D.people.filter(p => own(p.id) && mapped(p.id).length), sites = [...TOWN.values()].filter(o => o.y != null && [...o.people].some(own)).length;
@@ -1173,8 +1192,8 @@ function mapSummary() {
   $('minfo').replaceChildren(el('b', {}, String(mYear)), `· ${crowd(activePeople.size)} an ${count(activePlaces, 'Ort', 'Orten')}`, ...notes.length ? [el('small', {}, notes.join(' · '))] : [], ...awayBtn);
 }
 function mapTimeline(force = false) {
-  const key = start + '/' + only + '/' + (mFull ? 1 : 0); if (!force && key === mLinesKey && mStrip) return dockMapYears(); mLinesKey = key;
-  const all = pedigree(start).lines, own = id => !only || lineOf(id) === all[only - 1], rows = [];
+  const key = start + '/' + only + '/' + reach + '/' + (mFull ? 1 : 0); if (!force && key === mLinesKey && mStrip) return dockMapYears(); mLinesKey = key;
+  const all = pedigree(start).lines, own = drawnOnMap, rows = [];
   for (const p of D.people) if (own(p.id) && mapped(p.id).length) { const s = lived(p.id); if (s) rows.push([s, lineOf(p.id)?.no || 0]); }
   const box = $('mstrip'), rangeBtn = $('mrange'); mStrip = null;
   if (rows.length < 2) { stopMapPlay(); mYear = null; rangeBtn.hidden = true; return dockMapYears(); }
@@ -1277,10 +1296,11 @@ function setMapYear(y) {
 }
 function atlas() {
   const all = pedigree(start).lines; if (only > all.length) only = 0;
+  const deep = Math.max(1, ...D.people.filter(p => mapped(p.id).length).map(p => depthOf(p.id)));
+  $('mrings').replaceChildren(...Array.from({ length: deep }, (_, i) => new Option(i + 1 === deep ? `Alle (${deep})` : i + 1, i + 1))); $('mrings').value = Math.max(1, Math.min(deep, reach));
   if (!labels.length && ATLAS) {
     for (const k of ['land', 'lakes', 'rivers', 'borders']) shapes[k] = unfold(ATLAS[k]);
-    const used = new Set([...TOWN.values()].map(o => o.name));
-    labels = [...ATLAS.cities.filter(c => !used.has(c[0])).map(([s, x, y, min]) => ({ s, x, y, town: true, min, max: 1e9, w: wide(s) * 12 + 6 })), ...ATLAS.countries.map(([s, x, y, r]) => ({ s: s.toUpperCase(), x, y, min: r <= 2 ? 2 : r <= 3 ? 8 : 16, max: r <= 2 ? 90 : 160, w: wide(s.toUpperCase()) * 11 + s.length * 1.4 + 10 }))];
+    labels = [...ATLAS.cities.map(([s, x, y, min]) => ({ s, x, y, town: true, min, max: 1e9, w: wide(s) * 12 + 6 })), ...ATLAS.countries.map(([s, x, y, r]) => ({ s: s.toUpperCase(), x, y, min: r <= 2 ? 2 : r <= 3 ? 8 : 16, max: r <= 2 ? 90 : 160, w: wide(s.toUpperCase()) * 11 + s.length * 1.4 + 10 }))];
     for (const l of labels) l.a = 0;
   }
   grow();
@@ -1295,7 +1315,7 @@ function atlas() {
 // Karte rechts: ein Ort mit seinen Leuten, oder alle, die keinen Punkt haben
 function townCard() {
   grow();
-  const box = $('detail'), line = pedigree(start).lines[only - 1], own = id => !line || lineOf(id) === line, when = e => year(e.date) ?? 9999; $('side').scrollTop = 0;
+  const box = $('detail'), line = pedigree(start).lines[only - 1], own = drawnOnMap, when = e => year(e.date) ?? 9999; $('side').scrollTop = 0;
   const row = (id, events) => {
     const e = events[0]; if (e?.assumed) return el('li', { className: mYear != null && !aliveAt(id, mYear) ? 'here past' : 'here' }, Object.assign(lineOf(id) ? spot(lineOf(id)) : el('i', { className: 'ln none' }), { ariaHidden: 'true' }), el('div', {}, go(id), el('small', { className: 'vague' }, `Ort vermutet: ${whence(e)}`)));
     const vague = events.filter(e => e.stand === 'hinweis').length, all = vague === events.length;
@@ -1334,6 +1354,7 @@ function townCard() {
 }
 $('globe').addEventListener('pointerdown', () => cancelAnimationFrame(gliding)); $('globe').addEventListener('wheel', () => cancelAnimationFrame(gliding), { passive: true });
 $('globe').addEventListener('click', e => { if (risen() && !MAP.moved && !e.target.closest('.spot')) setTimeout(() => { if (!MAP.moved) dock(false); }, 340); });
+$('mrings').onchange = e => { const n = +e.target.value, all = n === e.target.length; if (town && town !== OPEN) { town = null; write(); } setReach(all ? Infinity : n); detail(); };
 $('mplus').onclick = () => glide(1.5, MAP); $('mminus').onclick = () => glide(1 / 1.5, MAP); $('mfit').onclick = () => { fitMap(); const to = [MAP.x, MAP.y, MAP.z]; fly(to); MAP.fitted = true; };
 $('mworld').onclick = () => fly(target([-125, -85, 60, 20]));
 
@@ -1422,6 +1443,7 @@ function show() {
   $('khome').hidden = cur === start && mid === start; $('home').hidden = cur === start;
   if (P.has(start)) $('khome').textContent = $('home').textContent = 'Zu ' + P.get(start).name.split(/\s+/)[0];
   if (view !== 'karte') stopMapPlay();
+  if (view === 'karte') reachTown();
   detail(); if (view === 'baum') tree(); if (view === 'kreis') { stale = true; circle(); } if (view === 'dokumente') gallery(); if (view === 'karte') atlas();
   placed = place();
 }

@@ -13,6 +13,7 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
 - Code: Abschnitt „Karte“ in `vorlage.html`, Daten aus `read_places` in `bauen.py` (Geburt, Tod und Heirat aus `research.db`, der Rest aus `ereignisse.csv`). `bauen.py` meldet Orte ohne Koordinaten und Schreibweisen, die in `orte.csv` fehlen.
 - Neue Orte: `lat` und `lon` in `orte.csv` eintragen, suchen mit `python3 -I werkzeuge/orte_suchen.py NAME [Land, z. B. DE]`.
 - Ein Punkt je Ort, Größe nach Personenzahl, geteilt nach Linien in den Farben des Kreises. Grau: noch keiner Linie zugeordnet.
+- Generationen: Die Karte zeigt normalerweise 12 (`reach`), das sind rund 350 Jahre. So weit reichen im deutschsprachigen Raum die meisten Kirchenbücher. Davor sind fast nur Linien mit Adel oder Stadtbürgern überliefert, die Punkte zeigen dann die Überlieferung und nicht die Herkunft der Familie. Die Grenze gilt für alle Linien gleich, nie nach Stand oder Quelle filtern. Seitenverwandte zählen nach ihren nächsten Verwandten (`depthOf`). Was fehlt, steht als Zahl oben. Wer eine frühere Person oder ihren Ort ausdrücklich öffnet, sieht so viele Generationen wie dafür nötig.
 - Vermutete Orte: Wer keinen einzigen Ort hat, steht blass beim Ort eines Kindes (zuerst Geburt oder Taufe), sonst des Partners. `assume_places` in `bauen.py` rechnet das bei jedem Bauen neu aus, im Forschungsbuch steht davon nichts. Nie aus einer Vermutung weiter vermuten, Adoptiv-, Stief- und Pflegekinder zählen nicht. Steht ein Ort mit unklarer Lage da, bleibt es beim fehlenden Punkt.
 - Nahe Orte stehen als ein Kreis („um Husum“, benannt nach dem Ort mit den meisten Leuten). `grow` legt vorher fest, bei welcher Vergrößerung er sich teilt, daher kommen die Orte nach und nach. Nie alles auf einmal einblenden.
 - Klick auf einen Kreis vergrößert, Klick auf einen Ort zeigt rechts seine Leute. Klick auf eine Linie in der Legende zeigt nur diese. Adresse: `#karte/PERSON/ORT`, für die Liste ohne Punkt `#karte/PERSON/offen`.
@@ -69,7 +70,7 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
 - Alle Farben und Schriften stehen als Variablen am Anfang von `vorlage.html`, je hell und dunkel. Buchschrift: Iowan Old Style (auf Mac und iPhone vorhanden), sonst Palatino oder Georgia. Nichts wird nachgeladen.
 - Linienfarben `--l1` bis `--l6` sind gerechnet: Linien, die sich im Fächer berühren, sind auch bei Farbsehschwäche unterscheidbar (Abstand in OKLab mindestens 9 bei voller Stärke), und die Schrift bleibt lesbar. Werte nicht nach Gefühl ändern.
 - Leisten und Personenkarte schweben über der Zeichenfläche. `free()` rechnet aus, was frei bleibt, danach richten sich Einpassen und Zoom. Neue schwebende Teile unten brauchen die Klasse `low`.
-- Breiten: ab 1541 Punkten Reiter und Knöpfe nebeneinander (Karte schon ab 1251), bis 1540 Knöpfe über den Reitern, bis 900 alles untereinander. Legende und Jahresregler richten sich nach `--floor` und `--rise`.
+- Breiten: ab 1541 Punkten Reiter und Knöpfe nebeneinander (Karte schon ab 1481), bis 1540 Knöpfe über den Reitern, bis 900 alles untereinander. Legende und Jahresregler richten sich nach `--floor` und `--rise`.
 
 ## Datenstruktur
 `research.db` bleibt maßgeblich für Personen, Beziehungen, Suchen und Vermutungen. Daneben vier Tabellen in `forschungsbuch/`:
