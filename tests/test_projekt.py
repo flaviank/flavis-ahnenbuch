@@ -5,6 +5,7 @@ Alles läuft in einer Kopie, eigene Daten werden weder gelesen noch verändert.
 """
 import re
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -60,6 +61,29 @@ class ProjectTest(unittest.TestCase):
         found = {e["persons"][0]: (e["place"], e["assumed"], e["by"]) for e in bauen.assume_places(data)}
         # 2: Geburtsort des Kindes. 4: Partner. 3 (nur Vermutung), 5 (eigener Ort), 6 (Stiefkind) und 8 (Lage unklar) bleiben ohne.
         self.assertEqual(found, {2: ("A", "kind", 1), 4: ("B", "partner", 1)})
+
+    def test_family_records_count_as_documents(self):
+        sys.path.insert(0, str(self.copy / "ansicht"))
+        self.addCleanup(sys.path.remove, str(self.copy / "ansicht"))
+        self.addCleanup(sys.modules.pop, "bauen", None)
+        import bauen
+        book = self.copy / "beispiel" / "forschungsbuch" / "research.db"
+        # Ein Familienstammbuch zählt, ein Ahnenpass und ein Papier ohne Bild nicht
+        for pages, image, level in (("Familienstammbuch, S. 10", "evidence/x.jpg", "beleg"), ("Ahnenpass, S. 9", "evidence/x.jpg", "familie"),
+                                    ("Familienstammbuch, S. 10", None, "familie")):
+            db = sqlite3.connect(book)
+            person = db.execute("SELECT id FROM person ORDER BY id LIMIT 1").fetchone()[0]
+            db.execute("UPDATE person SET origin='told by user', refuted=NULL WHERE id=?", (person,))
+            db.execute("DELETE FROM proof")
+            db.execute("UPDATE search SET refuted='x'")
+            source = db.execute("SELECT id FROM source WHERE name=?", (bauen.FAMILY,)).fetchone()[0]
+            question = db.execute("INSERT INTO question(person,text,status,created) VALUES(?,?,'open','2026')", (person, f"{pages}{image}")).lastrowid
+            db.execute("INSERT INTO search(question,source,scope_key,pages,result,image,at) VALUES(?,?,?,?,'found',?,'2026')",
+                       (question, source, f"{pages}{image}", pages, image))
+            db.commit()
+            db.close()
+            data = bauen.load(book)[0]
+            self.assertEqual(next(p["level"] for p in data["people"] if p["id"] == person), level, pages)
 
     def test_setup_keeps_existing_files(self):
         self.run_script("einrichten.py")

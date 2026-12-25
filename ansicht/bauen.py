@@ -31,6 +31,8 @@ TOLD = re.compile(r"user|told by (the )?(user|family)( \([^)]*\))?", re.I)
 RECORD = re.compile(r"(?<!ohne )(?:urkunde|matrik|kirchenbuch|taufbuch|trauungsbuch|sterbebuch|geburtenbuch|standesamt|zivilstand|pfarrbuch|stammbuch|certificate|register)", re.I)
 # Ahnenpass: vom Amt oder Pfarramt gestempelt, also mit der Urkunde verglichen, aber nicht das Original
 CERTIFIED = re.compile(r"(?<!nicht )beglaubigt", re.I)
+# So heißt die Quelle für Familienpapiere im Forschungsbuch
+FAMILY = "Family papers and relatives"
 # Vom Amt gestrichene Elternschaft: der Elternteil bleibt unsicher, auch wenn seine eigenen Daten beglaubigt sind
 STRUCK = re.compile(r"nicht amtlich", re.I)
 # Arten der Elternschaft in eltern.csv, siehe AGENTS.md
@@ -187,9 +189,13 @@ def load(path):
     originals = {p["id"] for p in t["proof"] if p["seen"] == "original"}
     by_agent = {r["search"] for r in t["reader"] if r["by"] == "agent"}
 
+    def is_family_record(s):
+        """Amtliches Papier daheim, etwa Urkunde oder Stammbuch. Der Skill merkt sich dort nicht, dass es das Original ist."""
+        return sources.get(s["source"]) == FAMILY and bool(s["image"]) and origin_level(s["pages"]) == "beleg"
+
     def is_proof(s):
         """Nur selbst gelesene Originale gelten als Beleg."""
-        return (s["result"] == "found" and not s["refuted"] and s["id"] in originals
+        return (s["result"] == "found" and not s["refuted"] and (s["id"] in originals or is_family_record(s))
                 and s["id"] not in by_agent and "[?]" not in (s["note"] or ""))
 
     proven = {s["id"] for s in t["search"] if is_proof(s)}

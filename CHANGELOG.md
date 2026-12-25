@@ -3,6 +3,7 @@
 Was sich für Nutzer geändert hat, das Neueste zuerst.
 
 ## Noch nicht veröffentlicht
+- Urkunden und Familienstammbücher, die daheim liegen, zählen jetzt als „Dokument vorhanden“. Bisher stand bei solchen Personen manchmal „laut Familie“, obwohl das Papier gelesen und fotografiert war. Ahnenpässe bleiben „amtlich beglaubigt“.
 
 ## 1.2 (25.12.2026)
 - Karte: Sie zeigt normalerweise nur die letzten 12 Generationen. Weiter zurück ist meist nur noch eine einzelne Linie bekannt, oft Adel, und die ließ die Familie überall in Europa zu Hause wirken. Unter „Generationen“ lassen sich alle zeigen, der Zeitstrahl richtet sich danach.
