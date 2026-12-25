@@ -3,7 +3,7 @@
 Was sich für Nutzer geändert hat, das Neueste zuerst.
 
 ## Noch nicht veröffentlicht
-- Sparen mit Unteragents: Auf Wunsch gibt der Agent große Fleißarbeit an ein günstigeres Modell weiter und prüft die Funde selbst. Er fragt einmal, ob du das möchtest.
+- Sparen mit Unteragents: Auf Wunsch gibt der Agent große Fleißarbeit an ein günstigeres Modell weiter und prüft die Funde selbst. Er fragt dich einmal, wenn die erste große Aufgabe ansteht.
 
 ## 1.0 (25.12.2026)
 Erste Version.
