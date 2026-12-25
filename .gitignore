@@ -1,0 +1,24 @@
+# Private Familiendaten: NIE einchecken
+/forschungsbuch/
+/unterlagen/
+/STAND.md
+/AGENTS.local.md
+/eigenes/
+/stammbaum.html
+/beispiel.html
+*.html.tmp
+/ansicht/vorschau/
+/ansicht/vorschau-beispiel/
+*.ged
+*.zip
+/beispiel/forschungsbuch/backups/
+/beispiel/forschungsbuch/overview.html
+
+# Große, jederzeit neu ladbare Dateien
+/ansicht/karte/quellen/
+
+# Kompilierte Werkzeuge, erkannter Text
+/werkzeuge/mac/bin/
+__pycache__/
+.DS_Store
+.claude/

@@ -1,0 +1,8 @@
+id,name,heute,region,land,lat,lon,genauigkeit,schreibweisen,notiz
+O001,Hallstatt,,Oberösterreich,Österreich,47.5622,13.6493,ort,,
+O002,Linz,,Oberösterreich,Österreich,48.3064,14.2861,ort,,
+O003,Passau,,Bayern,Deutschland,48.5665,13.4312,ort,,
+O004,Bamberg,,Bayern,Deutschland,49.8988,10.9028,ort,,
+O005,Husum,,Schleswig-Holstein,Deutschland,54.4858,9.0524,ort,,
+O006,Lübeck,,Schleswig-Holstein,Deutschland,53.8689,10.6873,ort,,
+O007,Appenzell,,Appenzell Innerrhoden,Schweiz,47.331,9.4096,ort,,
