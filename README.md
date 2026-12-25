@@ -31,6 +31,7 @@ Dann führt es dich durch den Anfang. Am meisten hilft, was du schon hast: Namen
 - **Etwas geladen?** „Downloads sind da.“ Der Agent führt eine Liste, was du laden könntest.
 - **Weitermachen?** „Mach beim Stammbaum weiter.“ Der Stand steht in `STAND.md`.
 - **Guthaben sparen?** Auf Wunsch gibt der Agent große Fleißarbeit an ein günstigeres Modell weiter. Er fragt dich, wenn es sich zum ersten Mal lohnt.
+- **Anderes KI-Programm?** Du kannst jederzeit wechseln, siehe [Das KI-Programm wechseln](AGENT-WECHSELN.md).
 - **Website öffnen:** `Stammbaum öffnen.command`, unter Windows `Stammbaum oeffnen.bat`.
 
 ## Deine Daten

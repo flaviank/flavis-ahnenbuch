@@ -12,7 +12,8 @@ Einstieg, siehe „Neue Nutzer begleiten“ in `AGENTS.md`. Erledigtes abhaken, 
 
 ## Absprachen
 - Einstellungen (Modus, Aufwand, Anfragen an Ämter): noch offen
-- Umgang mit Quellen und Webseiten, wie vom Nutzer gewünscht: noch offen
+- Umgang mit Quellen und Webseiten, wie vom Nutzer gewünscht, und für welchen Agent das gilt: noch offen
+- Leseprobe für einen neuen Agent (bestätigter Eintrag in alter Schrift): noch offen
 
 ## Was wir wissen
 Je Familienlinie ein bis drei Zeilen.

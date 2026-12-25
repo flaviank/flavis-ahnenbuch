@@ -7,7 +7,7 @@ Ahnenpässe, Stammbücher, Urkunden, Partezettel, Briefe und beschriftete Fotos 
 | Quelle | Was | Zugang | Tipps | Stand |
 |---|---|---|---|---|
 | [FamilySearch](https://www.familysearch.org) | Kirchenbücher, Register, Meldezettel aus aller Welt | kostenloses Konto | Nicht nur die Namenssuche: Im Katalog nach dem Ort suchen, viele Filme haben keinen Index. Bei Filmen die Bildnummer direkt eintippen. Die Leiste „Aufnahme-Index“ zeigt die Namen je Bild. | benutzt, 12/2026 |
-| [Matricula](https://data.matricula-online.eu) | Kirchenbücher, vor allem Österreich und Teile Deutschlands | frei | Seite direkt aufrufen: an die Buchadresse `?pg=BILDNUMMER` hängen. Bilder brauchen bis zu 10 Sekunden. Oft gibt es ein Namensregister am Ende des Buchs oder als eigenen Band. | benutzt, 12/2026 |
+| [Matricula](https://data.matricula-online.eu) | Kirchenbücher, vor allem Österreich, Teile Deutschlands und Slowenien | frei | Seite direkt aufrufen: an die Buchadresse `?pg=BILDNUMMER` hängen. Bilder brauchen bis zu 10 Sekunden. Oft gibt es ein Namensregister am Ende des Buchs oder als eigenen Band. | benutzt, 12/2026 |
 | [WikiTree](https://www.wikitree.com) | gemeinsamer Stammbaum | frei | Von Nutzern erstellt, daher Hinweis und kein Beleg. | benutzt, 12/2026 |
 | [Digitale Sammlungen der Bayerischen Staatsbibliothek](https://www.digitale-sammlungen.de) | alte Bücher, Amtsblätter und Staatskalender mit Volltextsuche, nicht nur Bayern | frei | In der Suche auf „Volltext“ stellen. Gut für Beamte, Lehrer, Pfarrer und Offiziere. Schreibweisen mit ſ/f und alten Endungen mitprobieren. | benutzt, 12/2026, sehr ergiebig |
 | [Internet Archive](https://archive.org) | gescannte Bücher, Ortschroniken | frei | Volltextsuche einschalten. | benutzt, 12/2026 |
@@ -17,6 +17,9 @@ Ahnenpässe, Stammbücher, Urkunden, Partezettel, Briefe und beschriftete Fotos 
 ## Tipps
 - **Immer beim Ort anfangen**, nicht beim Namen: Zu welcher Pfarre, Herrschaft und welchem Land gehörte er damals?
 - **Heiratseinträge** sind meist am wertvollsten. Sie nennen oft Herkunft und Eltern beider Seiten.
+- **Name nicht lesbar?** Die Taufen der Geschwister suchen. Dort stehen dieselben Eltern noch einmal, oft in einer anderen Handschrift.
+- **Alte deutsche Ortsnamen**, etwa in Slowenien, Tschechien oder Polen, zuerst dem heutigen Namen zuordnen. Die Archive führen die Pfarre meist unter dem heutigen.
+- **Kein Register im Band?** Zwei Seiten aufschlagen, die Jahre vergleichen und so abschätzen, wo der Eintrag liegen müsste.
 - **Schreibweisen** wechseln ständig, auch innerhalb einer Familie.
 - **Ein Stammbaum im Netz** ist ein guter Wegweiser. Belegt ist etwas erst mit dem Original.
 - **Kein Treffer** heißt nur, dass dort nichts gefunden wurde. Notiere, welche Jahre wirklich gelesen sind.

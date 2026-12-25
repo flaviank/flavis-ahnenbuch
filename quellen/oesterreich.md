@@ -27,7 +27,7 @@ Für Wien gibt es eine [eigene Datei](wien.md).
 | Kärnten | Matricula, Diözese Gurk, evangelische teilweise | |
 | Niederösterreich | Matricula: der Osten bei der Erzdiözese Wien, der Westen bei St. Pölten | |
 | Oberösterreich | Matricula, Diözese Linz, auch evangelische | |
-| Salzburg | Matricula, Erzdiözese Salzburg | [Salzburgwiki](https://wiki.sn.at) für Orte, Höfe und bekannte Personen (benutzt, 12/2026) |
+| Salzburg | Matricula, Erzdiözese Salzburg. Trauungsbücher des 19. Jahrhunderts nennen oft beide Elternpaare und Geburtstage, manchmal spätere Sterbedaten. Manche Pfarren haben Namensregister (benutzt, 12/2026) | [Salzburgwiki](https://wiki.sn.at) für Orte, Höfe und bekannte Personen (benutzt, 12/2026) |
 | Steiermark | Matricula, Diözese Graz-Seckau, auch evangelische | |
 | Tirol | [Matriken Tirol Online](https://www.tirol.gv.at/kunst-kultur/landesarchiv/matriken-tirol-online): Taufen bis 1925, Trauungen und Tote bis 1938 | Auch der Tiroler Teil der Erzdiözese Salzburg steht hier, nicht bei Matricula. |
 | Vorarlberg | Matricula, noch nicht alle Gemeinden | |

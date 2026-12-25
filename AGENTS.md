@@ -15,6 +15,7 @@ Diese Datei gilt für jeden Agent, egal welches Programm oder Modell. `CLAUDE.md
 - Forschungsbuch: `forschungsbuch/`. `research.db` nur über diesen Befehl ändern, nie direkt. Gibt es noch keines, mit `init` anlegen (die CSV-Dateien dort bleiben).
 - `beispiel/` enthält eine erfundene Familie. Nie mit den eigenen Daten vermischen.
 - Nur ein Agent schreibt gleichzeitig ins Forschungsbuch und in `STAND.md`.
+- Übernimmst du von einem anderen Programm, oder will der Nutzer wechseln: `AGENT-WECHSELN.md`.
 
 ## Einrichten
 1. `python3 einrichten.py` legt die privaten Ordner und Listen an und schaltet die Datenschutzprüfung ein.
@@ -46,10 +47,19 @@ Steht im Forschungsbuch noch fast niemand, führe den Nutzer freundlich durch de
 - `OFFENE-QUELLEN.md`: was noch nicht genutzt werden konnte, mit Hürde und möglichem Inhalt.
 - `SUCHLISTE.md`: welcher Eintrag wo liegen müsste. `AUSSAGEN.md`: was die Familie erzählt. `FAMILIENFRAGEN.md`: Fragen für Gespräche.
 
+## Reihenfolge
+Außer der Nutzer möchte es anders:
+- **Von nah nach fern:** eine Generation möglichst fertig machen, bevor es weiter zurückgeht. Auf einer unbelegten Verbindung keine lange Linie aufbauen. Weiter dahinter nur suchen, wenn es hilft, sie zu klären.
+- Was bald nicht mehr zugänglich ist, geht vor: befristete Zugänge, Papiere bei Verwandten, Erinnerungen der Ältesten.
+- **Funde in kleinen Portionen vorlegen:** nach höchstens fünf neuen Funden anhalten und sie einzeln zeigen, mit Bild und zwei, drei Sätzen: was steht da, was ist neu, was ist unsicher. Nach dem Ja des Nutzers mit `confirm NUMMER --user-said-yes` bestätigen, erst dann weitersuchen.
+
 ## Ablauf jeder Runde
 1. `session` starten, vor jeder Suche mit `done --question N` prüfen, was schon gesucht wurde.
 2. Dokument ablegen, lesen, Unsicheres mit [?] kennzeichnen.
 3. `backup`, dann Personen, Beziehungen und Suchen eintragen, auch erfolglose. Immer mit Quelle, bei Archiven mit Signatur.
+   - Kein `[?]` in der Notiz einer Suche, wenn der Rest sicher ist: Sie lässt sich sonst nicht bestätigen. Das unsichere Wort getrennt eintragen.
+   - Ein Heiratseintrag belegt oft beide Elternpaare. `relation-proof` verlangt aber eine Suche zu einer Frage über das Kind oder einen Partner. Daher für Braut und Bräutigam je eine Frage anlegen und den Fund bei beiden eintragen.
+   - Dazuschreiben, ob der Name im Dokument stand oder ob nach einem schon vermuteten Namen gesucht wurde, und was abweicht.
 4. Neue Orte in `orte.csv`, Taufe, Beruf und Wohnort in `ereignisse.csv`, Erzählenswertes in `geschichten.csv`, besondere Elternschaft in `eltern.csv`. Diese Dateien direkt bearbeiten.
 5. Vermutungen mit Für und Wider über `hypothesis-add` und `hypothesis-evidence`, nie als Tatsache.
 6. `backup`, `python3 ansicht/bauen.py`, `STAND.md` aktualisieren. Nach neuen Funden daran erinnern, den ganzen Ordner zu sichern.

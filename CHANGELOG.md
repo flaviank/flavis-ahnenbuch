@@ -4,6 +4,9 @@ Was sich für Nutzer geändert hat, das Neueste zuerst.
 
 ## Noch nicht veröffentlicht
 - Urkunden und Familienstammbücher, die daheim liegen, zählen jetzt als „Dokument vorhanden“. Bisher stand bei solchen Personen manchmal „laut Familie“, obwohl das Papier gelesen und fotografiert war. Ahnenpässe bleiben „amtlich beglaubigt“.
+- Das KI-Programm wechseln: Eine kurze Anleitung hilft, etwa von Claude Code zu Codex zu gehen und zurück. Der neue Agent macht zuerst eine Leseprobe.
+- Der Agent geht jetzt von nah nach fern vor und legt neue Funde in kleinen Portionen mit Bild vor, statt sie anzusammeln. Möchtest du es anders, sag es ihm.
+- Weniger Stolpersteine beim Eintragen von Heiraten und unsicheren Wörtern, dazu neue Lesetipps in der Quellensammlung.
 
 ## 1.2 (25.12.2026)
 - Karte: Sie zeigt normalerweise nur die letzten 12 Generationen. Weiter zurück ist meist nur noch eine einzelne Linie bekannt, oft Adel, und die ließ die Familie überall in Europa zu Hause wirken. Unter „Generationen“ lassen sich alle zeigen, der Zeitstrahl richtet sich danach.
