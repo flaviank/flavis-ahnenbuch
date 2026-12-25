@@ -2,6 +2,9 @@
 
 Was sich für Nutzer geändert hat, das Neueste zuerst.
 
+## Noch nicht veröffentlicht
+- Sparen mit Unteragents: Auf Wunsch gibt der Agent große Fleißarbeit an ein günstigeres Modell weiter und prüft die Funde selbst. Er fragt einmal, ob du das möchtest.
+
 ## 1.0 (25.12.2026)
 Erste Version.
 - Forschungsbuch, Ablage und Suchlisten, die jeder Agent über `AGENTS.md` bedienen kann

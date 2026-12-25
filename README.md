@@ -30,6 +30,7 @@ Dann führt es dich durch den Anfang. Am meisten hilft, was du schon hast: Namen
 - **Dokument gefunden?** In den Chat geben oder den Dateipfad nennen. Der Agent legt es ab, liest es und trägt es ein.
 - **Etwas geladen?** „Downloads sind da.“ Der Agent führt eine Liste, was du laden könntest.
 - **Weitermachen?** „Mach beim Stammbaum weiter.“ Der Stand steht in `STAND.md`.
+- **Guthaben sparen?** Auf Wunsch gibt der Agent große Fleißarbeit an ein günstigeres Modell weiter. Er fragt dich einmal, ändern kannst du es jederzeit.
 - **Website öffnen:** `Stammbaum öffnen.command`, unter Windows `Stammbaum oeffnen.bat`.
 
 ## Deine Daten

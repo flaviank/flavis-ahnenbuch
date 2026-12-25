@@ -23,7 +23,7 @@ Diese Datei gilt für jeden Agent, egal welches Programm oder Modell. `CLAUDE.md
 
 ## Neue Nutzer begleiten
 Steht im Forschungsbuch noch fast niemand, führe den Nutzer freundlich durch den Anfang, Schritt für Schritt und ohne ihn mit Fragen oder Aufgaben zu überhäufen. Grundlage ist `ERSTE-SCHRITTE.md`. Was er schon gesagt hat, nicht noch einmal fragen. Will er gleich loslegen, dann los.
-1. Sag in zwei, drei Sätzen, wie es abläuft. Dann die Startfragen des Skills.
+1. Sag in zwei, drei Sätzen, wie es abläuft. Dann die Startfragen des Skills und dazu die Frage aus „Sparen mit Unteragents“.
 2. Eltern und Großeltern aufnehmen. Bei Lebenden reichen Name und Verwandtschaft.
 3. Frag, was daheim liegt (Ahnenpass, Stammbuch, Urkunden, alte Fotos, GEDCOM-Datei), und gib kurze Tipps zum Fotografieren. Kommt ein Bild unscharf oder verkleinert an, sag es und bitte um die Originaldatei.
 4. Biete Fragen für Eltern, Großeltern oder andere Verwandte an: aus `unterlagen/FAMILIENFRAGEN.md` höchstens zehn passende, abgestimmt auf die Person und die Lücken im Baum, zum Ausdrucken oder Verschicken. Antworten kommen nach `unterlagen/AUSSAGEN.md`.
@@ -53,6 +53,21 @@ Steht im Forschungsbuch noch fast niemand, führe den Nutzer freundlich durch de
 4. Neue Orte in `orte.csv`, Taufe, Beruf und Wohnort in `ereignisse.csv`, Erzählenswertes in `geschichten.csv`, besondere Elternschaft in `eltern.csv`. Diese Dateien direkt bearbeiten.
 5. Vermutungen mit Für und Wider über `hypothesis-add` und `hypothesis-evidence`, nie als Tatsache.
 6. `backup`, `python3 ansicht/bauen.py`, `STAND.md` aktualisieren. Nach neuen Funden daran erinnern, den ganzen Ordner zu sichern.
+
+## Sparen mit Unteragents
+Das starke Modell plant, entscheidet und prüft, große Fleißarbeit macht ein Unteragent mit einem günstigeren Modell. **Nur, wenn der Nutzer das will:** Die Antwort steht in `AGENTS.local.md` als Zeile `Sparen mit Unteragents: ja` oder `nein`. Fehlt sie, einmal fragen und eintragen, am Anfang oder vor der ersten Aufgabe, bei der es sich lohnt:
+
+> „Soll ich große Fleißarbeit, etwa lange Register durchsehen, an ein günstigeres Modell weitergeben und die Funde selbst prüfen? Das kann Guthaben sparen. Du kannst es jederzeit ändern.“
+
+Bei `ja` von selbst abschätzen, ob es sich auszahlt, und nicht jedes Mal fragen:
+- **Im Zweifel selbst machen**, denn jeder Unteragent fängt bei null an.
+- **Lohnt sich meist:** viel zu lesen, wenig Ergebnis, etwa ab 20 Buchseiten oder mehreren langen Webseiten (Schätzwert). Die Aufgabe muss sich in wenigen Sätzen erklären lassen.
+- **Lohnt sich nicht:** kurze Suchen, einzelne Einträge, kleine Änderungen und alles, wofür man den bisherigen Chat kennen muss.
+- **Nie abgeben:** Widersprüche abwägen, Personen zuordnen, ins Forschungsbuch oder in `STAND.md` schreiben.
+- **Modell immer ausdrücklich angeben**, sonst übernimmt der Unteragent oft das teure: das mittlere Modell des Anbieters, bei Claude Sonnet, sonst das passende günstigere mit guter Bilderkennung. Das allerkleinste nicht für alte Schrift nehmen.
+- **Höchstens ein Unteragent gleichzeitig.** Ihm mitgeben: die Aufgabe, Schreibweisen der Namen, wo die Bilder liegen, welche Seiten er nicht öffnen darf und dass er nichts im Projekt ändert. Zurück kommt nur eine kurze Liste mit Fundstelle, Bild, Lesung und Unsicherem [?], dazu was nicht gelesen wurde.
+- Funde selbst am Bild prüfen, bevor sie zählen. Im Forschungsbuch mit `--read-by agent` eintragen.
+- Kann dein Programm keine Unteragents oder kein anderes Modell dafür: selbst machen und bei reiner Fleißarbeit in einem Satz vorschlagen, dafür eine eigene Sitzung mit einem günstigeren Modell zu starten.
 
 ## Spalten der CSV-Dateien
 - `orte.csv`: `id` (O001 …), `name`, `heute` (heutiger Name, falls anders), `region`, `land`, `lat`, `lon`, `genauigkeit` (`ort`, sonst etwa `unklar`), `schreibweisen` (mit `|` getrennt), `notiz`. Koordinaten: `python3 werkzeuge/orte_suchen.py NAME [Land]`. Nicht raten, sonst leer lassen.
