@@ -285,6 +285,37 @@ def read_places(book, data):
     return places, events, sorted(unknown)
 
 
+def assume_places(data):
+    """Wer gar keinen Ort hat, bekommt für die Karte den Ort eines Kindes, sonst des Partners. Nur in der Ansicht, nie im Forschungsbuch.
+
+    Vermutet wird nur aus eingetragenen Orten, nie aus einer anderen Vermutung. Steht ein Ort da, dessen Lage unklar ist, bleibt es dabei.
+    """
+    pinned, known, near = {o["id"] for o in data["places"] if o["lat"] is not None}, {}, {}
+    for e in data["events"]:
+        for i in e["persons"]:
+            known.setdefault(i, []).append(e)
+    for r in data["relations"]:
+        if r["kind"] == "spouse":
+            near.setdefault(r["a"], []).append((r["b"], "partner"))
+            near.setdefault(r["b"], []).append((r["a"], "partner"))
+        elif r.get("role") not in ("adoptiv", "stief", "pflege"):
+            near.setdefault(r["a"], []).append((r["b"], "kind"))
+
+    def rank(choice):
+        who, link, e = choice
+        early, year = e["kind"] in ("Geburt", "Taufe"), re.search(r"\d{4}", e["date"] or "")
+        return (0 if link == "kind" and early else 1 if link == "partner" and not early else 2 if link == "partner" else 3,
+                int(year[0]) if year else 9999, who, e["kind"], e["place"])
+
+    found = []
+    for p in data["people"]:
+        choices = [(who, link, e) for who, link in near.get(p["id"], []) for e in known.get(who, []) if e["place"] in pinned]
+        if p["id"] not in known and choices:
+            who, link, e = min(choices, key=rank)
+            found.append(dict(persons=[p["id"]], kind=e["kind"], date=e["date"], place=e["place"], stand="hinweis", assumed=link, by=who))
+    return found
+
+
 def has_people(book):
     """Steht im eigenen Forschungsbuch schon jemand?"""
     if not book.is_file():
@@ -329,6 +360,8 @@ def main():
     add_previews(data["documents"])
     data["places"], data["events"], unknown = read_places(a.buch.parent, data)
     odd = read_parents(a.buch.parent, data)
+    assumed = assume_places(data)
+    data["events"] += assumed
     ids = [p["id"] for p in data["people"]]
     if a.start is not None and a.start not in ids:
         ap.error(f"Person {a.start} gibt es nicht.")
@@ -348,6 +381,8 @@ def main():
     os.replace(tmp, a.ausgabe)
     print(f"{len(ids)} Personen, {len(data['relations'])} Beziehungen, {len(data['documents'])} Dokumente mit {sum(len(d['pages']) for d in data['documents'])} Seiten → {a.ausgabe}")
     print(f"Karte: {sum(o['lat'] is not None for o in data['places'])} Orte mit Punkt, ohne Koordinaten: {', '.join(o['name'] for o in data['places'] if o['lat'] is None) or 'keine'}")
+    if assumed:
+        print(f"Vermuteter Ort nach Kind oder Partner, blass auf der Karte: {len(assumed)} Personen")
     if unknown:
         print(f"Achtung, nicht in orte.csv: {', '.join(unknown)}")
     if odd:

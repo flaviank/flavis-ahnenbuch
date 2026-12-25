@@ -3,6 +3,7 @@
 Was sich für Nutzer geändert hat, das Neueste zuerst.
 
 ## Noch nicht veröffentlicht
+- Karte: Wer keinen eigenen Ort hat, steht jetzt blass beim Ort eines Kindes oder des Partners, immer als „vermutet“ gekennzeichnet. Im Forschungsbuch wird dabei nichts eingetragen.
 
 ## 1.1 (25.12.2026)
 - Karte mit Zeitstrahl: Auf Knopfdruck („Jahre“) zeigt die Karte ruhig, wie viele Leute in welchem Jahr lebten, auch zum Abspielen. Bei langen Vorläufen startet der Zeitstrahl im Hauptbereich, ältere Jahre lassen sich links aufklappen.

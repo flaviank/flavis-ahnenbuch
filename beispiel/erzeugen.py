@@ -40,7 +40,7 @@ PEOPLE = {
     22: ("Georg Donaubauer", "Donaubauer", "1870", "Bamberg", None, None, LEAD),
     24: ("Harro Wattjes", "Wattjes", "1857-01-30", "Husum", "1917-12-12", "Husum", REG),
     25: ("Stine Priellsen", "Priellsen", "1863-09-09", "Husum", "1940-02-05", "Husum", REG),
-    26: ("Detlef Deichgräfin", "Deichgräfin", "abt 1868", "Lübeck", None, None, LEAD),
+    26: ("Detlef Deichgräfin", "Deichgräfin", "abt 1868", None, None, None, LEAD),
     28: ("Ueli Zellwegli", "Zellwegli", "1872", "Appenzell", "1950", "Appenzell", FAM),
     32: ("Ignaz Tannhuber", "Tannhuber", "1829-07-31", "Hallstatt", "1890-05-05", "Hallstatt", REG),
     33: ("Apollonia Seewimmer", "Seewimmer", "1834-02-09", "Hallstatt", "1899-12-24", "Hallstatt", REG),
@@ -78,9 +78,11 @@ def main():
     ids = {}
     for n, (name, surname, born, where, died, there, origin) in PEOPLE.items():
         args = ["person-add", "--name", name, "--surname", surname, "--sex", "f" if n % 2 and n > 1 or n == 1 else "m",
-                "--birth", born, "--birth-place", where, "--origin", origin, "--note", "Erfundene Person."]
+                "--birth", born, "--origin", origin, "--note", "Erfundene Person."]
         if n > 3:
             args += ["--deceased", "--user-said-yes"]
+        if where:                                                      # fehlt er, zeigt die Karte den Ort des Kindes als Vermutung
+            args += ["--birth-place", where]
         if died:
             args += ["--death", died]
         if there:
@@ -92,7 +94,7 @@ def main():
         if n % 2 == 0 and n + 1 in PEOPLE:
             call("relate", "spouse", ids[n], ids[n + 1], "--origin", PEOPLE[n][6], *(("--date", WED[n][0], "--place", WED[n][1]) if n in WED else ()))
     # Zwei mögliche Väter: der eingetragene Ehemann der Mutter und der leibliche Vater laut Familie
-    other = call("person-add", "--name", "Nis Butenschön", "--surname", "Butenschön", "--sex", "m", "--birth", "abt 1826", "--birth-place", "Husum",
+    other = call("person-add", "--name", "Nis Butenschön", "--surname", "Butenschön", "--sex", "m", "--birth", "abt 1826",
                  "--origin", FAM, "--note", "Erfundene Person.", "--deceased", "--user-said-yes")["id"]
     call("relate", "parent", other, ids[24], "--origin", FAM)
     q = call("question-add", "--person", ids[64], "--text", "Wer waren die Eltern von Vinzenz Tannhuber?")["id"]

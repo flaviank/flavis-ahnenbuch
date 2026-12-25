@@ -114,7 +114,7 @@ h1{font-size:27px;font-style:italic}
 .spot .grip{fill:transparent}.spot .rim{fill:var(--card)}.spot path{stroke:var(--card);stroke-width:1}.spot:hover .rim,.spot.on .rim{fill:var(--ink)}.spot:focus-visible .rim{fill:var(--ink);stroke:var(--main);stroke-width:3}
 #minfo{margin:0;color:var(--dim);font-size:15px;line-height:1.5}#minfo b{font-weight:400;margin-right:.3em}#minfo small{display:block;font-size:13px}#minfo button{pointer-events:auto;font-size:14px}
 #mlines button{display:flex;align-items:center;gap:7px;min-height:28px;padding:0 6px;background:none;font-size:13px;color:var(--dim)}#mlines button:hover,#mlines [aria-pressed=true]{color:var(--ink)}
-#mlines.some [aria-pressed=false]{opacity:.5}#mlines{gap:0 8px}
+#mlines.some [aria-pressed=false]{opacity:.5}#mlines{gap:0 8px}#mlines .pale .ln{opacity:.4}
 .ln.none{--c:var(--none)}#mlines .none{margin:0 7px 0 6px}
 #credit{margin:0;font-size:11px;color:var(--dim)}
 .here{display:flex;gap:10px;align-items:baseline;transition:opacity .2s}.here.past{opacity:.42}.here .link{font:400 17px/1.3 var(--serif);color:var(--ink);text-decoration:none}.here .link:hover{text-decoration:underline}.here .vague{font-style:italic}.here small{display:block;font-size:13px;line-height:1.4}
@@ -990,6 +990,8 @@ const TOWN = new Map(D.places.map(o => [o.id, { ...o, x: o.lon, y: o.lat == null
 const visits = new Map();                                               // Person → ihre Orte
 for (const e of D.events) for (const id of e.persons) if (P.has(id)) { const o = TOWN.get(e.place); o.events.push([id, e]); o.people.add(id); add(visits, id, o); }
 const mapped = id => of(visits, id).filter(o => o.y != null);
+const assumed = new Map(D.events.filter(e => e.assumed).map(e => [e.persons[0], e]));      // Person → vermuteter Ort, nach Kind oder Partner
+const whence = e => `${({ Geburt: 'Geburtsort', Tod: 'Sterbeort', Heirat: 'Heiratsort', Taufe: 'Taufort' })[e.kind] || 'Ort'} ${e.assumed === 'kind' ? 'des Kindes' : 'des Partners'} ${P.get(e.by).name}`;
 let town = null, only = 0, grown = '', tops = [], spots = [], labels = [], turning = 0, home = null, drawnAt = 0;
 let mYear = null, mTimeline = false, mStrip = null, mPlay = 0, mPlayAt = 0, mPlayPos = 0, mLinesKey = '', mFull = false;
 const aliveAt = (id, y) => { const k = state(id, y); return k === 'sure' || k === 'guess' ? k : ''; };
@@ -1058,12 +1060,13 @@ const called = n => {
   const sums = {}; for (const o of n.towns) sums[o.land] = (sums[o.land] || 0) + 1; const lands = Object.keys(sums).sort((p, q) => sums[q] - sums[p]); return lands[0] + (lands.length > 1 ? ' und Umgebung' : '');
 };
 const crowd = n => count(n, 'Person', 'Personen');
+const supposed = who => { const n = [...who].filter(id => assumed.has(id)).length; return n ? `, ${n} davon vermutet` : ''; };
 
 function draw(n) {
-  const sums = Array(pedigree(start).lines.length + 1).fill(0); for (const id of n.who) sums[lineOf(id)?.no || 0]++;
-  const parts = sums.map((s, i) => [s, i]).filter(p => p[0]), g = svg('g', { class: 'spot', role: 'button', tabindex: 0, 'aria-label': `${called(n)}, ${crowd(n.who.size)}` }); let a = -Math.PI / 2;
+  const sums = Array(2 * pedigree(start).lines.length + 2).fill(0); for (const id of n.who) sums[2 * (lineOf(id)?.no || 0) + assumed.has(id)]++;     // je Linie: bekannt, vermutet
+  const parts = sums.map((s, i) => [s, i >> 1, i % 2]).filter(p => p[0]), g = svg('g', { class: 'spot', role: 'button', tabindex: 0, 'aria-label': `${called(n)}, ${crowd(n.who.size)}` }); let a = -Math.PI / 2;
   g.append(svg('circle', { r: n.r + 7, class: 'grip' }), svg('circle', { r: n.r + 2, class: 'rim' }));
-  for (const [s, i] of parts) { const b = a + s / n.who.size * 2 * Math.PI, c = i ? hue(i) : 'var(--none)'; g.append(parts.length === 1 ? svg('circle', { r: n.r, fill: c }) : svg('path', { fill: c, d: `M0 0L${at(n.r, a)}A${arc(n.r, a, b)}Z` })); a = b; }
+  for (const [s, i, pale] of parts) { const b = a + s / n.who.size * 2 * Math.PI, c = i ? hue(i) : 'var(--none)', look = { style: `fill:${pale ? `color-mix(in oklab,${c} 40%,var(--card))` : c}` }; g.append(parts.length === 1 ? svg('circle', { r: n.r, ...look }) : svg('path', { ...look, d: `M0 0L${at(n.r, a)}A${arc(n.r, a, b)}Z` })); a = b; }
   n.num = n.who.size > 1 ? svg('text', { y: '.35em' }, String(n.who.size)) : null;
   if (n.num) g.append(n.num);
   g.onclick = () => { if (!MAP.moved) press(n); };
@@ -1073,7 +1076,7 @@ function draw(n) {
 }
 function hint(n, e) {
   if (MAP.moved && e.buttons) return; const box = $('mtip'), s = $('globe').getBoundingClientRect(), x = e.clientX - s.left, y = e.clientY - s.top;
-  box.replaceChildren(el('b', {}, called(n)), el('span', {}, crowd(n.who.size) + (whole(n) ? '' : ` an ${n.towns.length} Orten`)), el('span', { className: 'dim' }, whole(n) ? n.towns.some(o => o.rough) ? 'Lage nur ungefähr' : '' : 'Klicken zum Vergrößern'));
+  box.replaceChildren(el('b', {}, called(n)), el('span', {}, crowd(n.who.size) + (whole(n) ? '' : ` an ${n.towns.length} Orten`) + supposed(n.who)), el('span', { className: 'dim' }, whole(n) ? n.towns.some(o => o.rough) ? 'Lage nur ungefähr' : '' : 'Klicken zum Vergrößern'));
   box.hidden = false; box.style.left = Math.max(4, x + 16 + box.offsetWidth > free($('globe')).w ? x - 16 - box.offsetWidth : x + 16) + 'px'; box.style.top = Math.max(4, Math.min(y + 16, s.height - box.offsetHeight - 4)) + 'px';
 }
 // Teilt sich ein Kreis, gleiten die neuen Kreise aus seiner Mitte heraus. Namen stehen nur dort, wo Platz ist.
@@ -1149,9 +1152,10 @@ function seek(id, always) {
 function mapSummary() {
   const all = pedigree(start).lines, own = id => !only || lineOf(id) === all[only - 1], away = D.people.filter(p => own(p.id) && !mapped(p.id).length);
   const awayBtn = away.length ? [el('br'), el('button', { className: 'link', onclick: () => { town = OPEN; write(); show(); dock(true); } }, `${away.length} ohne Punkt auf der Karte`)] : [];
+  const pale = who => { const n = who.filter(id => assumed.has(id)).length; return n ? [el('small', {}, `bei ${n} ist der Ort nur vermutet`)] : []; };
   if (mYear == null) {
     const here = D.people.filter(p => own(p.id) && mapped(p.id).length), sites = [...TOWN.values()].filter(o => o.y != null && [...o.people].some(own)).length;
-    return $('minfo').replaceChildren(el('b', {}, String(here.length)), `${here.length === 1 ? 'Person' : 'Personen'} an ${count(sites, 'Ort', 'Orten')}`, ...awayBtn);
+    return $('minfo').replaceChildren(el('b', {}, String(here.length)), `${here.length === 1 ? 'Person' : 'Personen'} an ${count(sites, 'Ort', 'Orten')}`, ...pale(here.map(p => p.id)), ...awayBtn);
   }
   const activePeople = new Set(), guessed = new Set(), undated = new Set(); let activePlaces = 0;
   for (const o of TOWN.values()) {
@@ -1165,6 +1169,7 @@ function mapSummary() {
     if (hit) activePlaces++;
   }
   const notes = [guessed.size && `davon ${guessed.size} geschätzt`, undated.size && `bei ${undated.size} fehlen die Jahre`].filter(Boolean);
+  notes.push(...pale([...activePeople]).map(n => n.textContent));
   $('minfo').replaceChildren(el('b', {}, String(mYear)), `· ${crowd(activePeople.size)} an ${count(activePlaces, 'Ort', 'Orten')}`, ...notes.length ? [el('small', {}, notes.join(' · '))] : [], ...awayBtn);
 }
 function mapTimeline(force = false) {
@@ -1281,6 +1286,7 @@ function atlas() {
   grow();
   $('mlines').replaceChildren(...all.map((l, i) => { const b = el('button', { title: only === i + 1 ? 'Alle Linien zeigen' : 'Nur diese Linie zeigen', onclick: () => { only = only === i + 1 ? 0 : i + 1; atlas(); if (town) detail(); $('mlines').children[i].firstChild.focus(); } }, spot(l), l.name); b.setAttribute('aria-pressed', only === i + 1); return el('li', {}, b); }));
   if (D.people.some(p => mapped(p.id).length && !lineOf(p.id))) $('mlines').append(el('li', {}, el('i', { className: 'ln none', title: 'Verwandtschaft noch offen' }), 'Keine Linie'));
+  if (assumed.size) $('mlines').append(el('li', { className: 'pale', title: 'Kein eigener Ort bekannt, gezeigt wird der Ort eines Kindes oder des Partners' }, el('i', { className: 'ln none' }), 'Blass: Ort vermutet'));
   $('mlines').classList.toggle('some', !!only);
   mapTimeline();
   survey(); if (MAP.fitted) fitMap(); else paint();
@@ -1291,6 +1297,7 @@ function townCard() {
   grow();
   const box = $('detail'), line = pedigree(start).lines[only - 1], own = id => !line || lineOf(id) === line, when = e => year(e.date) ?? 9999; $('side').scrollTop = 0;
   const row = (id, events) => {
+    const e = events[0]; if (e?.assumed) return el('li', { className: mYear != null && !aliveAt(id, mYear) ? 'here past' : 'here' }, Object.assign(lineOf(id) ? spot(lineOf(id)) : el('i', { className: 'ln none' }), { ariaHidden: 'true' }), el('div', {}, go(id), el('small', { className: 'vague' }, `Ort vermutet: ${whence(e)}`)));
     const vague = events.filter(e => e.stand === 'hinweis').length, all = vague === events.length;
     const k = mYear != null ? aliveAt(id, mYear) : null, past = mYear != null && !k;
     const text = [...new Set(events.map(e => [e.kind, date(e.date), e.text && `(${e.text})`, e.stand === 'hinweis' && !all && '(unsicher)'].filter(Boolean).join(' ')))];
@@ -1304,11 +1311,11 @@ function townCard() {
   }
   let n = null; const find = list => { for (const k of list) if (k.towns.some(o => o.id === town)) { if (whole(k)) n = k; else find(k.kids); } }; find(tops);
   const towns = n ? n.towns : [TOWN.get(town)], events = new Map(); for (const o of towns) for (const [id, e] of o.events) if (own(id)) add(events, id, e);
-  for (const l of events.values()) l.sort((a, b) => when(a) - when(b)); const rows = [...events].sort((a, b) => when(a[1][0]) - when(b[1][0]) || byBirth(a[0], b[0])), all = rows.flatMap(r => r[1].map(e => year(e.date))).filter(Boolean), from = Math.min(...all), to = Math.max(...all);
+  for (const l of events.values()) l.sort((a, b) => when(a) - when(b)); const rows = [...events].sort((a, b) => !!a[1][0].assumed - !!b[1][0].assumed || when(a[1][0]) - when(b[1][0]) || byBirth(a[0], b[0])), all = rows.flatMap(r => r[1].filter(e => !e.assumed).map(e => year(e.date))).filter(Boolean), from = Math.min(...all), to = Math.max(...all);
   const where = o => [o.now && o.now !== o.name && `heute ${o.now}`, o.area, o.land].filter(Boolean).join(', ');
   const active = mYear != null ? rows.filter(r => aliveAt(r[0], mYear)).length : rows.length;
   box.replaceChildren(el('h2', {}, towns.map(o => o.name).join(' / ')), ...where(towns[0]) ? [el('p', { className: 'dim' }, where(towns[0]))] : [], ...towns.some(o => o.rough) ? [el('p', { className: 'dim' }, 'Lage nur ungefähr')] : [],
-    el('p', {}, crowd(rows.length) + (all.length ? `, ${from === to ? from : `${from} bis ${to}`}` : '') + (mYear != null ? ` (${active} lebten ${mYear})` : '')), el('ul', {}, ...rows.map(r => row(...r))));
+    el('p', {}, crowd(rows.length) + supposed(rows.map(r => r[0])) + (all.length ? `, ${from === to ? from : `${from} bis ${to}`}` : '') + (mYear != null ? ` (${active} lebten ${mYear})` : '')), el('ul', {}, ...rows.map(r => row(...r))));
 }
 {
   const box = $('mstrip'), to = e => { const r = box.getBoundingClientRect(); setMapYear(mStrip.from + Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * mStrip.span)); };
@@ -1344,7 +1351,8 @@ function detail() {
   const person = id => [el('button', { className: 'who', onclick: () => open(id) }, P.get(id).name, ' ', el('small', {}, life(P.get(id))))];
   const missing = [!p.birth && 'Geburtsdatum', !p.birthPlace && 'Geburtsort', p.dead && !p.death && 'Sterbedatum', p.dead && !p.deathPlace && 'Sterbeort', !p.surname && 'Geburtsname', of(roots, cur).length < 2 && (of(roots, cur).length ? 'ein Elternteil' : 'beide Eltern')].filter(Boolean);
   box.replaceChildren(el('h2', {}, p.name), el('p', {}, dot(p.level), LEVEL[p.level]),
-    el('dl', {}, ...fact('Familie', p.surname), ...fact('Geboren', p.birth, p.birthPlace), ...fact('Gestorben', p.death || (p.dead && 'Datum unbekannt'), p.deathPlace)),
+    el('dl', {}, ...fact('Familie', p.surname), ...fact('Geboren', p.birth, p.birthPlace), ...fact('Gestorben', p.death || (p.dead && 'Datum unbekannt'), p.deathPlace),
+      ...assumed.has(cur) ? [el('dt', {}, 'Ort vermutet'), el('dd', {}, `${TOWN.get(assumed.get(cur).place).name} (${whence(assumed.get(cur))})`)] : []),
     p.note ? el('p', {}, p.note) : '',
     ...block('Eltern', of(parents, cur).map(p => [...person(p), role(p, cur) && el('small', {}, el('br'), role(p, cur)), ...prose(rel.get(p + '>' + cur).roleText)])),
     ...block('Partner', of(mates, cur).map(m => { const r = rel.get(cur + '=' + m); return [...person(m), r && (r.married || r.marriedPlace) && el('small', {}, el('br'), 'Heirat ' + [date(r.married), r.marriedPlace].filter(Boolean).join(', ')), !r && el('small', {}, el('br'), 'Gemeinsame Kinder, keine Heirat eingetragen')]; })),
