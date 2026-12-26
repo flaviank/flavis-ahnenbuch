@@ -334,6 +334,7 @@ def wants_pages(root):
 
 # Verweise im Text hängen an Nummern, nie an Namen oder Dateien: [Text](person:12), [Text](ort:O003), [Text](https://…)
 LINK = re.compile(r"\[([^\]\[^][^\]\[]*)\]\(([^()\s]+(?:\([^()\s]*\)[^()\s]*)*)\)")
+STORY = 120                                                             # ab so vielen Wörtern kommt ein Text in den Reiter Geschichten
 FACE = re.compile(r"portrae?t|selbstportrae?t|passfoto|bildnis", re.I)
 
 
@@ -368,7 +369,7 @@ def read_lives(book, data, numbers, secrets):
         head = re.match(r"---\n(.*?)\n---\n", text, re.S)
         for line in head[1].splitlines() if head else ():
             key, _, value = line.partition(":")
-            if key.strip() in ("satz", "namen", "person", "stand", "gelesen") and value.strip():
+            if key.strip() in ("satz", "namen", "person", "stand", "gelesen", "geschichte") and value.strip():
                 life[key.strip()] = value.strip()
 
         # Passt der Name gar nicht, gehört der Text zu jemand anderem: lieber nicht zeigen als bei der falschen Person
@@ -425,6 +426,10 @@ def read_lives(book, data, numbers, secrets):
                 life["blocks"].append(dict(title=block.lstrip("# ")))
             elif block:
                 life["blocks"].append(dict(text=LINK.sub(link, re.sub(r"\[\^(.+?)\]", note, block))))
+        # Reiter Geschichten: nur wer genug eigenen Text hat. „geschichte: ja“ oder „nein“ in der Kopfzeile geht vor
+        life["words"] = sum(len(re.sub(r"\[\[\d+\]\]", "", LINK.sub(r"\1", b.get("text", ""))).split()) for b in life["blocks"])
+        wish = life.pop("geschichte", "").lower()
+        life["story"] = life["words"] > 0 and wish != "nein" and (wish == "ja" or life["words"] >= STORY)
         lives[path.stem] = life
     # Ohne eigenen Text: ein Bildnis, auf dem nur diese Person steht
     for d in data["documents"]:

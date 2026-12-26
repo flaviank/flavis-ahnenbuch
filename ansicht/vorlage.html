@@ -17,7 +17,7 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;--side:0px}
 body.open{--side:374px}
-body:is([data-view=dokumente],[data-view=seite]){--side:0px}body:is([data-view=dokumente],[data-view=seite]) aside{display:none}
+body:is([data-view=dokumente],[data-view=seite],[data-view=geschichten]){--side:0px}body:is([data-view=dokumente],[data-view=seite],[data-view=geschichten]) aside{display:none}
 button,input,select{font:inherit;color:inherit}
 button,select,input{min-height:36px;border:0;border-radius:99px;background:var(--soft);padding:4px 14px}
 button{cursor:pointer}button:hover{background:var(--line)}
@@ -100,7 +100,7 @@ h1{font-size:27px;font-style:italic}
 #mplay:hover{background:var(--soft)}
 #mplay[aria-pressed=true]{background:var(--main);color:var(--on)}
 @media(prefers-reduced-motion:reduce){.cell,.spot,.here{transition:none}}
-@media(max-width:560px){#years span:nth-child(even),#mstrip span:nth-child(even){display:none}nav{max-width:calc(100vw - 12px)}nav button{padding:4px clamp(4px,1.7vw,9px);font-size:clamp(11.5px,3.3vw,13px)}}
+@media(max-width:560px){#years span:nth-child(even),#mstrip span:nth-child(even){display:none}nav{max-width:calc(100vw - 8px);gap:0;overflow-x:auto;scrollbar-width:none}nav button{flex:none;padding:4px 10px;font-size:14px}}
 /* Karte */
 :root{--sea:light-dark(#dfe8e6,#10171a);--land:light-dark(#faf9f4,#242a25);--edge:light-dark(#cfd2c5,#454d45);--flow:light-dark(#d3e0df,#141e22);--border:light-dark(#a3a698,#6b746a);--none:light-dark(#b9bdb2,#858a83)}
 #globe{background:var(--sea)}#atlas{position:absolute;inset:0;width:100%;height:100%}
@@ -206,6 +206,17 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 16px;margin:14p
 .tile .yr{display:flex;align-items:center;gap:6px;font:400 25px/1.2 var(--serif)}.tile .yr .ln:nth-of-type(1){margin-left:4px}
 .tile b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:400 16px/1.3 var(--serif);margin:2px 0 3px}
 .tile small{display:block;font-size:13px}
+/* Geschichten: mit Bild doppelt so breit, ohne Bild trägt der Satz die Kachel */
+#tales{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(264px,1fr));grid-auto-flow:dense;gap:20px}
+.tale{display:flex;align-items:stretch;width:100%;height:100%;min-height:236px;padding:0;overflow:hidden;border-radius:18px;background:var(--card);box-shadow:var(--shade);text-align:left;transition:transform .18s}.tale:hover{background:var(--card);transform:translateY(-3px)}
+.tale .say{flex:1;display:flex;flex-direction:column;padding:20px 22px 18px}.tale small{font-size:13px}.tale .from{display:flex;align-items:center;gap:7px;margin-bottom:12px}
+.tale q{quotes:none;font:400 21px/1.34 var(--serif);margin-bottom:16px}.tale b{margin-top:auto;font:italic 400 17px/1.3 var(--serif)}
+.tale .shot{flex:0 0 42%;display:grid;place-items:center;overflow:hidden;background:var(--soft);padding:14px}.tale .shot>img{display:block;max-width:100%;max-height:250px;border-radius:3px}.tale .shot .crop{width:100%}
+#tdice{margin:16px 0 0;background:var(--main);color:var(--on)}
+.book{display:inline-block;width:15px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;overflow:visible}.keys svg.book{width:15px;height:12px;margin-right:8px}#world .card .book{left:auto;right:12px;top:50%;width:15px;height:12px;margin-top:-6px;color:var(--dim)}.card.told{padding-right:34px}#world .card.focus .book{color:inherit}
+@media(min-width:620px){#tales .wide{grid-column:span 2}}
+@media(max-width:619px){#tales{grid-template-columns:1fr;gap:16px}.tale{min-height:0}.wide .tale{flex-direction:column}.tale .shot{flex:none;max-height:260px}.tale .shot .crop{width:auto;height:230px;max-width:100%}}
+@media(prefers-reduced-motion:reduce){.tale{transition:none}}
 /* Eigene Seite je Person: Text links, Kasten mit Bild und Lebensdaten rechts, am Handy der Kasten zuerst */
 #seite article{max-width:1060px;margin:0 auto}#seite .where{color:var(--dim);font-size:14px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
 #seite h2{font-size:46px;line-height:1.08;letter-spacing:-.01em}#seite .also{font:italic 17px/1.4 var(--serif);color:var(--dim);margin:6px 0 0}
@@ -215,7 +226,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 16px;margin:14p
 #seite .story p{font:400 18px/1.62 var(--serif);margin:0 0 14px;max-width:38em}#seite .story .link{font:inherit;display:inline;text-align:left}#seite .story h4{font:italic 400 20px/1.3 var(--serif);margin:24px 0 6px}
 #seite sup{line-height:0;font-size:12px}#seite sup button{min-height:0;padding:0 2px;border-radius:3px;background:none;color:var(--link);font:500 12px/1 system-ui,sans-serif}#seite sup button:hover{text-decoration:underline}
 #seite figure{margin:0}#seite figure button{display:block;padding:0;min-height:0;border-radius:3px;background:none;width:100%}#seite figure img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain;border-radius:3px}
-#seite .crop{display:block;position:relative;overflow:hidden;border-radius:3px;aspect-ratio:3/4}#seite figure .crop img{position:absolute;max-width:none;max-height:none;border-radius:0}
+.crop{display:block;position:relative;overflow:hidden;border-radius:3px;aspect-ratio:3/4}.crop img,#seite figure .crop img{position:absolute;max-width:none;max-height:none;border-radius:0}
 #seite figcaption{font-size:13px;line-height:1.4;color:var(--dim);margin:7px 0 0}#seite .story figure{float:right;clear:right;width:210px;margin:5px 0 16px 26px}
 .box{background:var(--card);box-shadow:var(--shade);border-radius:18px;padding:18px;font-size:15px}.box figure{margin:0 0 16px!important}.box dl{margin:0;gap:9px 14px}.box dd small{display:flex;align-items:center;font-size:13px}.box dd+dd{grid-column:2}
 #seite ul,#seite ol{list-style:none;margin:0;padding:0}#seite .course li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding:8px 0;border-top:1px solid var(--line)}#seite .course li:first-child{border:0}#seite .course time{color:var(--dim)}
@@ -272,12 +283,11 @@ aside{position:absolute;right:22px;top:80px;bottom:26px;width:352px;z-index:4}
 #myearbar{padding:6px 14px 2px 10px;border-radius:16px;background:color-mix(in oklab,var(--card) 88%,transparent);box-shadow:var(--shade)}
 #credit{position:absolute;left:calc((100% - var(--side))/2);transform:translateX(-50%);bottom:5px;white-space:nowrap;z-index:2}#karte .keys{background:color-mix(in oklab,var(--card) 88%,transparent)}
 .keys{position:fixed;left:calc((100% - var(--side))/2);transform:translateX(-50%);bottom:calc(var(--floor) + var(--rise));flex-wrap:nowrap;white-space:nowrap;padding:1px 14px;border-radius:99px;background:var(--bg)}
-#personen,#forschung,#dokumente,#seite{position:absolute;inset:0 var(--side) 0 0;overflow:auto;padding:88px 28px 110px}
+#personen,#forschung,#dokumente,#seite,#geschichten{position:absolute;inset:0 var(--side) 0 0;overflow:auto;padding:88px 28px 110px}
 body:not([data-view=kreis],[data-view=karte]) header::before{content:'';position:absolute;inset:0 var(--side) -14px 0;z-index:-1;background:linear-gradient(var(--bg) 72%,transparent)}
 }
 @media(min-width:901px) and (max-width:1400px){#proofs,.keys.level{flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - var(--side) - 40px);border-radius:18px}}
-@media(min-width:901px) and (max-width:1540px){.tools{bottom:84px}#kreis,#baum{--floor:142px}}
-@media(min-width:1481px){#karte .tools{bottom:26px}}@media(min-width:901px) and (max-width:1480px){#karte{--floor:142px}}
+@media(min-width:901px) and (max-width:1640px){.tools{bottom:84px}#kreis,#baum,#karte{--floor:142px}}
 @media(min-width:901px) and (max-width:1100px){#kreis .tools button,#karte .tools button,nav button{padding:4px 10px}}
 @media(min-width:901px) and (max-height:560px){#years,#kyears,#myearbar,#myears{display:none}#kreis.timeline,#karte.timeline{--rise:0px}}
 @media(max-width:900px){
@@ -306,7 +316,7 @@ body.lift{padding-bottom:70vh}
 <body class="open">
 <header>
 <h1 id="title">Stammbaum</h1>
-<nav aria-label="Ansichten"><button data-view="kreis">Kreis</button><button data-view="baum">Baum</button><button data-view="karte">Karte</button><button data-view="dokumente">Dokumente</button><button data-view="personen">Personen</button><button data-view="forschung">Forschung</button></nav>
+<nav aria-label="Ansichten"><button data-view="kreis">Kreis</button><button data-view="baum">Baum</button><button data-view="karte">Karte</button><button data-view="geschichten" hidden>Geschichten</button><button data-view="dokumente">Dokumente</button><button data-view="personen">Personen</button><button data-view="forschung">Forschung</button></nav>
 <div id="extra" hidden></div>
 <div class="find"><input id="find" type="search" placeholder="Person suchen" aria-label="Person suchen" autocomplete="off"><div id="hits" hidden></div></div>
 </header>
@@ -314,7 +324,7 @@ body.lift{padding-bottom:70vh}
 <section id="kreis">
 <div class="head"><p id="kinfo" role="status"></p>
 <button id="kall" hidden>Alle Jahre</button>
-<ul class="keys level"><li><span class="key beleg"></span>Dokument vorhanden</li><li><span class="key bekannt"></span>Persönlich bekannt</li><li><span class="key amtlich"></span>Amtlich beglaubigt</li><li><span class="key register"></span>Im Register gefunden</li><li><span class="key familie"></span>Laut Familie</li><li><span class="key hinweis"></span>Unsicher</li></ul>
+<ul class="keys level"><li><span class="key beleg"></span>Dokument vorhanden</li><li><span class="key bekannt"></span>Persönlich bekannt</li><li><span class="key amtlich"></span>Amtlich beglaubigt</li><li><span class="key register"></span>Im Register gefunden</li><li><span class="key familie"></span>Laut Familie</li><li><span class="key hinweis"></span>Unsicher</li><li class="told" hidden><svg class="book" viewBox="0 0 15 12" aria-hidden="true"><path/></svg>Mit Geschichte</li></ul>
 <ul class="keys when"><li><span class="key sure"></span>Lebte, Jahre bekannt</li><li><span class="key guess"></span>Lebte wohl, geschätzt</li><li><span class="key off"></span>Lebte nicht</li><li><span class="key gap"></span>Unbekannt</li></ul></div>
 <div id="disc" class="stage"><svg id="rose" role="group" aria-label="Stammbaum als Fächer"><g id="turn"><g id="cells"></g></g></svg><canvas id="names" aria-hidden="true"></canvas><div id="tip" class="tip" hidden></div></div>
 <div id="years" class="low" role="slider" tabindex="0" aria-label="Jahr wählen" hidden></div>
@@ -351,6 +361,13 @@ body.lift{padding-bottom:70vh}
 <div class="chips" id="dlines" role="group" aria-label="Linie"></div>
 <div class="bar"><input id="dtext" type="search" placeholder="Titel, Person oder Ort" aria-label="Dokumente durchsuchen"><select id="dkind" aria-label="Art"></select></div>
 <ul id="shelf"></ul>
+</section>
+<section id="geschichten" hidden>
+<h2 class="big">Geschichten</h2>
+<small id="tcount" role="status"></small>
+<div class="chips" id="tlines" role="group" aria-label="Linie"></div>
+<button id="tdice">Zufällige Geschichte</button>
+<ul id="tales"></ul>
 </section>
 <section id="seite" hidden></section>
 <section id="forschung" hidden><h2 class="big">Forschung</h2><div></div></section>
@@ -411,6 +428,11 @@ const fold = s => (s || '').toLowerCase().replace(/ß/g, 'ss').normalize('NFD').
 const family = p => p.surname || 'Geburtsname offen';
 const SURE = new Set(['beleg', 'bekannt']);                                  // Papier oder Wissen aus erster Hand: nie das schwächste Glied
 const dot = l => el('span', { className: 'dot ' + l, title: LEVEL[l] });
+// Wer eine Geschichte hat, entscheidet read_lives() in bauen.py. Aufgeschlagenes Buch, 15 mal 12 Punkte
+const BOOK = 'M7.5 2.4C5.6 1 3.3.7 1 1v9.2c2.3-.3 4.6 0 6.5 1.4 1.9-1.4 4.2-1.7 6.5-1.4V1C11.7.7 9.4 1 7.5 2.4ZM7.5 2.4v9.2';
+const told = id => !!(D.wiki && D.lives[id]?.story), TALES = D.people.map(p => p.id).filter(told).sort((a, b) => D.lives[b].words - D.lives[a].words || a - b);
+for (const n of document.querySelectorAll('.book path')) n.setAttribute('d', BOOK);
+for (const n of document.querySelectorAll('.told,[data-view=geschichten]')) n.hidden = !TALES.length;
 const go = (id, label) => el('button', { className: 'link', onclick: () => open(id) }, label || P.get(id).name);
 const web = u => /^https?:\/\//i.test(u || '') ? el('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, 'Fundstelle öffnen') : null;
 let start = D.start, cur = D.start, view = 'kreis', mid = D.start;
@@ -521,6 +543,7 @@ function board(stage, draw, fit, max, min = .15) {
 // ---------- Baum ----------
 const W = 184, H = 84, GX = 22, GY = 62, NW = 112;
 let box = null;
+const bookmark = () => { const n = svg('svg', { class: 'book', viewBox: '0 0 15 12', role: 'img', 'aria-label': 'Mit Geschichte' }); n.append(svg('path', { d: BOOK })); return n; };
 function tree() {
   const cards = [], lines = [], shown = new Set(), up = +$('up').value, down = +$('down').value;
   const card = (id, x, y, cap, tag) => { cards.push({ id, x, y, cap, tag }); if (id) shown.add(id); };
@@ -594,9 +617,9 @@ function tree() {
   $('world').replaceChildren(svg, ...cards.map(c => {
     const pos = `left:${c.x - (c.id ? W : NW) / 2}px;top:${c.y}px`;
     if (!c.id) { const n = el('div', { className: 'card none' }, c.cap); n.style.cssText = pos; return n; }
-    const p = P.get(c.id), n = el('button', { className: 'card' + (c.id === cur ? ' focus' : ''), title: c.cap || (c.tag ? `${p.name}, ${c.tag}` : p.name), onclick: () => { if (!T.moved) open(c.id); } },
+    const p = P.get(c.id), n = el('button', { className: 'card' + (c.id === cur ? ' focus' : '') + (told(c.id) ? ' told' : ''), title: c.cap || (c.tag ? `${p.name}, ${c.tag}` : p.name), onclick: () => { if (!T.moved) open(c.id); } },
       el('b', {}, dot(p.level), p.name), el('small', {}, c.cap || life(p)),
-      c.tag && el('i', { className: 'role' }, c.tag),
+      told(c.id) && bookmark(), c.tag && el('i', { className: 'role' }, c.tag),
       of(parents, c.id).some(x => !shown.has(x)) && el('i', { className: 'up', title: 'Weitere Eltern' }, '▲'),
       of(kids, c.id).some(x => !shown.has(x)) && el('i', { className: 'down', title: 'Weitere Kinder' }, '▼'));
     n.style.cssText = pos; return n;
@@ -678,7 +701,7 @@ function circle() {
     const act = (n, id, label) => { n.setAttribute('role', 'button'); n.setAttribute('tabindex', 0); n.setAttribute('aria-label', label); n.addEventListener('click', () => { if (!C.moved) open(id); }); n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(id); } }); return n; };
     $('cells').replaceChildren(...shown.map(n => {
       const r = inner(n.g), R = r + deep(n.g), p = P.get(n.id);
-      n.el = act(svg('path', { class: 'cell ' + p.level, style: `--c:${hue(n.line.no)}`, d: `M${at(R, n.a)}A${arc(R, n.a, n.b)}L${at(r, n.b)}A${arc(r, n.b, n.a)}Z` }), n.id, `${p.name}, ${life(p)}, ${role(n.id, n.child.id) || GEN(n.g)}, ${LEVEL[p.level]}`);
+      n.el = act(svg('path', { class: 'cell ' + p.level, style: `--c:${hue(n.line.no)}`, d: `M${at(R, n.a)}A${arc(R, n.a, n.b)}L${at(r, n.b)}A${arc(r, n.b, n.a)}Z` }), n.id, `${p.name}, ${life(p)}, ${role(n.id, n.child.id) || GEN(n.g)}, ${LEVEL[p.level]}${told(n.id) ? ', mit Geschichte' : ''}`);
       n.el.addEventListener('pointermove', e => tip(n, e)); n.el.addEventListener('pointerleave', () => { $('tip').hidden = true; });
       return n.el;
     }), act(svg('circle', { class: 'mid', r: R0 - 3 }), mid, P.get(mid).name + ', in der Mitte'));
@@ -710,7 +733,7 @@ function fitCircle() {
 }
 function tip(n, e) {
   if (C.moved && e.buttons) return; const p = P.get(n.id), box = $('tip'), s = $('disc').getBoundingClientRect();
-  box.replaceChildren(...[el('b', {}, p.name), el('span', {}, life(p)), p.birthPlace && el('span', {}, p.birthPlace), role(n.id, n.child.id) && el('span', {}, role(n.id, n.child.id)), el('span', { className: 'dim' }, `${GEN(n.g)} · ${LEVEL[p.level]}`), when != null && el('span', { className: 'dim' }, fate(n.id))].filter(Boolean));
+  box.replaceChildren(...[el('b', {}, p.name), el('span', {}, life(p)), p.birthPlace && el('span', {}, p.birthPlace), role(n.id, n.child.id) && el('span', {}, role(n.id, n.child.id)), el('span', { className: 'dim' }, `${GEN(n.g)} · ${LEVEL[p.level]}`), told(n.id) && el('span', { className: 'dim' }, 'Mit Geschichte'), when != null && el('span', { className: 'dim' }, fate(n.id))].filter(Boolean));
   box.hidden = false; const x = e.clientX - s.left, y = e.clientY - s.top;
   box.style.left = Math.max(4, x + 16 + box.offsetWidth > free($('disc')).w ? x - 16 - box.offsetWidth : x + 16) + 'px'; box.style.top = Math.max(4, Math.min(y + 16, s.height - box.offsetHeight - 4)) + 'px';
 }
@@ -815,6 +838,14 @@ function ink() {
         const t = n ? c + (Math.cos(c) < 0 ? Math.PI : 0) : 0, u = Math.cos(t) * f, v = Math.sin(t) * f; c2.setTransform(u, v, -v, u, mx * f, my * f); c2.fillText(l.t, 0, (i - (rows - 1) / 2) * lh + .35 * px);
       }
     });
+  }
+  // Kleines Buch in der Ecke außen, sobald das Feld groß genug ist
+  for (const n of shown) {
+    if (!told(n.id)) continue;
+    const R = (inner(n.g) + deep(n.g)) * z, s = Math.min(1, deep(n.g) * z / 60); if ((n.b - n.a) * R < 44 || s < .55) continue;
+    const a = n.b - 15 * s / R, q = R - 12 * s, t = a + Math.PI / 2 + (Math.sin(a) > .01 ? Math.PI : 0), u = Math.cos(t) * f * s, v = Math.sin(t) * f * s;
+    c2.setTransform(u, v, -v, u, (x + q * Math.cos(a)) * f, (y + q * Math.sin(a)) * f); c2.translate(-7.5, -6);
+    c2.globalAlpha = year && n.state !== 'sure' && n.state !== 'guess' ? .38 : .8; c2.strokeStyle = ground2.ink; c2.lineWidth = 1.4; c2.lineJoin = 'round'; c2.stroke(new Path2D(BOOK));
   }
   return busy;
 }
@@ -1534,6 +1565,27 @@ function dossier() {
   if (opened !== cur) { opened = cur; box.scrollTop = 0; if (narrow.matches) scrollTo(0, 0); }
 }
 
+// ---------- Geschichten ----------
+let branch = 0, lastTale = null;
+const tell = id => { cur = id; nav('seite'); };
+// Links im Satz und Fußnoten stören auf der Kachel
+const bareText = s => s.replace(/\[\[\d+\]\]/g, '').replace(/\[([^\]]+)\]\((?:[^()]|\([^()]*\))*\)/g, '$1');
+function tales() {
+  const all = pedigree(start).lines; if (branch > all.length) branch = 0;
+  const list = branch ? TALES.filter(id => lineOf(id) === all[branch - 1]) : TALES;
+  const chip = (i, l) => { const n = l ? TALES.filter(id => lineOf(id) === l).length : TALES.length, b = el('button', { onclick: () => { branch = i; tales(); $('tlines').querySelector('[aria-pressed=true]').focus(); } }, l && spot(l), l ? l.name : 'Alle', el('small', {}, String(n))); b.setAttribute('aria-pressed', i === branch); return (n || i === branch) && b; };
+  $('tlines').replaceChildren(...[chip(0), ...all.map((l, i) => chip(i + 1, l))].filter(Boolean));
+  $('tcount').textContent = `${count(list.length, 'Person', 'Personen')}, über die es mehr zu erzählen gibt`;
+  $('tdice').hidden = list.length < 2;
+  $('tdice').onclick = () => { const rest = list.filter(id => id !== lastTale); lastTale = rest[Math.floor(Math.random() * rest.length)]; tell(lastTale); };
+  $('tales').replaceChildren(...list.map(id => {
+    const p = P.get(id), t = D.lives[id], ln = lineOf(id), d = t.image && DOCS.find(x => x.key === t.image.doc), g = d?.pages[t.image.page], first = bareText(t.blocks.find(b => b.text).text);
+    return el('li', { className: g ? 'wide' : '' }, el('button', { className: 'tale', onclick: () => tell(id) },
+      g && el('span', { className: 'shot' }, cropped(t.image.box, el('img', { src: t.image.box ? g.pretty || g.href || g.thumb : small(g), alt: t.image.caption || '', loading: 'lazy' }))),
+      el('span', { className: 'say' }, el('small', { className: 'from' }, ln && spot(ln), ln ? 'Linie ' + ln.name : ''), el('q', {}, t.satz || (first.length > 120 ? first.slice(0, 120).replace(/\s+\S*$/, '') + ' …' : first)), el('b', {}, p.name), el('small', {}, life(p)))));
+  }));
+}
+
 // ---------- Personenliste ----------
 const openQ = id => D.questions.filter(q => q.open && q.person === id).length;
 const COLS = [['Name', p => fold(p.name)], ['Familie', p => fold(family(p))], ['Geboren', p => year(p.birth) && (p.birth.match(/\d{4}.*/) || [''])[0]], ['Geburtsort', p => fold(p.birthPlace)], ['Gestorben', p => year(p.death) && (p.death.match(/\d{4}.*/) || [''])[0]], ['Stand', p => String(Object.keys(LEVEL).indexOf(p.level) + 1)], ['Offene Fragen', p => openQ(p.id) ? String(9999 - openQ(p.id)) : '']];
@@ -1621,9 +1673,11 @@ const center = () => { if (view === 'kreis' && P.has(cur) && !pedigree(mid).has(
 const write = () => { center(); const h = `#${view}/${cur}` + (view === 'kreis' ? '/' + mid : view === 'karte' && town ? '/' + town : ''); if (location.hash !== h) history.pushState(null, '', h); };
 function show() {
   center();
-  for (const v of ['kreis', 'baum', 'karte', 'dokumente', 'personen', 'forschung', 'seite']) $(v).hidden = v !== view;
+  for (const v of ['kreis', 'baum', 'karte', 'dokumente', 'personen', 'forschung', 'geschichten', 'seite']) $(v).hidden = v !== view;
   for (const b of document.querySelectorAll('nav button')) b.dataset.view === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
-  document.title = view === 'dokumente' ? 'Dokumente – Stammbaum' : P.has(cur) ? `${P.get(cur).name} – Stammbaum` : 'Stammbaum';
+  const bar = document.querySelector('nav'), here = bar.querySelector('[aria-current]');      // am Handy ist die Leiste breiter als der Schirm
+  if (here) bar.scrollLeft = here.offsetLeft - (bar.clientWidth - here.offsetWidth) / 2;
+  document.title = view === 'dokumente' ? 'Dokumente – Stammbaum' : view === 'geschichten' ? 'Geschichten – Stammbaum' : P.has(cur) ? `${P.get(cur).name} – Stammbaum` : 'Stammbaum';
   document.body.dataset.view = view;
   const all = P.has(start) ? [...new Set([start, ...of(roots, start)].map(id => P.get(id).surname).filter(Boolean))].slice(0, 3) : [];
   $('title').textContent = all.length ? 'Familie ' + all.join(' & ') : 'Stammbaum';
@@ -1631,15 +1685,15 @@ function show() {
   if (P.has(start)) $('khome').textContent = $('home').textContent = 'Zu ' + P.get(start).name.split(/\s+/)[0];
   if (view !== 'karte') stopMapPlay();
   if (view === 'karte') reachTown();
-  detail(); if (view === 'baum') tree(); if (view === 'kreis') { stale = true; circle(); } if (view === 'dokumente') gallery(); if (view === 'seite') dossier(); if (view === 'karte') atlas();
+  detail(); if (view === 'baum') tree(); if (view === 'kreis') { stale = true; circle(); } if (view === 'dokumente') gallery(); if (view === 'geschichten') tales(); if (view === 'seite') dossier(); if (view === 'karte') atlas();
   placed = place();
 }
 function nav(v) { view = v; town = null; write(); show(); if (narrow.matches) dock(false); }
-function open(id) { hide(); pushed = false; if (view === 'dokumente') view = 'kreis'; cur = id; town = null; write(); show(); dock(true); if (view === 'karte') seek(id); }
+function open(id) { hide(); pushed = false; if (view === 'dokumente') view = 'kreis'; if (view === 'geschichten') view = 'seite'; cur = id; town = null; write(); show(); dock(true); if (view === 'karte') seek(id); }
 let placed = null, first = true;
 function read() {
   const [v, id, m] = place().slice(1).split('/'), pic = /^(.+)\/(\d+)$/.exec(decodeURIComponent(location.hash).split('!')[1] || ''), doc = pic && DOCS.find(d => d.key === pic[1]);
-  if (place() !== placed) { if ($(v)?.tagName === 'SECTION') view = v === 'seite' && !D.wiki ? 'kreis' : v; if (P.has(+id)) cur = +id; if (P.has(+m)) mid = +m; town = m === OPEN || TOWN.has(m) ? m : null; show(); if (narrow.matches && view === 'karte') dock(!!town); }
+  if (place() !== placed) { if ($(v)?.tagName === 'SECTION') view = (v === 'seite' && !D.wiki) || (v === 'geschichten' && !TALES.length) ? 'kreis' : v; if (P.has(+id)) cur = +id; if (P.has(+m)) mid = +m; town = m === OPEN || TOWN.has(m) ? m : null; show(); if (narrow.matches && view === 'karte') dock(!!town); }
   if (doc) { pushed = !first; reveal(doc, Math.min(pic[2], doc.pages.length) - 1); } else { pushed = false; hide(); }
   first = false;
 }

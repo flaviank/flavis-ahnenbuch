@@ -31,6 +31,7 @@ Er lernte bei seinem Vater [Karl](person:12) in [Linz](ort:O003).[^familie/datei
 ## Zwischenüberschrift
 ```
 - `person` und `stand` sind Pflicht. `stand` ist der Tag, an dem der Text zuletzt mit dem Forschungsbuch verglichen wurde.
+- **Reiter „Geschichten“:** Dort erscheint von selbst, wer mindestens 120 Wörter eigenen Text hat. Er ist für Leute, über die es etwas zu erzählen gibt, nicht für bloße Lebensdaten. Passt das im Einzelfall nicht, hilft `geschichte: ja` oder `geschichte: nein` in der Kopfzeile. Auf der Kachel steht der `satz`: Er soll neugierig machen und trotzdem stimmen.
 - **Fußnoten:** eine Datei aus `VERZEICHNIS.md`, eine Suche oder ein kurzer Text, etwa `[^Nachruf in der Stadtzeitung, 3. Mai 1912, S. 4]`. Jede Aussage braucht eine.
 - **Bilder:** Das erste steht oben im Kasten, weitere im Text. Die vier Prozentwerte (links, oben, rechts, unten) wählen einen Ausschnitt und können fehlen. Ohne Bild nimmt die Seite ein Dokument mit `portraet`, `selbstportraet`, `bildnis` oder `passfoto` im Dateinamen, wenn nur diese Person darauf steht.
 

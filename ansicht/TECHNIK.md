@@ -90,11 +90,17 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
 - Verweise hängen an Nummern (`person:12`, `ort:O003`). `read_lives()` prüft jeden, von kaputten bleibt der reine Text. „Erwähnt bei“ entsteht umgekehrt aus denselben Verweisen.
 - `read_lives()` in `bauen.py` liest `forschungsbuch/leben/NUMMER.md` (Aufbau in `LEBENSGESCHICHTEN.md`), macht aus Fußnoten `[[1]]` und meldet fehlende Bilder und Quellen. Ohne Datei steht dort die Notiz aus dem Forschungsbuch.
 
+## Geschichten, so funktioniert es
+- Reiter `#geschichten`, gezeichnet von `tales()`. Zu sehen nur, wenn die Personenseiten an sind und es mindestens eine Geschichte gibt.
+- Wer hineinkommt, entscheidet `read_lives()`: ab `STORY` Wörtern eigenem Text, ohne Überschriften, Fußnoten und Bildunterschriften. `geschichte: ja` oder `nein` in der Kopfzeile geht vor. Der längste Text steht zuerst.
+- Mit Bild ist eine Kachel doppelt so breit. Kurze Kacheln füllen Lücken (`dense`), die Reihenfolge kann daher leicht abweichen.
+- Das kleine Buch (`BOOK`) steht im Kreis auf der Leinwand in der äußeren Ecke, sobald das Feld groß genug ist, im Baum auf der Karte.
+
 ## Aussehen
 - Alle Farben und Schriften stehen als Variablen am Anfang von `vorlage.html`, je hell und dunkel. Buchschrift: Iowan Old Style (auf Mac und iPhone vorhanden), sonst Palatino oder Georgia. Nichts wird nachgeladen.
 - Linienfarben `--l1` bis `--l6` sind gerechnet: Linien, die sich im Fächer berühren, sind auch bei Farbsehschwäche unterscheidbar (Abstand in OKLab mindestens 9 bei voller Stärke), und die Schrift bleibt lesbar. Werte nicht nach Gefühl ändern.
 - Leisten und Personenkarte schweben über der Zeichenfläche. `free()` rechnet aus, was frei bleibt, danach richten sich Einpassen und Zoom. Neue schwebende Teile unten brauchen die Klasse `low`.
-- Breiten: ab 1541 Punkten Reiter und Knöpfe nebeneinander (Karte schon ab 1481), bis 1540 Knöpfe über den Reitern, bis 900 alles untereinander. Legende und Jahresregler richten sich nach `--floor` und `--rise`.
+- Breiten: ab 1641 Punkten Reiter und Knöpfe nebeneinander, bis 1640 Knöpfe über den Reitern, bis 900 alles untereinander. Legende und Jahresregler richten sich nach `--floor` und `--rise`.
 
 ## Datenstruktur
 `research.db` bleibt maßgeblich für Personen, Beziehungen, Suchen und Vermutungen. Daneben sechs Tabellen in `forschungsbuch/`:

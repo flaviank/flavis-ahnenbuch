@@ -2,6 +2,9 @@
 
 Was sich für Nutzer geändert hat, das Neueste zuerst.
 
+## Noch nicht veröffentlicht
+- Neuer Reiter „Geschichten“: eine Kachel für jeden, über den es mehr zu erzählen gibt als Geburt, Heirat und Tod, mit Bild, falls vorhanden. Nach Linie filterbar, dazu ein Knopf „Zufällige Geschichte“. Im Kreis und im Baum zeigt ein kleines Buch, wer eine Geschichte hat. Zu sehen, wenn die Personenseiten eingeschaltet sind.
+
 ## 1.5 (26.12.2026)
 - Karte: Beim Vergrößern kommen jetzt mehr Einzelheiten dazu: genauere Küsten, Grenzen und Seen, viel mehr Flüsse und Orte ab etwa 1.500 Einwohnern. Fein ist Mitteleuropa. Sie funktioniert weiter ganz ohne Internet, die Datei wird dafür um einige MB größer. Grenzen sind kräftiger gezeichnet als Flüsse.
 - Auf Wunsch hat jede Person eine eigene Seite wie in einem Lexikon: „Ganze Seite öffnen“ in den Details. Mit Bild, Lebensdaten, Stationen, Dokumenten und offenen Fragen. Dazu kann der Agent eine kurze Lebensgeschichte mit Fußnoten und Links schreiben und im Internet nach mehr suchen (`LEBENSGESCHICHTEN.md`). Das kostet mehr Guthaben und ist daher aus. Einschalten: `Personenseiten: ja` in `AGENTS.local.md`.

@@ -188,6 +188,12 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual(lives["1"]["blocks"][0]["text"], "[Karl](person:2), [Ort](ort:O001), [Wiki](https://example.org/A_(B)), Weg, Fort.[[1]]")
         self.assertEqual(lives["1"]["sources"][0]["doc"], "a")
         self.assertEqual(len(wrong), 2)
+        # Reiter Geschichten: genug eigener Text, oder die Kopfzeile bestimmt es
+        long = "wort " * bauen.STORY
+        for text, story in (("Kurz.", False), (long + "[^Suche 7]", True), ("wort " * (bauen.STORY - 1) + "[^Suche 7]\n\n## Titel zählt nicht", False),
+                            ("---\ngeschichte: ja\n---\nKurz.", True), ("---\ngeschichte: nein\n---\n" + long, False), ("---\ngeschichte: ja\n---\n", False)):
+            self.assertEqual(build(text)[0]["1"]["story"], story, text[:40])
+        self.assertNotIn("story", build("Kurz.")[0]["2"])                                # nur ein Bildnis ist keine Geschichte
         self.assertNotIn("1", self.foreign(bauen, book))
 
     def foreign(self, bauen, book):
