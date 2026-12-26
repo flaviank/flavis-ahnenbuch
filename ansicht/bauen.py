@@ -298,6 +298,33 @@ def read_parents(book, data):
     return wrong
 
 
+def read_known(book, data):
+    """Wissen aus erster Hand aus bekannt.csv: Wer hat die Person selbst gekannt? Hebt alles an, was kein Dokument hat.
+
+    Zählt erst, wenn der Nutzer Ja gesagt hat. Vom Amt Gestrichenes und Unklares (?, vermutlich) bleibt unsicher.
+    Gibt unpassende Zeilen und die Zahl der noch nicht bejahten zurück.
+    """
+    persons, pairs, wrong, waiting = {p["id"]: p for p in data["people"]}, {}, [], 0
+    for r in data["relations"]:
+        pairs[r["a"], r["b"]] = pairs[r["b"], r["a"]] = r
+    struck = {r["a"] for r in data["relations"] if r["kind"] == "parent" and STRUCK.search(r["origin"] or "")}
+    for e in table(book / "bekannt.csv"):
+        one, two, by = e.get("person", ""), e.get("zu", ""), e.get("von", "")
+        entry = persons.get(int(one)) if one.isdigit() else None
+        if entry and two:
+            entry = pairs.get((int(one), int(two))) if two.isdigit() else None
+        if not entry or not by or (by.isdigit() and int(by) not in persons):
+            wrong.append(f"Person {one or '?'}{f' zu {two}' if two else ''}, von {by or '?'}")
+        elif not e.get("bejaht"):
+            waiting += 1
+        elif entry["level"] == "beleg" or (STRUCK.search(entry["origin"] or "") if two else
+                                           entry["id"] in struck or any(UNSURE.search(entry[f] or "") for f in ("name", "birth", "birthPlace", "death", "deathPlace"))):
+            continue
+        else:
+            entry.update(level="bekannt", by=persons[int(by)]["name"] if by.isdigit() else by)
+    return wrong, waiting
+
+
 def read_places(book, data):
     """Orte und Ereignisse für die Karte: Geburt, Tod und Heirat aus dem Forschungsbuch, der Rest aus ereignisse.csv."""
     places, spelled, unknown, events = [], {}, set(), []
@@ -408,6 +435,7 @@ def main():
         ap.error(f"Forschungsbuch nicht gefunden: {a.buch}\nNoch keines angelegt? Siehe README.md, oder mit --beispiel die Beispielfamilie ansehen.")
     data, hidden = load(a.buch)
     add_previews(data["documents"])
+    odd_known, waiting = read_known(a.buch.parent, data)                # vor den Orten: Geburt und Tod übernehmen den Stand
     data["places"], data["events"], unknown = read_places(a.buch.parent, data)
     odd, odd_register = read_parents(a.buch.parent, data), data.pop("registerOdd")
     assumed = assume_places(data)
@@ -439,6 +467,10 @@ def main():
         print(f"Achtung, eltern.csv passt nicht zum Forschungsbuch: {'; '.join(odd)}")
     if odd_register:
         print(f"Achtung, register.csv passt nicht zum Forschungsbuch: {'; '.join(odd_register)}")
+    if odd_known:
+        print(f"Achtung, bekannt.csv passt nicht zum Forschungsbuch: {'; '.join(odd_known)}")
+    if waiting:
+        print(f"Persönlich bekannt, wartet noch auf das Ja des Nutzers: {waiting}")
     if hidden:
         print(f"Vertraulich, nicht in der Ansicht: {hidden}")
     for p in (p for d in data["documents"] for p in d["pages"]):

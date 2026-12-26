@@ -119,6 +119,9 @@ def main():
         (ids[24], other, "leiblich", "Erzählt die Familie, eine Urkunde gibt es nicht.")])
     write("register.csv", "suche,was,bild,wo,bejaht", [
         (found, "Taufe Anton Salzwimmer 1865", "Film 0000000, Bild 12 (erfunden)", "Lesesaal (erfunden)", "2026-12-26")])
+    write("bekannt.csv", "person,zu,von,bejaht", [                     # wer hat wen selbst gekannt
+        (ids[a], ids[b] if b else "", ids[by], "2026-12-26") for a, b, by in
+        ((2, 1, 1), (3, 1, 1), (2, 0, 1), (3, 0, 1), (5, 2, 2), (5, 0, 1), (7, 3, 3), (7, 0, 1), (6, 3, 3), (1, 0, 3))])
     write("geschichten.csv", "id,linie,personen,titel,text,stand,quelle", [
         ("G001", "Zellwegli", f"{ids[7]}|{ids[6]}", "Vom Berg ans Meer", "Verena kam aus Appenzell nach Lübeck und blieb wegen eines Krabbenfischers im Norden.", "familie", "Erfunden")])
     print(f"{len(ids) + 1} erfundene Personen angelegt in {BOOK}")

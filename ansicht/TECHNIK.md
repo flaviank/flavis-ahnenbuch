@@ -4,7 +4,7 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
 
 ## Technik
 - Neue Reiter in der bestehenden Ansicht (`bauen.py` und `vorlage.html`), kein fremdes Grundgerüst. Alles in einer Datei, offline, keine Kartendienste.
-- `bauen.py` liest zusätzlich die vier Tabellen unten und meldet unbekannte Personen, Orte und Schreibweisen.
+- `bauen.py` liest zusätzlich die Tabellen unten und meldet unbekannte Personen, Orte und Schreibweisen.
 - Grundkarte: Natural Earth 1:10 Mio. (gemeinfrei), Orte: GeoNames (CC BY 4.0, Nennung auf der Karte ist Pflicht). Zeigt heutige Grenzen.
 - Viele Orte liegen eng beieinander: beim Verkleinern zusammenfassen, Sprungknöpfe für die Gegenden.
 - Personen ohne Ort oder Jahr nicht verstecken, sondern als Zahl anzeigen. Ohne Sterbejahr nur bis zum letzten bekannten Ereignis zeigen.
@@ -29,9 +29,10 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
 - Linien beginnen bei den Großeltern (oder wo eine Linie früher endet) und heißen nach deren Geburtsnamen. Vier Farben, bei mehreren Vätern oder Müttern bis zu sechs, danach von vorn (`hue`). Dieselben Linien gelten im Reiter „Dokumente“.
 - Winkel nach Platzbedarf. Eltern und Großeltern sind gleich breit, wenn alle Seiten weiter zurückreichen. Fehlende Elternteile bleiben frei.
 - Start mit 10 Generationen, in schmalen Fenstern mit 7 oder 5. „Alle“ macht den Fächer klein, weil einzelne Äste weit zurückreichen.
-- Füllung zeigt den Stand, von kräftig nach blass: Dokument vorhanden, amtlich beglaubigt, im Register gefunden, laut Familie, unsicher. „Im Register gefunden“ ist ein halb gefüllter grüner Punkt. Im Baum und in den Listen ist „amtlich beglaubigt“ ein grüner Ring, „Dokument vorhanden“ ein voller grüner Punkt. Nicht durch einen Verlauf nach Generation ersetzen.
+- Füllung zeigt den Stand, von kräftig nach blass: Dokument vorhanden, persönlich bekannt, amtlich beglaubigt, im Register gefunden, laut Familie, unsicher. „Im Register gefunden“ ist ein halb gefüllter grüner Punkt. Im Baum und in den Listen ist „amtlich beglaubigt“ ein grüner Ring, „Dokument vorhanden“ ein voller grüner Punkt. Nicht durch einen Verlauf nach Generation ersetzen.
 - Die Stufe kommt aus der Herkunft im Forschungsbuch (`origin_level()` in `bauen.py`): „amtlich beglaubigt“, „kirchlich beglaubigt“ oder „beglaubigt“ ergibt `amtlich`, „nicht beglaubigt“ und „nicht amtlich“ ergibt `hinweis`. Urkunden, Register und Familienstammbücher ergeben `beleg`. Dasselbe gilt für Funde unter „Family papers and relatives“ mit Bild, wenn ihre Fundstelle (`pages`) ein solches Papier nennt (`is_family_record()`).
 - `register`: `read_register()` liest `register.csv`. Nur bejahte Funde in Registern oder Abschriften zählen, und sie heben nur „laut Familie“ und „unsicher“ an. Fehlende Bilder stehen als `pending` im Reiter Forschung unter „Bilder nachholen“, bis das Original gelesen ist.
+- `bekannt`: `read_known()` liest `bekannt.csv` und hebt bejahte Einträge an, wenn es kein Dokument gibt. Gestrichenes und Daten mit Fragezeichen bleiben unsicher. Voller blauer Punkt und durchgezogene blaue Linie, „laut Familie“ ist ein blauer Ring und gestrichelt. In der Kette gilt es so viel wie ein Dokument (`SURE`).
 - Hat das Amt einen Elternteil gestrichen („nicht amtlich“ an der Beziehung), bleibt diese Person unsicher, auch wenn ihre eigenen Daten beglaubigt sind.
 - Am Rand stehen keine Liniennamen und keine Striche, die Legende ist eine Zeile unter dem Fächer.
 - Beschriftung (`letter`): Beim Vergrößern kommen die Namen Generation für Generation von innen nach außen dazu, nie alle auf einmal.
@@ -89,7 +90,7 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
 - Breiten: ab 1541 Punkten Reiter und Knöpfe nebeneinander (Karte schon ab 1481), bis 1540 Knöpfe über den Reitern, bis 900 alles untereinander. Legende und Jahresregler richten sich nach `--floor` und `--rise`.
 
 ## Datenstruktur
-`research.db` bleibt maßgeblich für Personen, Beziehungen, Suchen und Vermutungen. Daneben vier Tabellen in `forschungsbuch/`:
+`research.db` bleibt maßgeblich für Personen, Beziehungen, Suchen und Vermutungen. Daneben sechs Tabellen in `forschungsbuch/`:
 
 | Datei | Inhalt | Spalten |
 |---|---|---|
@@ -97,6 +98,7 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
 | `ereignisse.csv` | alles zwischen Geburt und Tod | `id` (E…), `personen` (Nummern aus `research.db`, mit `\|` getrennt), `art`, `von`, `bis`, `ort` (O…), `folge` (Reihenfolge, wenn Jahre fehlen), `text`, `stand`, `quelle` |
 | `eltern.csv` | Art der Elternschaft, nur für besondere Fälle | `kind`, `elternteil` (Nummern aus `research.db`), `art` (leiblich, rechtlich, adoptiv, stief, pflege), `text` |
 | `register.csv` | Funde in Registern und Abschriften, deren Bild noch fehlt | `suche` (Nummer aus `research.db`), `was`, `bild`, `wo`, `bejaht` (Datum) |
+| `bekannt.csv` | Wissen aus erster Hand | `person`, `zu` (leer oder Nummer: die Verbindung), `von` (Nummer oder Name), `bejaht` (Datum) |
 | `geschichten.csv` | kurze Texte | `id` (G…), `linie`, `personen`, `titel`, `text`, `stand`, `quelle` |
 
 - **Geburt, Tod und Heirat stehen nur in `research.db`**, nie doppelt in `ereignisse.csv`.

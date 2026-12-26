@@ -127,6 +127,30 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual(state(search=9999), ("hinweis", "hinweis", 0, 1))
         db.close()
 
+    def test_known_in_person(self):
+        sys.path.insert(0, str(self.copy / "ansicht"))
+        self.addCleanup(sys.path.remove, str(self.copy / "ansicht"))
+        self.addCleanup(sys.modules.pop, "bauen", None)
+        import bauen
+        folder = self.copy / "beispiel" / "forschungsbuch"
+
+        def state(line, **person):
+            (folder / "bekannt.csv").write_text(f"person,zu,von,bejaht\n{line}\n", encoding="utf-8")
+            data = dict(people=[dict(dict(id=i, name=f"P{i}", birth="", birthPlace="", death="", deathPlace="", origin="told by family", level="familie"), **person) for i in (1, 2)],
+                        relations=[dict(kind="parent", a=2, b=1, origin=person.get("origin", "told by family"), level="familie")])
+            wrong, waiting = bauen.read_known(folder, data)
+            return data["people"][1]["level"], data["relations"][0]["level"], len(wrong), waiting
+
+        self.assertEqual(state("2,,1,2026-12-26"), ("bekannt", "familie", 0, 0))
+        self.assertEqual(state("2,1,Tante Erna,2026-12-26"), ("familie", "bekannt", 0, 0))
+        self.assertEqual(state("1,2,1,2026-12-26"), ("familie", "bekannt", 0, 0))
+        self.assertEqual(state("2,1,1,"), ("familie", "familie", 0, 1))                  # noch kein Ja
+        self.assertEqual(state("2,1,,2026-12-26"), ("familie", "familie", 1, 0))         # niemand genannt
+        self.assertEqual(state("2,9,1,2026-12-26"), ("familie", "familie", 1, 0))
+        self.assertEqual(state("2,,1,2026-12-26", level="beleg")[0], "beleg")
+        self.assertEqual(state("2,,1,2026-12-26", birth="1900?", level="hinweis")[0], "hinweis")
+        self.assertEqual(state("2,1,1,2026-12-26", origin="nicht amtlich")[1], "familie")
+
     def test_setup_keeps_existing_files(self):
         self.run_script("einrichten.py")
         note = self.copy / "STAND.md"

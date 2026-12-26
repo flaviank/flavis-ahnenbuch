@@ -2,6 +2,9 @@
 
 Was sich für Nutzer geändert hat, das Neueste zuerst.
 
+## Noch nicht veröffentlicht
+- Neue Stufe „Persönlich bekannt“: Was jemand aus erster Hand weiß, etwa über Eltern, Geschwister oder Großeltern, gilt jetzt als sicher und nicht mehr als „laut Familie“. Dabei steht, von wem das Wissen stammt. Der Agent legt dir eine Liste vor, eingetragen wird nach deinem Ja. „Laut Familie“ bleibt für Weitererzähltes und ist jetzt ein blauer Ring statt eines vollen Punktes.
+
 ## 1.4 (26.12.2026)
 - Stammbaum: Die Linien zeigen jetzt mit Farbe und Strichart, wie sicher eine Verbindung ist, von „Dokument vorhanden“ (grün, durchgezogen) bis „Unsicher“ (orange, gepunktet). Die Erklärung steht darunter.
 - Forschung: Balken zeigen je Generation, wie viele Vorfahren bekannt und wie gut sie belegt sind. Ein Klick auf eine Zeile zeigt, wer noch fehlt und wer noch kein Dokument hat.

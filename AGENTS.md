@@ -60,7 +60,7 @@ Außer der Nutzer möchte es anders:
    - Kein `[?]` in der Notiz einer Suche, wenn der Rest sicher ist: Sie lässt sich sonst nicht bestätigen. Das unsichere Wort getrennt eintragen.
    - Ein Heiratseintrag belegt oft beide Elternpaare. `relation-proof` verlangt aber eine Suche zu einer Frage über das Kind oder einen Partner. Daher für Braut und Bräutigam je eine Frage anlegen und den Fund bei beiden eintragen.
    - Dazuschreiben, ob der Name im Dokument stand oder ob nach einem schon vermuteten Namen gesucht wurde, und was abweicht.
-4. Neue Orte in `orte.csv`, Taufe, Beruf und Wohnort in `ereignisse.csv`, Erzählenswertes in `geschichten.csv`, besondere Elternschaft in `eltern.csv`, Registerfunde ohne Bild in `register.csv`. Diese Dateien direkt bearbeiten.
+4. Neue Orte in `orte.csv`, Taufe, Beruf und Wohnort in `ereignisse.csv`, Erzählenswertes in `geschichten.csv`, besondere Elternschaft in `eltern.csv`, Registerfunde ohne Bild in `register.csv`, Wissen aus erster Hand in `bekannt.csv`. Diese Dateien direkt bearbeiten.
 5. Vermutungen mit Für und Wider über `hypothesis-add` und `hypothesis-evidence`, nie als Tatsache.
 6. `backup`, `python3 ansicht/bauen.py`, `STAND.md` aktualisieren. Nach neuen Funden daran erinnern, den ganzen Ordner zu sichern.
 
@@ -75,6 +75,7 @@ Große Fleißarbeit, etwa ab 20 Buchseiten oder mehreren langen Webseiten, kann 
 - `geschichten.csv`: `id` (G001 …), `linie`, `personen`, `titel`, `text`, `stand`, `quelle`. Wird gesammelt, die Website zeigt sie noch nicht.
 - `eltern.csv`: `kind`, `elternteil` (Nummern aus dem Forschungsbuch), `art` (`leiblich`, `rechtlich`, `adoptiv`, `stief` oder `pflege`), `text` (kurze Erklärung). Nur für besondere Fälle, siehe unten. Fehlt die Datei: `python3 einrichten.py`.
 - `register.csv`: `suche` (Nummer im Forschungsbuch), `was` (kurz, etwa „Heirat Muster und Beispiel 1852“), `bild` (Film- und Bildnummer), `wo` (wo man das Bild sehen kann), `bejaht` (Datum, an dem der Nutzer Ja gesagt hat, sonst leer). Siehe „Im Register gefunden“. Fehlt die Datei: `python3 einrichten.py`.
+- `bekannt.csv`: `person`, `zu` (leer: die Angaben zur Person selbst, sonst Nummer des Kindes, Elternteils oder Partners: die Verbindung), `von` (Nummer oder Name dessen, der es aus erster Hand weiß), `bejaht` (Datum, an dem der Nutzer Ja gesagt hat, sonst leer). Siehe „Persönlich bekannt“. Fehlt die Datei: `python3 einrichten.py`.
 - `stand`: `beleg`, `amtlich`, `register`, `familie` oder `hinweis`.
 
 ## Mehrere Väter oder Mütter
@@ -94,6 +95,14 @@ Die Farbstärke in der Ansicht kommt aus der Herkunft (`--origin`) im Forschungs
 - alles andere, auch fremde Stammbäume und alles mit dem Wort „Index“: unsicher
 
 Diese Wörter daher nur verwenden, wenn sie stimmen. „Laut fremdem Stammbaum im Kirchenbuch“ würde fälschlich als Dokument zählen.
+
+### Persönlich bekannt
+Was jemand aus erster Hand weiß, ist mehr als „laut Familie“: Eltern, Geschwister, Kinder, Partner und oft die Großeltern. In der Ahnenforschung heißt das primäre Information. Es steht gleich unter „Dokument vorhanden“ und gilt als sicher.
+1. Entscheidend ist nicht der Verwandtschaftsgrad, sondern ob der Genannte die Person **selbst gekannt** hat. Die Lebensdaten müssen dazu passen. Hat der Nutzer seinen Großvater nie erlebt, wohl aber dessen Kind, dann steht das Kind bei `von`.
+2. Weitererzähltes bleibt „laut Familie“, auch wenn es glaubwürdig klingt.
+3. Person und Verbindung sind zwei Zeilen in `bekannt.csv`. Bei der Person muss der Genannte auch Geburtstag und Ort sicher wissen.
+4. Dem Nutzer die Liste zeigen und erst nach seinem Ja das Datum in `bejaht` eintragen. Bei Zweifeln an der leiblichen Elternschaft nicht verwenden.
+5. Die Herkunft im Forschungsbuch bleibt, wie sie ist. Kommt später eine Urkunde dazu, geht sie von selbst vor.
 
 ### Im Register gefunden
 Steht jemand in einem Register oder einer Abschrift, etwa bei FamilySearch, und das Bild dazu ist gesperrt oder nur vor Ort zu sehen, ist das besser als „unsicher“, aber noch kein Dokument. Dafür gibt es eine eigene Stufe zwischen „amtlich beglaubigt“ und „laut Familie“:

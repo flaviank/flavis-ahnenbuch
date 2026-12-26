@@ -54,14 +54,14 @@ h1{font-size:27px;font-style:italic}
 .keys{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 18px;font-size:13px;line-height:1.75;color:var(--dim)}
 .keys li{display:flex;align-items:center}
 .key{width:16px;height:11px;border-radius:3px;margin-right:8px;flex:none;text-align:center;background:color-mix(in oklab,var(--ink) var(--mix),var(--bg))}
-.key.beleg{--mix:62%}.key.amtlich{--mix:46%}.key.register{--mix:38%}.key.familie{--mix:30%}.key.hinweis{--mix:15%}
+.key.beleg{--mix:62%}.key.bekannt{--mix:54%}.key.amtlich{--mix:46%}.key.register{--mix:38%}.key.familie{--mix:30%}.key.hinweis{--mix:15%}
 .key.gap{border:1px solid var(--dim);background:none}
 .stage{overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .stage.drag{cursor:grabbing}
 #rose{position:absolute;inset:0;width:100%;height:100%}
 #rose path,#rose circle{vector-effect:non-scaling-stroke}
 .cell{cursor:pointer;outline:none;stroke:var(--bg);stroke-width:.8;fill:color-mix(in oklab,var(--c) var(--mix),var(--bg))}
-.cell.beleg{--mix:100%}.cell.amtlich{--mix:76%}.cell.register{--mix:64%}.cell.familie{--mix:53%}.cell.hinweis{--mix:30%}
+.cell.beleg{--mix:100%}.cell.bekannt{--mix:88%}.cell.amtlich{--mix:76%}.cell.register{--mix:64%}.cell.familie{--mix:53%}.cell.hinweis{--mix:30%}
 .cell:hover{stroke:var(--ink);stroke-width:1.5}
 .cell.way{stroke:var(--ink);stroke-width:1.5}
 .cell.sel{stroke:var(--ink);stroke-width:2.25}
@@ -124,7 +124,7 @@ h1{font-size:27px;font-style:italic}
 :where(#world) path{fill:none;stroke:color-mix(in oklab,var(--dim) 60%,var(--bg));stroke-width:1.5}
 /* Belegstand der Verbindung: Farbe wie der Punkt auf der Karte, dazu die Strichart */
 #world path.proof,.keys .proof{fill:none;stroke-width:2.25}
-.proof.beleg{stroke:var(--beleg)}.proof.amtlich{stroke:var(--beleg);stroke-dasharray:13 4}.proof.register{stroke:var(--beleg);stroke-dasharray:5 4}
+.proof.beleg{stroke:var(--beleg)}.proof.bekannt{stroke:var(--familie)}.proof.amtlich{stroke:var(--beleg);stroke-dasharray:13 4}.proof.register{stroke:var(--beleg);stroke-dasharray:5 4}
 .proof.familie{stroke:var(--familie);stroke-dasharray:7 5}.proof.hinweis{stroke:var(--hinweis);stroke-dasharray:2 4}
 .keys svg{width:34px;height:4px;margin-right:7px;flex:none}
 .card{position:absolute;width:184px;height:84px;text-align:left;padding:7px 14px;line-height:1.22;border-radius:16px;display:flex;flex-direction:column;justify-content:center;gap:4px;background:var(--card);box-shadow:var(--shade)}
@@ -140,7 +140,7 @@ h1{font-size:27px;font-style:italic}
 .card .role{right:auto;left:50%;bottom:-10px;transform:translateX(-50%);padding:0 8px;border-radius:99px;font-size:11.5px;line-height:19px;white-space:nowrap;background:var(--soft);color:var(--ink)}.card.focus .role{color:var(--ink)}
 .card .up{top:4px}.card .down{bottom:4px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;flex:none}
-.dot.beleg{background:var(--beleg)}.dot.amtlich{border:2.5px solid var(--beleg)}.dot.register{border:1.5px solid var(--beleg);background:linear-gradient(90deg,var(--beleg) 50%,transparent 50%)}.dot.familie{background:var(--familie)}.dot.hinweis{background:var(--hinweis)}
+.dot.beleg{background:var(--beleg)}.dot.amtlich{border:2.5px solid var(--beleg)}.dot.register{border:1.5px solid var(--beleg);background:linear-gradient(90deg,var(--beleg) 50%,transparent 50%)}.dot.bekannt{background:var(--familie)}.dot.familie{border:2.5px solid var(--familie)}.dot.hinweis{background:var(--hinweis)}
 /* Personen und Forschung */
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 14px}
 .bar label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--dim)}
@@ -166,7 +166,7 @@ td .link{font:400 17px/1.3 var(--serif);color:var(--ink);text-decoration:none}
 .gen .name+.num{grid-column:2/4}
 .gen .inside{padding:2px 0 16px}.gen h3{font-size:14px;color:var(--dim);margin:10px 0 4px}.gen .inside li{padding:3px 0}.gen .inside p{margin:8px 0 0}
 .band{display:flex;gap:1px;height:12px;border-radius:99px;overflow:hidden;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}.band i{min-width:2px}
-.fill.beleg{background:var(--beleg)}.fill.amtlich{background:color-mix(in oklab,var(--beleg) 72%,var(--bg))}.fill.register{background:color-mix(in oklab,var(--beleg) 46%,var(--bg))}.fill.familie{background:var(--familie)}.fill.hinweis{background:var(--hinweis)}
+.fill.beleg{background:var(--beleg)}.fill.amtlich{background:color-mix(in oklab,var(--beleg) 72%,var(--bg))}.fill.register{background:color-mix(in oklab,var(--beleg) 46%,var(--bg))}.fill.bekannt{background:var(--familie)}.fill.familie{background:color-mix(in oklab,var(--familie) 55%,var(--bg))}.fill.hinweis{background:var(--hinweis)}
 #forschung .bands{display:flex;flex-wrap:wrap;gap:2px 18px;margin:10px 0 8px;font-size:13px;color:var(--dim)}#forschung .bands li{display:flex;align-items:center;padding:0;border:0}.bands .fill{width:16px;height:11px;border-radius:3px;margin-right:8px}.bands .fill.none{background:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
 @media(max-width:560px){.gen summary{grid-template-columns:1fr auto 14px}.gen .band{grid-row:2;grid-column:1/-1;margin-top:7px}.far{grid-template-columns:1fr auto}.gen .name+.num{grid-column:2}}
 summary{cursor:pointer;color:var(--dim);font-size:14px}details li{padding:6px 0 6px 14px;font-size:15px}
@@ -185,7 +185,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 16px;margin:14p
 .acts button:first-child{background:var(--main);color:var(--on)}
 /* Verbindung zur Ausgangsperson: schwächstes Glied und Kette */
 .verdict{border-left:3px solid var(--dim);padding:2px 0 2px 12px;margin:8px 0}.verdict p{margin:0}.verdict p+p{margin-top:5px}
-.verdict.beleg,.verdict.amtlich,.verdict.register{border-color:var(--beleg)}.verdict.familie{border-color:var(--familie)}.verdict.hinweis{border-color:var(--hinweis)}
+.verdict.beleg,.verdict.amtlich,.verdict.register{border-color:var(--beleg)}.verdict.bekannt,.verdict.familie{border-color:var(--familie)}.verdict.hinweis{border-color:var(--hinweis)}
 .chain summary{cursor:pointer;color:var(--link);min-height:32px;line-height:32px}
 .chain .step{display:flex;align-items:center;gap:12px;padding:0 0 0 2px;font-size:13px;color:var(--dim);line-height:1.3}.chain .step svg{width:5px;height:30px;flex:none}.chain .step path{fill:none;stroke-width:2.25}
 .chain .step.worst{color:var(--ink);font-weight:600}
@@ -258,7 +258,7 @@ aside{position:absolute;right:22px;top:80px;bottom:26px;width:352px;z-index:4}
 #personen,#forschung,#dokumente{position:absolute;inset:0 var(--side) 0 0;overflow:auto;padding:88px 28px 110px}
 body:not([data-view=kreis],[data-view=karte]) header::before{content:'';position:absolute;inset:0 var(--side) -14px 0;z-index:-1;background:linear-gradient(var(--bg) 72%,transparent)}
 }
-@media(min-width:901px) and (max-width:1300px){#proofs{flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - var(--side) - 40px);border-radius:18px}}
+@media(min-width:901px) and (max-width:1400px){#proofs,.keys.level{flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - var(--side) - 40px);border-radius:18px}}
 @media(min-width:901px) and (max-width:1540px){.tools{bottom:84px}#kreis,#baum{--floor:142px}}
 @media(min-width:1481px){#karte .tools{bottom:26px}}@media(min-width:901px) and (max-width:1480px){#karte{--floor:142px}}
 @media(min-width:901px) and (max-width:1100px){#kreis .tools button,#karte .tools button,nav button{padding:4px 10px}}
@@ -297,7 +297,7 @@ body.lift{padding-bottom:70vh}
 <section id="kreis">
 <div class="head"><p id="kinfo" role="status"></p>
 <button id="kall" hidden>Alle Jahre</button>
-<ul class="keys level"><li><span class="key beleg"></span>Dokument vorhanden</li><li><span class="key amtlich"></span>Amtlich beglaubigt</li><li><span class="key register"></span>Im Register gefunden</li><li><span class="key familie"></span>Laut Familie</li><li><span class="key hinweis"></span>Unsicher</li></ul>
+<ul class="keys level"><li><span class="key beleg"></span>Dokument vorhanden</li><li><span class="key bekannt"></span>Persönlich bekannt</li><li><span class="key amtlich"></span>Amtlich beglaubigt</li><li><span class="key register"></span>Im Register gefunden</li><li><span class="key familie"></span>Laut Familie</li><li><span class="key hinweis"></span>Unsicher</li></ul>
 <ul class="keys when"><li><span class="key sure"></span>Lebte, Jahre bekannt</li><li><span class="key guess"></span>Lebte wohl, geschätzt</li><li><span class="key off"></span>Lebte nicht</li><li><span class="key gap"></span>Unbekannt</li></ul></div>
 <div id="disc" class="stage"><svg id="rose" role="group" aria-label="Stammbaum als Fächer"><g id="turn"><g id="cells"></g></g></svg><canvas id="names" aria-hidden="true"></canvas><div id="tip" class="tip" hidden></div></div>
 <div id="years" class="low" role="slider" tabindex="0" aria-label="Jahr wählen" hidden></div>
@@ -322,7 +322,7 @@ body.lift{padding-bottom:70vh}
 <div class="bar">
 <input id="ftext" type="search" placeholder="Name, Ort oder Notiz" aria-label="Liste durchsuchen">
 <select id="ffam" aria-label="Familie"></select><select id="fort" aria-label="Ort"></select>
-<select id="flevel" aria-label="Stand"><option value="">Jeder Stand<option value="beleg">Dokument vorhanden<option value="amtlich">Amtlich beglaubigt<option value="register">Im Register gefunden<option value="familie">Laut Familie<option value="hinweis">Unsicher</select>
+<select id="flevel" aria-label="Stand"><option value="">Jeder Stand<option value="beleg">Dokument vorhanden<option value="bekannt">Persönlich bekannt<option value="amtlich">Amtlich beglaubigt<option value="register">Im Register gefunden<option value="familie">Laut Familie<option value="hinweis">Unsicher</select>
 <label>von <input id="fvon" type="number" placeholder="1800" style="width:6em"></label><label>bis <input id="fbis" type="number" placeholder="1950" style="width:6em"></label>
 <button id="freset">Zurücksetzen</button>
 </div>
@@ -382,7 +382,7 @@ for (const [k, ps] of parents) {
 }
 for (const k of kids.values()) k.sort(byBirth);
 const siblings = id => [...new Set(of(roots, id).flatMap(p => of(kids, p).filter(k => of(roots, k).includes(p))))].filter(x => x !== id).sort(byBirth);
-const LEVEL = { beleg: 'Dokument vorhanden', amtlich: 'Amtlich beglaubigt', register: 'Im Register gefunden', familie: 'Laut Familie', hinweis: 'Unsicher' };
+const LEVEL = { beleg: 'Dokument vorhanden', bekannt: 'Persönlich bekannt', amtlich: 'Amtlich beglaubigt', register: 'Im Register gefunden', familie: 'Laut Familie', hinweis: 'Unsicher' };
 const RESULT = { found: 'gefunden', not_found: 'nichts gefunden', unreadable: 'nicht lesbar', blocked: 'gesperrt' };
 const HYPO = { open: 'offen', likely: 'wahrscheinlich', refuted: 'widerlegt', proven: 'bestätigt' };
 const date = s => (s || '').replace(/\b(\d{4})-(\d\d)-(\d\d)\b/g, '$3.$2.$1').replace(/^(\d{4})-(\d{4})$/, '$1–$2').replace(/^(abt|about|ca\.?) /i, 'um ').replace(/^(bef|before) /i, 'vor ').replace(/^(aft|after) /i, 'nach ');
@@ -391,6 +391,7 @@ const life = p => [p.birth && '* ' + short(p.birth), p.death ? '† ' + short(p.
 const origin = o => /^(user|told by (the )?(user|family)|told by family \([^)]*\))$/i.test((o || '').trim()) ? 'Angabe der Familie' : o;
 const fold = s => (s || '').toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const family = p => p.surname || 'Geburtsname offen';
+const SURE = new Set(['beleg', 'bekannt']);                                  // Papier oder Wissen aus erster Hand: nie das schwächste Glied
 const dot = l => el('span', { className: 'dot ' + l, title: LEVEL[l] });
 const go = (id, label) => el('button', { className: 'link', onclick: () => open(id) }, label || P.get(id).name);
 const web = u => /^https?:\/\//i.test(u || '') ? el('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, 'Fundstelle öffnen') : null;
@@ -1404,7 +1405,7 @@ const hypos = q => q.hypotheses.map(h => el('p', {}, `Vermutung (${HYPO[h.status
 // Der Weg von der Ausgangsperson zu einem Vorfahren. Gibt es mehrere, zählt der mit dem besten schwächsten Glied, dann der kürzere
 function chain(id) {
   const levels = Object.keys(LEVEL);
-  for (let t = 0; t < levels.length; t++) {
+  for (let t = SURE.size - 1; t < levels.length; t++) {                     // Dokument und persönlich bekannt gelten hier gleich viel
     const from = new Map([[start, null]]), queue = [start];
     for (const k of queue) for (const p of of(roots, k)) if (!from.has(p) && levels.indexOf(rel.get(p + '>' + k).level) <= t) { from.set(p, k); queue.push(p); }
     if (!from.has(id)) continue;
@@ -1414,18 +1415,19 @@ function chain(id) {
   return [];
 }
 const kin = (g, i) => { const end = ['vater', 'elternteil', 'mutter'][i]; return g === 1 ? end[0].toUpperCase() + end.slice(1) : g < 5 ? ['Groß', 'Urgroß', 'Ururgroß'][g - 2] + end : `${g - 2}-${i === 2 ? 'fache' : i ? 'faches' : 'facher'} Urgroß${end}`; };
+const knownBy = x => x.level === 'bekannt' ? `, laut ${x.by}` : '';
 let chained = null;                                                         // auf oder zu, wie zuletzt gewählt. Vorher sind nur kurze Ketten offen
 function link(id) {
   const steps = id === start ? [] : chain(id); if (!steps.length) return [];
   const levels = Object.keys(LEVEL), low = levels[Math.max(...steps.map(s => levels.indexOf(s.level)))], weak = steps.filter(s => s.level === low), first = weak[0], n = steps.length, name = x => P.get(x).name;
   const bond = s => `${name(s.p)} als ${role(s.p, s.k).split(',')[0] || kin(1, rank(s.p))} von ${name(s.k)}`;
-  const text = low === 'beleg' ? [el('p', {}, n === 1 ? 'Mit einem Dokument belegt.' : `Alle ${n} Schritte sind mit einem Dokument belegt.`)]
+  const text = SURE.has(low) ? [el('p', {}, low === 'beleg' ? (n === 1 ? 'Mit einem Dokument belegt.' : `Alle ${n} Schritte sind mit einem Dokument belegt.`) : n === 1 ? 'Persönlich bekannt' + knownBy(first) : `Alle ${n} Schritte sind sicher, mit einem Dokument oder persönlich bekannt.`)]
     : [el('p', {}, n > 1 && weak.length === 1 && 'Schwächstes Glied: ', el('b', {}, LEVEL[low]), weak.length > 1 && (weak.length === n ? n === 2 ? ' bei beiden Schritten' : ` bei allen ${n} Schritten` : ` bei ${weak.length} von ${n} Schritten`)),
       n > 1 && el('p', {}, weak.length > 1 && 'Der nächste davon: ', bond(first)), first.origin && el('p', {}, el('small', {}, 'Herkunft: ' + origin(first.origin))),
       n > 1 && weak.length === 1 && el('p', { className: 'dim' }, 'Die ganze Verbindung ist nur so sicher wie dieser Schritt.')];
   const list = n > 1 && el('details', { className: 'chain', open: chained ?? n <= 4 }, el('summary', {}, `Kette mit ${n} Schritten`), go(start), ...steps.flatMap(s => {
     const line = svg('svg', { 'aria-hidden': 'true' }, svg('path', { class: 'proof ' + s.level, d: 'M2 0V30' }));
-    return [el('div', { className: 'step' + (s === first && low !== 'beleg' ? ' worst' : '') }, line, [role(s.p, s.k).split(',')[0] || kin(1, rank(s.p)), LEVEL[s.level]].join(' · ')), el('div', {}, go(s.p), ' ', el('small', {}, life(P.get(s.p))))];
+    return [el('div', { className: 'step' + (s === first && !SURE.has(low) ? ' worst' : '') }, line, [role(s.p, s.k).split(',')[0] || kin(1, rank(s.p)), LEVEL[s.level] + knownBy(s)].join(' · ')), el('div', {}, go(s.p), ' ', el('small', {}, life(P.get(s.p))))];
   }));
   if (list) list.firstChild.addEventListener('click', () => { chained = !list.open; });
   return [el('h3', {}, 'Verbindung zu ' + name(start)), el('p', {}, kin(n, rank(id))), el('div', { className: 'verdict ' + low }, ...text), ...(list ? [list] : [])];
@@ -1438,7 +1440,7 @@ function detail() {
   const docs = DOCS.filter(d => d.persons.includes(cur)), qs = D.questions.filter(q => q.person === cur);
   const person = id => [el('button', { className: 'who', onclick: () => open(id) }, P.get(id).name, ' ', el('small', {}, life(P.get(id))))];
   const missing = [!p.birth && 'Geburtsdatum', !p.birthPlace && 'Geburtsort', p.dead && !p.death && 'Sterbedatum', p.dead && !p.deathPlace && 'Sterbeort', !p.surname && 'Geburtsname', of(roots, cur).length < 2 && (of(roots, cur).length ? 'ein Elternteil' : 'beide Eltern')].filter(Boolean);
-  box.replaceChildren(el('h2', {}, p.name), el('p', {}, dot(p.level), LEVEL[p.level]),
+  box.replaceChildren(el('h2', {}, p.name), el('p', {}, dot(p.level), LEVEL[p.level] + knownBy(p)),
     el('dl', {}, ...fact('Familie', p.surname), ...fact('Geboren', p.birth, p.birthPlace), ...fact('Gestorben', p.death || (p.dead && 'Datum unbekannt'), p.deathPlace),
       ...assumed.has(cur) ? [el('dt', {}, 'Ort vermutet'), el('dd', {}, `${TOWN.get(assumed.get(cur).place).name} (${whence(assumed.get(cur))})`)] : []),
     p.note ? el('p', {}, p.note) : '', ...link(cur),
@@ -1458,7 +1460,7 @@ function detail() {
 
 // ---------- Personenliste ----------
 const openQ = id => D.questions.filter(q => q.open && q.person === id).length;
-const COLS = [['Name', p => fold(p.name)], ['Familie', p => fold(family(p))], ['Geboren', p => year(p.birth) && (p.birth.match(/\d{4}.*/) || [''])[0]], ['Geburtsort', p => fold(p.birthPlace)], ['Gestorben', p => year(p.death) && (p.death.match(/\d{4}.*/) || [''])[0]], ['Stand', p => ({ beleg: '1', amtlich: '2', register: '3', familie: '4', hinweis: '5' })[p.level]], ['Offene Fragen', p => openQ(p.id) ? String(9999 - openQ(p.id)) : '']];
+const COLS = [['Name', p => fold(p.name)], ['Familie', p => fold(family(p))], ['Geboren', p => year(p.birth) && (p.birth.match(/\d{4}.*/) || [''])[0]], ['Geburtsort', p => fold(p.birthPlace)], ['Gestorben', p => year(p.death) && (p.death.match(/\d{4}.*/) || [''])[0]], ['Stand', p => String(Object.keys(LEVEL).indexOf(p.level) + 1)], ['Offene Fragen', p => openQ(p.id) ? String(9999 - openQ(p.id)) : '']];
 let sort = 0, dir = 1, limit = 200;
 const FILTERS = ['ftext', 'ffam', 'fort', 'flevel', 'fvon', 'fbis'];
 const uniq = a => [...new Set(a.filter(Boolean))].sort((x, y) => x.localeCompare(y, 'de'));
@@ -1507,13 +1509,13 @@ function generations() {
     band.setAttribute('role', 'img'); band.setAttribute('aria-label', Object.keys(LEVEL).filter(l => share[l]).map(l => `${share[l]} ${LEVEL[l]}`).join(', ') || 'niemand bekannt');
     let direct = 0; const gaps = [];
     for (const [id, n] of gens[g - 1]) { const ps = pair(id); if (ps.length > 1) continue; direct += n * (2 - ps.length); gaps.push(el('li', {}, !ps.length ? 'Eltern von ' : ['Mutter von ', 'Ein Elternteil von ', 'Vater von '][rank(ps[0])], go(id))); }
-    const weak = [...here.keys()].filter(id => P.get(id).level !== 'beleg').sort((a, b) => Object.keys(LEVEL).indexOf(P.get(b).level) - Object.keys(LEVEL).indexOf(P.get(a).level)), rest = all - known - direct;
+    const weak = [...here.keys()].filter(id => !SURE.has(P.get(id).level)).sort((a, b) => Object.keys(LEVEL).indexOf(P.get(b).level) - Object.keys(LEVEL).indexOf(P.get(a).level)), rest = all - known - direct;
     const row = el('details', { className: 'gen', open: unfolded.has(g) }, el('summary', {}, el('span', { className: 'name' }, GEN(g)), band, el('span', { className: 'num' }, `${known} von ${all}`)),
       el('div', { className: 'inside' },
         gaps.length > 0 && el('h3', {}, 'Es fehlen'), gaps.length > 0 && el('ul', {}, ...gaps),
         rest > 0 && el('p', { className: 'dim' }, `${gaps.length ? 'Dazu ' : ''}${count(rest, 'Platz', 'Plätze')} ohne Namen, weil schon davor jemand fehlt.`),
         weak.length > 0 && el('h3', {}, 'Noch ohne Dokument'), weak.length > 0 && el('ul', {}, ...weak.map(id => el('li', {}, dot(P.get(id).level), go(id), ' ', el('small', {}, LEVEL[P.get(id).level])))),
-        known === all && !weak.length && el('p', { className: 'dim' }, 'Vollständig, alle mit Dokument.')));
+        known === all && !weak.length && el('p', { className: 'dim' }, 'Vollständig, alle mit Dokument oder persönlich bekannt.')));
     row.addEventListener('toggle', () => { row.open ? unfolded.add(g) : unfolded.delete(g); }); rows.push(row);
   }
   const more = far.length && el('details', { className: 'gen', open: unfolded.has('far') }, el('summary', {}, el('span', { className: 'name' }, 'Weiter zurück'), el('span', { className: 'num' }, count(far.length, 'Generation', 'Generationen'))), el('div', { className: 'inside' }, ...far));
