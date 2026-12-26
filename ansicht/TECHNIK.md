@@ -30,10 +30,10 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
 - Linien beginnen bei den Großeltern (oder wo eine Linie früher endet) und heißen nach deren Geburtsnamen. Vier Farben, bei mehreren Vätern oder Müttern bis zu sechs, danach von vorn (`hue`). Dieselben Linien gelten im Reiter „Dokumente“.
 - Winkel nach Platzbedarf. Eltern und Großeltern sind gleich breit, wenn alle Seiten weiter zurückreichen. Fehlende Elternteile bleiben frei.
 - Start mit 10 Generationen, in schmalen Fenstern mit 7 oder 5. „Alle“ macht den Fächer klein, weil einzelne Äste weit zurückreichen.
-- Füllung zeigt den Stand, von kräftig nach blass: Dokument vorhanden, persönlich bekannt, amtlich beglaubigt, im Register gefunden, laut Familie, unsicher. „Im Register gefunden“ ist ein halb gefüllter grüner Punkt. Im Baum und in den Listen ist „amtlich beglaubigt“ ein grüner Ring, „Dokument vorhanden“ ein voller grüner Punkt. Nicht durch einen Verlauf nach Generation ersetzen.
+- Füllung zeigt den Stand in drei Stufen, von kräftig nach blass: sicher, laut Familie, unsicher (siehe „Bedienung“). „Im Register gefunden“ ist ein halb gefüllter grüner Punkt. In Details und Listen ist „amtlich beglaubigt“ ein grüner Ring, „Dokument vorhanden“ ein voller grüner Punkt. Nicht durch einen Verlauf nach Generation ersetzen.
 - Die Stufe kommt aus der Herkunft im Forschungsbuch (`origin_level()` in `bauen.py`): „amtlich beglaubigt“, „kirchlich beglaubigt“ oder „beglaubigt“ ergibt `amtlich`, „nicht beglaubigt“ und „nicht amtlich“ ergibt `hinweis`. Urkunden, Register und Familienstammbücher ergeben `beleg`. Dasselbe gilt für Funde unter „Family papers and relatives“ mit Bild, wenn ihre Fundstelle (`pages`) ein solches Papier nennt (`is_family_record()`).
 - `register`: `read_register()` liest `register.csv`. Nur bejahte Funde in Registern oder Abschriften zählen, und sie heben nur „laut Familie“ und „unsicher“ an. Fehlende Bilder stehen als `pending` im Reiter Forschung unter „Bilder nachholen“, bis das Original gelesen ist.
-- `bekannt`: `read_known()` liest `bekannt.csv` und hebt bejahte Einträge an, wenn es kein Dokument gibt. Gestrichenes und Daten mit Fragezeichen bleiben unsicher. Voller blauer Punkt und durchgezogene blaue Linie, „laut Familie“ ist ein blauer Ring und gestrichelt. In der Kette gilt es so viel wie ein Dokument (`SURE`).
+- `bekannt`: `read_known()` liest `bekannt.csv` und hebt bejahte Einträge an, wenn es kein Dokument gibt. Gestrichenes und Daten mit Fragezeichen bleiben unsicher. Voller grüner Punkt und durchgezogene grüne Linie wie bei einem Dokument, „laut Familie“ ist ein blauer Ring und gestrichelt. In der Kette gilt es so viel wie ein Dokument (`SURE`).
 - Hat das Amt einen Elternteil gestrichen („nicht amtlich“ an der Beziehung), bleibt diese Person unsicher, auch wenn ihre eigenen Daten beglaubigt sind.
 - Am Rand stehen keine Liniennamen und keine Striche, die Legende ist eine Zeile unter dem Fächer.
 - Beschriftung (`letter`): Beim Vergrößern kommen die Namen Generation für Generation von innen nach außen dazu, nie alle auf einmal.
@@ -96,11 +96,20 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
 - Mit Bild ist eine Kachel doppelt so breit. Kurze Kacheln füllen Lücken (`dense`), die Reihenfolge kann daher leicht abweichen.
 - Das kleine Buch (`BOOK`) steht im Kreis auf der Leinwand in der äußeren Ecke, sobald das Feld groß genug ist, im Baum auf der Karte.
 
+## Bedienung: Grundsätze
+Neues kommt nur dazu, wenn es etwas ersetzt oder in einen vorhandenen Platz passt. Im Zweifel weglassen.
+- Reiter: vorne nur, was man anschaut (Kreis, Baum, Karte, Geschichten). Was man nachschlägt, liegt unter „Mehr“ (`#menu`).
+- Ein Klick auf eine Person: In Kreis, Baum und Karte (`STAGES`) kommen kurze Details daneben (`brief()`), überall sonst die ganze Seite. Ohne Personenseiten zeigt `detail()` wie früher alles in den Details.
+- Eine Personenseite gehört zu dem Reiter, aus dem man kommt (`cameFrom`).
+- Drei Stufen in Kreis und Baum (`rough()`): sicher, laut Familie, unsicher. „Sicher“ sind Dokument, persönlich bekannt, amtlich beglaubigt und bejahte Registerfunde. Die genaue Stufe steht bei der Person und in der Forschung.
+- Die Forschung ist eingeklappt, jede Überschrift zeigt die Anzahl.
+- Am Handy kommt das Bild zuerst, darunter die Knöpfe in einer Zeile, dann die Legende.
+
 ## Aussehen
 - Alle Farben und Schriften stehen als Variablen am Anfang von `vorlage.html`, je hell und dunkel. Buchschrift: Iowan Old Style (auf Mac und iPhone vorhanden), sonst Palatino oder Georgia. Nichts wird nachgeladen.
 - Linienfarben `--l1` bis `--l6` sind gerechnet: Linien, die sich im Fächer berühren, sind auch bei Farbsehschwäche unterscheidbar (Abstand in OKLab mindestens 9 bei voller Stärke), und die Schrift bleibt lesbar. Werte nicht nach Gefühl ändern.
 - Leisten und Personenkarte schweben über der Zeichenfläche. `free()` rechnet aus, was frei bleibt, danach richten sich Einpassen und Zoom. Neue schwebende Teile unten brauchen die Klasse `low`.
-- Breiten: ab 1641 Punkten Reiter und Knöpfe nebeneinander, bis 1640 Knöpfe über den Reitern, bis 900 alles untereinander. Legende und Jahresregler richten sich nach `--floor` und `--rise`.
+- Breiten: ab 1441 Punkten Reiter und Knöpfe nebeneinander, bis 1440 Knöpfe über den Reitern, bis 900 alles untereinander. Legende und Jahresregler richten sich nach `--floor` und `--rise`.
 
 ## Datenstruktur
 `research.db` bleibt maßgeblich für Personen, Beziehungen, Suchen und Vermutungen. Daneben sechs Tabellen in `forschungsbuch/`:

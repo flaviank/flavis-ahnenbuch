@@ -3,6 +3,11 @@
 Was sich für Nutzer geändert hat, das Neueste zuerst.
 
 ## Noch nicht veröffentlicht
+- Aufgeräumt: Vorne stehen nur noch Kreis, Baum, Karte und Geschichten. Dokumente, Personen und Forschung liegen unter „Mehr“.
+- Mit eingeschalteten Personenseiten sind die Details kurz, alles Weitere steht auf der ganzen Seite. Aus Listen und Dokumenten öffnet ein Klick auf eine Person gleich ihre Seite.
+- Kreis und Baum zeigen drei Stufen statt sechs: sicher, laut Familie, unsicher. Die genaue Stufe steht bei der Person.
+- Forschung: eingeklappt mit Anzahl, die doppelte Liste der Dokumente ist weg.
+- Handy: Das Bild kommt zuerst, die Knöpfe passen in eine Zeile.
 - Neuer Reiter „Geschichten“: eine Kachel für jeden, über den es mehr zu erzählen gibt als Geburt, Heirat und Tod, mit Bild, falls vorhanden. Nach Linie filterbar, dazu ein Knopf „Zufällige Geschichte“. Im Kreis und im Baum zeigt ein kleines Buch, wer eine Geschichte hat. Zu sehen, wenn die Personenseiten eingeschaltet sind.
 
 ## 1.5 (26.12.2026)
