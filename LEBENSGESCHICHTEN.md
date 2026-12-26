@@ -2,9 +2,14 @@
 
 Für Agents. Gilt nur, wenn in `AGENTS.local.md` steht: `Personenseiten: ja`. Dafür reicht ein günstigeres Modell, wenn es sich genau an diese Regeln hält. Der Text ergänzt nur, was die Website nicht von selbst zeigt: Daten, Familie, Stationen und Dokumente kommen aus dem Forschungsbuch.
 
+## Was kommt wohin?
+- **Lebensdaten und Verwandtschaft** (Namen, Geburt, Heirat, Tod, Eltern, Kinder) gehören ins Forschungsbuch, mit den strengen Regeln dort. Findet sich dazu im Internet etwas Neues: zuerst den Nutzer fragen.
+- **Geschichten** (was jemand gemacht, gebaut oder erlebt hat) stehen nur auf der Personenseite, mit kurzer Quelle. Sie müssen plausibel sein, nicht bewiesen. Was nicht sicher ist, heißt im Text „wahrscheinlich“ oder „laut …“. Erfunden wird nichts.
+- **`eigenes/FUNDE-INTERNET.md`** ist die Materialsammlung dahinter, mit Links und Einzelheiten.
+
 ## Aufgabe 1: Texte schreiben
 1. `python3 werkzeuge/leben.py` zeigt, wer als Nächstes dran ist. Veraltetes geht vor.
-2. `python3 werkzeuge/leben.py NUMMER` gibt das ganze Material zu einer Person aus, mit fertigen Zielen für Fußnoten und Links. Dort genannte Abschriften lesen. Sonst nichts durchsuchen.
+2. `python3 werkzeuge/leben.py NUMMER` gibt das ganze Material zu einer Person aus, mit fertigen Zielen für Fußnoten und Links. Dort genannte Abschriften lesen, dazu die Funde zur Person in `eigenes/FUNDE-INTERNET.md`, falls es welche gibt. Sonst nichts durchsuchen.
 3. `forschungsbuch/leben/NUMMER.md` schreiben, sonst nichts ändern.
 4. Jeden Satz noch einmal mit dem Material vergleichen: Steht das wirklich dort? Sonst streichen.
 5. Nach höchstens zehn Personen `python3 werkzeuge/leben.py --pruefen` und `python3 ansicht/bauen.py`, dann anhalten und die Texte dem Nutzer zeigen. Zu jeder Person in einem Satz: was unsicher war, was du weggelassen hast.
@@ -26,7 +31,7 @@ Er lernte bei seinem Vater [Karl](person:12) in [Linz](ort:O003).[^familie/datei
 ## Zwischenüberschrift
 ```
 - `person` und `stand` sind Pflicht. `stand` ist der Tag, an dem der Text zuletzt mit dem Forschungsbuch verglichen wurde.
-- **Fußnoten:** eine Datei aus `VERZEICHNIS.md`, eine Suche oder ein kurzer Text. Jede Aussage braucht eine.
+- **Fußnoten:** eine Datei aus `VERZEICHNIS.md`, eine Suche oder ein kurzer Text, etwa `[^Nachruf in der Stadtzeitung, 3. Mai 1912, S. 4]`. Jede Aussage braucht eine.
 - **Bilder:** Das erste steht oben im Kasten, weitere im Text. Die vier Prozentwerte (links, oben, rechts, unten) wählen einen Ausschnitt und können fehlen. Ohne Bild nimmt die Seite ein Dokument mit `portraet`, `selbstportraet`, `bildnis` oder `passfoto` im Dateinamen, wenn nur diese Person darauf steht.
 
 ### Links, die nicht kaputtgehen
@@ -34,7 +39,7 @@ Er lernte bei seinem Vater [Karl](person:12) in [Linz](ort:O003).[^familie/datei
 - Zeigt eine Nummer ins Leere, bleibt auf der Seite der normale Text stehen, und `bauen.py` meldet es. Nummern in `orte.csv` nie neu vergeben.
 - Verschobene Dateien findet die Seite am Dateinamen wieder. Umbenannte meldet sie.
 - Passt der Name bei `person` nicht mehr zur Nummer, wird der Text nicht gezeigt.
-- **Internet:** `[Text](https://…)` nur zum Erklären und nur auf dauerhafte Seiten, etwa Wikipedia. Was eine Webseite über die Person sagt, gehört zuerst als Suche ins Forschungsbuch, mit Inhalt in eigenen Worten. In den Text kommt dann `[^Suche 123]`. Verschwindet die Webseite, bleibt das Wissen da.
+- **Internet:** `[Text](https://…)` nur zum Erklären und nur auf dauerhafte Seiten, etwa Wikipedia. Woher eine Aussage über die Person stammt, steht als kurzer Text in der Fußnote: Verfasser, Titel, Jahr, Seite. So findet man die Quelle auch, wenn der Link verschwindet. Die Adresse steht in der Fundliste.
 - Etwa zweimal im Jahr oder auf Wunsch: `python3 werkzeuge/leben.py --netz` findet tote Internetadressen.
 
 ### Stil
@@ -46,14 +51,14 @@ Er lernte bei seinem Vater [Karl](person:12) in [Linz](ort:O003).[^familie/datei
 - Vertrauliche Dokumente nie erwähnen, auch nicht in Fußnoten.
 
 ## Aufgabe 2: im Internet mehr herausfinden
-Eigene Aufgabe, nur wenn der Nutzer sie will. Nie im selben Durchgang wie das Schreiben: erst finden und eintragen, dann den Text erweitern.
-1. Reihenfolge aus `python3 werkzeuge/leben.py --alle`, Spalte „im Internet gesucht“. Nur Verstorbene. Von Lebenden nie Name oder Daten in eine Suche eingeben.
+Eigene Aufgabe, nur wenn der Nutzer sie will. Nie im selben Durchgang wie das Schreiben: erst finden und in die Liste schreiben, dann den Text erweitern.
+1. Reihenfolge aus `python3 werkzeuge/leben.py --alle`, ohne die, die schon in `eigenes/FUNDE-INTERNET.md` stehen. Nur Verstorbene. Von Lebenden nie Name oder Daten in eine Suche eingeben.
 2. Lohnt es sich? Zuerst Leute, die Spuren hinterlassen haben: Beamte, Pfarrer, Lehrer, Künstler, Unternehmer, Offiziere, Vereinsleute. Bei anderen eher nach Betrieb, Hof, Schiff oder Ort suchen.
 3. **Freie Websuche, ohne den Skill `ancestor-helper`.** Er ist für Register gemacht und führt sonst wieder nur zu Geburt, Heirat und Tod. Gesucht wird, was jemand gemacht, geschaffen oder erlebt hat, was andere über ihn schrieben, dazu Bilder und das Umfeld. Kirchenbücher und fremde Stammbäume bleiben hier außen vor.
 4. Was schon bekannt ist, zeigt `python3 werkzeuge/leben.py NUMMER`. Der suchende Agent schreibt nur in eine Liste, `eigenes/FUNDE-INTERNET.md`: Inhalt in eigenen Worten, Link, und wie sicher es dieselbe Person ist. Sperren nie umgehen, erlaubte Seiten stehen in `STAND.md`.
 5. **Ist es wirklich dieselbe Person?** Der Name allein reicht nie. Es müssen mindestens zwei weitere Dinge passen, etwa Geburtsjahr und Beruf, oder Ort und Ehepartner. Sonst gilt es als unsicher.
 6. Nach fünf Personen anhalten und die besten Funde zeigen.
-7. Danach prüft ein starkes Modell die Funde an der Quelle und trägt die guten ins Forschungsbuch ein, zur Frage `Leben: Was ist außer den Lebensdaten bekannt?` (genau so, daran erkennt die Arbeitsliste, für wen schon gesucht wurde). Erst jetzt gelten die Regeln des Skills. Ändert ein Fund Lebensdaten oder Verwandtschaft, zuerst den Nutzer fragen. Wer neue Funde hat, erscheint in der Arbeitsliste von selbst als „veraltet“.
+7. Danach prüft ein starkes Modell die Funde an der Quelle und schreibt aus den guten die Personenseite. Ließ sich eine Quelle nicht öffnen, das dem Nutzer sagen. Betrifft ein Fund Lebensdaten oder Verwandtschaft, zuerst den Nutzer fragen, dann mit den Regeln des Skills ins Forschungsbuch eintragen.
 
 Allgemeines zur Zeit (was ein Beruf bedeutete, was in einem Ort geschah) darf dazu, in ein, zwei Sätzen, mit eigener Quelle und klar getrennt von dem, was über die Person selbst bekannt ist.
 
