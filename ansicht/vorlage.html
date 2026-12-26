@@ -116,7 +116,7 @@ h1{font-size:27px;font-style:italic}
 #mlines button{display:flex;align-items:center;gap:7px;min-height:28px;padding:0 6px;background:none;font-size:13px;color:var(--dim)}#mlines button:hover,#mlines [aria-pressed=true]{color:var(--ink)}
 #mlines.some [aria-pressed=false]{opacity:.5}#mlines{gap:0 8px}#mlines .pale .ln{opacity:.4}
 .ln.none{--c:var(--none)}#mlines .none{margin:0 7px 0 6px}
-#credit{margin:0;font-size:11px;color:var(--dim)}
+#credit{margin:0;font-size:11px;color:var(--dim)}#credit a{color:inherit}
 .here{display:flex;gap:10px;align-items:baseline;transition:opacity .2s}.here.past{opacity:.42}.here .link{font:400 17px/1.3 var(--serif);color:var(--ink);text-decoration:none}.here .link:hover{text-decoration:underline}.here .vague{font-style:italic}.here small{display:block;font-size:13px;line-height:1.4}
 /* Baum */
 #world{position:absolute;left:0;top:0;transform-origin:0 0}
@@ -331,7 +331,7 @@ body.lift{padding-bottom:70vh}
 <div id="myearbar" class="low" hidden><button id="mplay" type="button" aria-label="Abspielen" aria-pressed="false" title="Abspielen (Leertaste)">▶</button><button id="mrange" type="button" hidden></button><div id="mstrip" role="slider" tabindex="0" aria-label="Jahr auf der Karte wählen"></div></div>
 <ul class="keys" id="mlines" aria-label="Linien"></ul>
 <div class="tools low"><label title="Weiter zurück sind meist nur einzelne Linien bekannt, oft Adel. Sie würden die Karte verzerren.">Generationen <select id="mrings"></select></label><button id="mminus" aria-label="Verkleinern">−</button><button id="mplus" aria-label="Vergrößern">+</button><button id="mfit">Einpassen</button><button id="mworld">Welt</button><button id="myears" aria-expanded="false" aria-controls="myearbar" title="Orte nach Jahr aufleuchten lassen">Jahre</button></div>
-<p id="credit">Natural Earth · GeoNames · heutige Grenzen</p>
+<p id="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> · Natural Earth · GeoNames · heutige Grenzen</p>
 </section>
 <section id="personen" hidden>
 <h2 class="big">Personen</h2>
@@ -1073,31 +1073,38 @@ const MAP = board($('globe'), () => ask(), () => fitMap(), NEAREST, 2);
 const ask = () => { turning ||= requestAnimationFrame(paint); };         // höchstens einmal je Bild zeichnen
 
 // Grundkarte auf einer Leinwand: nur was im Bild ist, und nur so viele Punkte, wie man bei der Vergrößerung sieht. Als SVG ruckelte sie in Safari.
-const FINE = [12, 60, 300, Infinity], shapes = {}, tone = {}, sheet = $('ground').getContext('2d', { alpha: false });
+const FINE = [12, 60, 300, 1000, Infinity], CHUNK = 128, shapes = {}, tone = {}, sheet = $('ground').getContext('2d', { alpha: false });
 let area = { w: 0, h: 0, taken: [] };
-function unfold(text) {                                                   // je Feinheitsstufe: Linien mit Rahmen und Punkten in Grad
+function unfold(text) {                                                   // je Feinheitsstufe: Linien mit Rahmen und Punkten in Grad, gerechnet erst, wenn man sie braucht
   const lines = text.split('M').slice(1).map(t => { const v = t.match(/-?\d+/g), out = new Float64Array(v.length); let x = 0, y = 0; for (let i = 0; i < v.length; i += 2) { out[i] = x += +v[i] / ATLAS.step; out[i + 1] = y += +v[i + 1] / ATLAS.step; } return out; });
-  return FINE.map(z => lines.map(v => {
-    const min = .5 / z, out = [v[0], v[1]]; let a = v[0], b = v[1], l = a, t = b, r = a, d = b;
-    for (let i = 2; i < v.length; i += 2) { const x = v[i], y = v[i + 1]; if (i === v.length - 2 || Math.abs(x - a) >= min || Math.abs(y - b) >= min) { out.push(x, y); a = x; b = y; } if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > d) d = y; }
-    return { l, t, r, d, v: Float64Array.from(out) };
-  }).filter(k => k.r - k.l > min2(z) || k.d - k.t > min2(z)));
+  const ready = []; return i => ready[i] ||= lines.map(v => thin(v, FINE[i])).filter(k => k.r - k.l > min2(FINE[i]) || k.d - k.t > min2(FINE[i]));
+}
+function thin(v, z) {
+  const min = .5 / z, out = [v[0], v[1]]; let a = v[0], b = v[1], l = a, t = b, r = a, d = b;
+  for (let i = 2; i < v.length; i += 2) { const x = v[i], y = v[i + 1]; if (i === v.length - 2 || Math.abs(x - a) >= min || Math.abs(y - b) >= min) { out.push(x, y); a = x; b = y; } if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > d) d = y; }
+  const k = { l, t, r, d, v: Float64Array.from(out), parts: null }; if (out.length <= 2 * CHUNK) return k;
+  k.parts = [];                                                           // lange Linien in Stücken mit eigenem Rahmen, damit trace überspringen kann, was nicht im Bild ist
+  for (let i = 0; i < out.length - 2; i += CHUNK) { const e = Math.min(out.length - 2, i + CHUNK); let l = Infinity, t = l, r = -l, d = -l; for (let j = i; j <= e; j += 2) { l = Math.min(l, out[j]); r = Math.max(r, out[j]); t = Math.min(t, out[j + 1]); d = Math.max(d, out[j + 1]); } k.parts.push([i, e, l, t, r, d]); }
+  return k;
 }
 const min2 = z => 1 / z;                                                  // was kleiner als ein Bildpunkt wäre, fällt weg
-function trace(kind, closed) {
-  const { x, y, z } = MAP, l = -x / z, t = -y / z, r = (area.w - x) / z, d = (area.h - y) / z; sheet.beginPath();
-  for (const k of shapes[kind][FINE.findIndex(f => z <= f)]) {
-    if (k.r < l || k.l > r || k.d < t || k.t > d) continue; const v = k.v; sheet.moveTo(x + v[0] * z, y + v[1] * z);
-    for (let i = 2; i < v.length; i += 2) sheet.lineTo(x + v[i] * z, y + v[i + 1] * z); if (closed) sheet.closePath();
+function trace(shape, closed, least = 0) {                                  // least: so viele Bildpunkte groß muss es mindestens sein
+  const { x, y, z } = MAP, m = 4 / z, l = -x / z - m, t = -y / z - m, r = (area.w - x) / z + m, d = (area.h - y) / z + m; sheet.beginPath();
+  for (const k of shape(FINE.findIndex(f => z <= f))) {
+    if (k.r < l || k.l > r || k.d < t || k.t > d || Math.max(k.r - k.l, k.d - k.t) * z < least) continue; const v = k.v; sheet.moveTo(x + v[0] * z, y + v[1] * z);
+    // Ein Stück außerhalb wird zur geraden Linie: Es bleibt in seinem Rahmen, also außerhalb des Bildes, und die Fläche stimmt weiter.
+    for (const [a, b, pl, pt, pr, pd] of k.parts || [[0, v.length - 2, l, t, r, d]]) { if (pr < l || pl > r || pd < t || pt > d) sheet.lineTo(x + v[b] * z, y + v[b + 1] * z); else for (let i = a + 2; i <= b; i += 2) sheet.lineTo(x + v[i] * z, y + v[i + 1] * z); }
+    if (closed) sheet.closePath();
   }
 }
 function ground() {
-  const z = MAP.z, flow = Math.max(0, Math.min(1, (z - 24) / 10)); sheet.lineJoin = 'round';
+  const z = MAP.z, near = Math.max(1, Math.min(2.2, z / 500)); sheet.lineJoin = 'round';
   sheet.fillStyle = tone.sea; sheet.fillRect(0, 0, area.w, area.h);
-  trace('land', true); sheet.fillStyle = tone.land; sheet.fill(); sheet.strokeStyle = tone.edge; sheet.lineWidth = .6; sheet.stroke();
-  trace('lakes', true); sheet.fillStyle = tone.sea; sheet.fill();
-  if (flow) { trace('rivers'); sheet.globalAlpha = flow; sheet.strokeStyle = tone.flow; sheet.lineWidth = 1.2; sheet.stroke(); sheet.globalAlpha = 1; }
-  trace('borders'); sheet.strokeStyle = tone.edge; sheet.lineWidth = 1; sheet.stroke();
+  trace(shapes.land, true); sheet.fillStyle = tone.land; sheet.fill(); sheet.strokeStyle = tone.edge; sheet.lineWidth = .6; sheet.stroke();
+  sheet.strokeStyle = tone.flow;                                          // kleine Flüsse kommen beim Vergrößern nach und nach dazu
+  shapes.rivers.forEach(([from, shape], i) => { const flow = Math.min(1, (z / from - 1) * 2.4); if (flow <= 0) return; trace(shape); sheet.globalAlpha = flow; sheet.lineWidth = (i ? 1 : 1.2) * (i > 1 ? Math.sqrt(near) : near); sheet.stroke(); }); sheet.globalAlpha = 1;
+  trace(shapes.lakes, true, 6); sheet.fillStyle = tone.sea; sheet.fill();
+  trace(shapes.borders); sheet.strokeStyle = tone.edge; sheet.lineWidth = near; sheet.stroke();
 }
 // Maße und Farben nur bei Bedarf lesen, nicht bei jedem Bild
 function survey() {
@@ -1185,6 +1192,7 @@ function paint() {
   const gone = calm.matches ? 1 : Math.min(1, (t - drawnAt) / 250); drawnAt = t; sheet.textAlign = 'center'; sheet.fillStyle = tone.dim;
   for (const l of labels) {
     const sx = x + l.x * z, sy = y + l.y * z, on = !(l.town && standing.has(l.s)) && z > l.min && z < l.max && sx > l.w / 2 && sx < W - l.w / 2 && sy > 0 && sy < H; if (!on && !l.a) continue;
+    if (l.town && !l.sized) { sheet.font = '12px system-ui,sans-serif'; if ('letterSpacing' in sheet) sheet.letterSpacing = '0px'; l.w = sheet.measureText(l.s).width + 4; l.sized = true; }
     const i = on ? put(l.w, 15, l.town ? [[sx + l.w / 2 + 5, sy], [sx - l.w / 2 - 5, sy]] : [[sx, sy]], Math.max(0, l.side ?? 0), () => {}) : -1; if (i >= 0) l.side = i;
     l.a = i >= 0 ? Math.min(1, l.a + gone) : Math.max(0, l.a - gone); if (!l.a) continue; if (l.a < 1) busy = true;
     sheet.globalAlpha = l.a * (l.town ? .7 : .75); sheet.font = `${l.town ? 12 : 11}px system-ui,sans-serif`; if ('letterSpacing' in sheet) sheet.letterSpacing = l.town ? '0px' : '1.4px';
@@ -1356,7 +1364,7 @@ function atlas() {
   const deep = Math.max(1, ...D.people.filter(p => mapped(p.id).length).map(p => depthOf(p.id)));
   $('mrings').replaceChildren(...Array.from({ length: deep }, (_, i) => new Option(i + 1 === deep ? `Alle (${deep})` : i + 1, i + 1))); $('mrings').value = Math.max(1, Math.min(deep, reach));
   if (!labels.length && ATLAS) {
-    for (const k of ['land', 'lakes', 'rivers', 'borders']) shapes[k] = unfold(ATLAS[k]);
+    for (const k of ['land', 'lakes', 'borders']) shapes[k] = unfold(ATLAS[k]); shapes.rivers = ATLAS.rivers.map(([from, text]) => [from, unfold(text)]);
     labels = [...ATLAS.cities.map(([s, x, y, min]) => ({ s, x, y, town: true, min, max: 1e9, w: wide(s) * 12 + 6 })), ...ATLAS.countries.map(([s, x, y, r]) => ({ s: s.toUpperCase(), x, y, min: r <= 2 ? 2 : r <= 3 ? 8 : 16, max: r <= 2 ? 90 : 160, w: wide(s.toUpperCase()) * 11 + s.length * 1.4 + 10 }))];
     for (const l of labels) l.a = 0;
   }

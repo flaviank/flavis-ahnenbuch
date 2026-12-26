@@ -56,5 +56,5 @@ Hast du einen Fehler gefunden, etwas verbessert oder eine Idee? Oder kennst du g
 
 ## Dank und Lizenzen
 - Forschungsmethode und Forschungsbuch: [ancestor-helper](https://github.com/LifeGood-acc/ancestor-helper) (MIT), wird getrennt installiert.
-- Karte: [Natural Earth](https://www.naturalearthdata.com) (gemeinfrei). Orte: [GeoNames](https://www.geonames.org) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+- Karte: © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright) und [Natural Earth](https://www.naturalearthdata.com) (gemeinfrei). Die Kartendaten in `ansicht/karte/grundkarte.json` stehen daher unter der [ODbL](https://opendatacommons.org/licenses/odbl/1-0/), nicht unter MIT. Orte: [GeoNames](https://www.geonames.org) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 - Dieses Projekt: MIT, siehe [LICENSE](LICENSE).

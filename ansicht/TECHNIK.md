@@ -5,7 +5,7 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
 ## Technik
 - Neue Reiter in der bestehenden Ansicht (`bauen.py` und `vorlage.html`), kein fremdes Grundgerüst. Alles in einer Datei, offline, keine Kartendienste.
 - `bauen.py` liest zusätzlich die Tabellen unten und meldet unbekannte Personen, Orte und Schreibweisen.
-- Grundkarte: Natural Earth 1:10 Mio. (gemeinfrei), Orte: GeoNames (CC BY 4.0, Nennung auf der Karte ist Pflicht). Zeigt heutige Grenzen.
+- Grundkarte: Küsten, Flüsse, Seen und nahe Grenzen aus OpenStreetMap (ODbL), der Rest Natural Earth 1:10 Mio. (gemeinfrei), Orte: GeoNames (CC BY 4.0). Die Nennung von OpenStreetMap und GeoNames auf der Karte ist Pflicht. Zeigt heutige Grenzen.
 - Viele Orte liegen eng beieinander: beim Verkleinern zusammenfassen, Sprungknöpfe für die Gegenden.
 - Personen ohne Ort oder Jahr nicht verstecken, sondern als Zahl anzeigen. Ohne Sterbejahr nur bis zum letzten bekannten Ereignis zeigen.
 
@@ -17,11 +17,12 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
 - Vermutete Orte: Wer keinen einzigen Ort hat, steht blass beim Ort eines Kindes (zuerst Geburt oder Taufe), sonst des Partners. `assume_places` in `bauen.py` rechnet das bei jedem Bauen neu aus, im Forschungsbuch steht davon nichts. Nie aus einer Vermutung weiter vermuten, Adoptiv-, Stief- und Pflegekinder zählen nicht. Steht ein Ort mit unklarer Lage da, bleibt es beim fehlenden Punkt.
 - Nahe Orte stehen als ein Kreis („um Husum“, benannt nach dem Ort mit den meisten Leuten). `grow` legt vorher fest, bei welcher Vergrößerung er sich teilt, daher kommen die Orte nach und nach. Nie alles auf einmal einblenden.
 - Klick auf einen Kreis vergrößert, Klick auf einen Ort zeigt rechts seine Leute. Klick auf eine Linie in der Legende zeigt nur diese. Adresse: `#karte/PERSON/ORT`, für die Liste ohne Punkt `#karte/PERSON/offen`.
-- Tempo: Die Grundkarte wird auf einer Leinwand gezeichnet (`ground`), nur was im Bild ist und in vier Feinheitsstufen (`FINE`). Als SVG schaffte Safari nur 17 Bilder je Sekunde, jetzt 60. Im Zeichenschritt `paint` nie Maße aus der Seite lesen, dafür gibt es `survey`. Tempo immer in Safari-Technik (WebKit) prüfen.
+- Tempo: Die Grundkarte wird auf einer Leinwand gezeichnet (`ground`), nur was im Bild ist und in fünf Feinheitsstufen (`FINE`, gerechnet erst bei Bedarf). Lange Linien sind in Stücke geteilt (`CHUNK`), was nicht im Bild ist, wird übersprungen. Als SVG schaffte Safari nur 17 Bilder je Sekunde, jetzt 60. Im Zeichenschritt `paint` nie Maße aus der Seite lesen, dafür gibt es `survey`. Tempo immer in Safari-Technik (WebKit) prüfen.
 - Finger (für Kreis, Baum, Karte und Dokumente gemeinsam in `board`): einer schiebt mit Nachlauf, zwei zoomen und schieben zugleich, Doppeltippen vergrößert, Doppeltippen und Ziehen zoomt mit einem Finger. Der Punkt unter den Fingern muss immer dort bleiben. Safaris `gesture…`-Ereignisse gelten nur für das Trackpad, am Handy kommen sie zusätzlich und müssen ignoriert werden.
 - Details am Handy (bis 900 px): `#side` ist ein Blatt, das von unten hereinfährt (`raise`, `lower`), am Start zu. Es öffnet sich beim Antippen von Ort oder Person in jeder Ansicht. Die Seite rückt dabei hinauf, damit das Gewählte darüber sichtbar bleibt (`drift`). Zu mit ×, Hinunterziehen oder Tippen auf eine freie Stelle der Karte.
 - Tempo im Kreis: Die Namen liegen auf einer Leinwand (`names`) über den Feldern, die Felder selbst bleiben SVG. `letter` rechnet nur, welcher Name wo passt, `ink` zeichnet, `scene` bewegt beides im selben Bild. Text im Bogen wird Buchstabe für Buchstabe gesetzt (`steps`).
-- Grundkarte: `karte/grundkarte.json` (rund 325 kB, wird eingebettet), erzeugt von `karte/grundkarte.py` aus `karte/quellen/` (54 MB, nicht in Git, jederzeit neu ladbar von naturalearthdata.com und download.geonames.org).
+- Grundkarte: `karte/grundkarte.json` (rund 2,7 MB, wird eingebettet), erzeugt von `karte/grundkarte.py` aus `karte/quellen/` (nicht in Git, jederzeit neu ladbar). `karte/osm_laden.py` holt die OpenStreetMap-Daten, der Rest kommt von naturalearthdata.com und download.geonames.org.
+- Fein ist nur Mitteleuropa (`CORE`). Beim Vergrößern kommen Flüsse nach Länge dazu (`RIVERS`) und Orte nach Einwohnern (`cities()`, in Deutschland, Österreich und der Schweiz ab 1.500). Die Küsten sind die vereinfachten von OpenStreetMap, ganz nah sieht man das. Die genauen wären ein Download von über 900 MB.
 
 ## Reiter „Kreis“, so funktioniert er
 - Code: Abschnitt „Kreis“ in `vorlage.html`. `bauen.py` musste dafür nicht geändert werden.
