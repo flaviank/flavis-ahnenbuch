@@ -27,7 +27,7 @@ Kopenhagen Warschau Budapest Mailand Bern Breslau Rom Madrid Stockholm Oslo Dubl
 LOCAL = {"Köln": "Cologne", "Frankfurt": "Frankfurt am Main", "München": "Munich", "Nürnberg": "Nuremberg", "Freiburg": "Freiburg", "Hannover": "Hannover",
          "Wien": "Vienna", "Prag": "Prague", "Brüssel": "Brussels", "Straßburg": "Strasbourg", "Kopenhagen": "Copenhagen",
          "Warschau": "Warsaw", "Mailand": "Milan", "Breslau": "Wrocław", "Rom": "Rome", "Bukarest": "Bucharest"}
-GERMAN = {"Geneva": "Genf", "Lucerne": "Luzern", "The Hague": "Den Haag", "Venice": "Venedig", "Padova": "Padua"}
+GERMAN = {"Antwerp": "Antwerpen", "Geneva": "Genf", "Lucerne": "Luzern", "The Hague": "Den Haag", "Venice": "Venedig", "Padova": "Padua"}
 # Ab welcher Flusslänge (km) ein Fluss bei welcher Vergrößerung (Bildpunkte je Grad) erscheint
 RIVERS = [(150, 24), (70, 90), (35, 220), (12, 450)]
 
