@@ -47,7 +47,8 @@ Er lernte bei seinem Vater [Karl](person:12) in [Linz](ort:O003).[^familie/datei
 - **Nichts erfinden, nichts ausschmücken.** Kein „vermutlich glücklich“, kein „wie damals üblich“ ohne Quelle. Wenig Material ergibt zwei Sätze, das ist gut so.
 - Was im Material UNSICHER, VERMUTUNG oder „laut Familie“ heißt, im Text auch so nennen oder weglassen. Widersprüche nicht selbst auflösen, sondern melden.
 - Das Besondere behalten: ein Beruf, ein Umzug, ein Satz aus einem Brief.
-- **Nur nach Rückfrage:** vielleicht Lebende. **Weglassen und dem Nutzer melden:** NS-Zeit, Verbrechen, Krankheiten, uneheliche Kinder, Familienstreit.
+- **Krankheiten und NS-Zeit** gehören dazu, wenn eine Quelle sie nennt: sachlich, nur was dort steht, ohne Schlüsse über die Schuld oder Rolle der Person. Betrifft es Leute, deren Kinder noch leben könnten, vorher fragen.
+- **Nur nach Rückfrage:** vielleicht Lebende. **Weglassen und dem Nutzer melden:** Verbrechen, uneheliche Kinder, Familienstreit.
 - Vertrauliche Dokumente nie erwähnen, auch nicht in Fußnoten.
 
 ## Aufgabe 2: im Internet mehr herausfinden
