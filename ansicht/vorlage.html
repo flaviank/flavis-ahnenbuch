@@ -102,7 +102,7 @@ h1{font-size:27px;font-style:italic}
 #mplay:hover{background:var(--soft)}
 #mplay[aria-pressed=true]{background:var(--main);color:var(--on)}
 @media(prefers-reduced-motion:reduce){.cell,.spot,.here{transition:none}}
-@media(max-width:560px){#years span:nth-child(even),#mstrip span:nth-child(even){display:none}nav button{padding:4px 11px;font-size:14px}}
+@media(max-width:560px){#years span:nth-child(even),#mstrip span:nth-child(even){display:none}nav{width:max-content}nav button{padding:4px 10px;font-size:14px;white-space:nowrap}}
 /* Karte */
 :root{--sea:light-dark(#dfe8e6,#10171a);--land:light-dark(#faf9f4,#242a25);--edge:light-dark(#cfd2c5,#454d45);--flow:light-dark(#d3e0df,#141e22);--border:light-dark(#a3a698,#6b746a);--none:light-dark(#b9bdb2,#858a83)}
 #globe{background:var(--sea)}#atlas{position:absolute;inset:0;width:100%;height:100%}
@@ -308,7 +308,7 @@ nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:21}
 .tools{width:fit-content;max-width:100%;gap:0;margin:10px auto}
 /* Zoomen geht am Handy mit zwei Fingern */
 #kminus,#kplus,#minus,#plus,#mminus,#mplus{display:none}#kfit,#fit,#mfit{font-size:0}:is(#kfit,#fit,#mfit)::before{content:'⤢';font-size:19px;line-height:1}
-.tools button{padding:4px 10px;white-space:nowrap}.tools label{padding-left:8px}.tools select{padding-left:6px;padding-right:24px}
+.tools button,.tools select{font-size:14px}.tools button{padding:4px 8px;white-space:nowrap}.tools label{padding-left:7px;font-size:13px}.tools select{flex:none;padding-left:5px;padding-right:19px;background-position:right 6px center}#rings,#mrings{max-width:92px}
 /* Details am Handy: fahren von unten über die Seite, wie in Karten-Apps */
 aside{position:fixed;left:0;right:0;bottom:0;z-index:30;max-height:46vh;max-height:46dvh;padding:0 20px 24px;border-radius:22px 22px 0 0;overscroll-behavior:contain;box-shadow:0 -6px 30px #0003,0 90px 0 var(--card);animation:rise .28s cubic-bezier(.2,.8,.2,1);transition:transform .22s ease-out,max-height .25s ease-out}
 aside.tall{max-height:calc(100vh - 60px);max-height:calc(100dvh - 60px)}aside.down{transform:translateY(110%)}aside.held{transition:none}
@@ -1507,11 +1507,11 @@ function brief(p, box) {
   const kinsfolk = (k, ids, note) => { const few = ids.length > 7 ? ids.slice(0, 6) : ids; return fact(k, ...few.map(id => el('div', {}, go(id), note?.(id) && el('small', {}, ' ' + note(id)))), ...(few.length < ids.length ? [el('small', {}, `und ${ids.length - few.length} weitere`)] : [])); };
   box.replaceChildren(el('h2', {}, p.name), steps.length ? el('p', { className: 'dim' }, `${kin(steps.length, rank(cur))} von ${P.get(start).name.split(/\s+/)[0]}`) : '',
     satz ? el('p', { className: 'lead' }, satz) : '',
+    el('div', { className: 'acts' }, el('button', { onclick: () => nav('seite') }, 'Ganze Seite öffnen'), view === 'kreis' && cur !== mid && el('button', { onclick: () => { mid = cur; write(); show(); } }, 'In die Mitte stellen')),
     el('dl', {}, ...fact('Geboren', ...when2(p.birth, p.birthPlace)), ...fact('Gestorben', ...when2(p.death || (p.dead && 'Datum unbekannt'), p.deathPlace)),
       ...assumed.has(cur) ? fact('Ort vermutet', `${TOWN.get(assumed.get(cur).place).name} (${whence(assumed.get(cur))})`) : [],
       ...kinsfolk('Eltern', of(parents, cur), x => role(x, cur)), ...kinsfolk('Partner', of(mates, cur)), ...kinsfolk('Kinder', of(kids, cur)), ...kinsfolk('Geschwister', siblings(cur)),
-      ...fact('Stand', dot(p.level), LEVEL[p.level] + knownBy(p)), ...(low && !SURE.has(low) ? fact('Verbindung', dot(low), LEVEL[low]) : [])),
-    el('div', { className: 'acts' }, el('button', { onclick: () => nav('seite') }, 'Ganze Seite öffnen'), view === 'kreis' && cur !== mid && el('button', { onclick: () => { mid = cur; write(); show(); } }, 'In die Mitte stellen')));
+      ...fact('Stand', dot(p.level), LEVEL[p.level] + knownBy(p)), ...(low && !SURE.has(low) ? fact('Verbindung', dot(low), LEVEL[low]) : [])));
   $('side').scrollTop = 0;
 }
 function detail() {
