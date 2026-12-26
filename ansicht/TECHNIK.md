@@ -47,6 +47,11 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
 - `fork` zeichnet jede Verzweigung in Stücken, damit nie zwei Farben übereinanderliegen. Gemeinsame Stücke zeigen den besten Stand, das letzte Stück zur Karte den eigenen.
 - Kinder und Geschwister hängen am Paar, dort zählt der schwächere Elternteil. Halbgeschwister erkennt man am Text auf der Karte („über …“).
 
+## Vorfahren je Generation (Reiter „Forschung“)
+- `generations()` zeichnet je Generation einen Balken, ausgehend von `start`. Bis `NEAR` (7) mit Balken, weiter zurück nur Zahlen unter „Weiter zurück“, ab der 13. Generation ohne „von …“.
+- Gezählt werden Plätze (2, 4, 8 …): Wer über zwei Wege Vorfahre ist, füllt zwei. Bei mehreren Vätern oder Müttern zählt nur einer (`pair`), zuerst der leibliche. Der Kreis zeigt dagegen alle.
+- Die Farbe zeigt den Stand der Person, nicht den der Verbindung. Den zeigen die Linien im Baum.
+
 ## Mehrere Väter oder Mütter, so funktioniert es
 - `read_parents()` in `bauen.py` hängt die Art aus `eltern.csv` an die Beziehung (`role`, `roleText`) und meldet Zeilen, die zu keiner Beziehung passen. Ohne Datei bleibt alles wie bei zwei Eltern.
 - `role()` macht daraus „Rechtlicher Vater“ oder „Leiblicher Vater, laut Familie“. Der Zusatz kommt aus der Herkunft der Beziehung.
