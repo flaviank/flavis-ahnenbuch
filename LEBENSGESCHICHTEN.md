@@ -49,12 +49,11 @@ Er lernte bei seinem Vater [Karl](person:12) in [Linz](ort:O003).[^familie/datei
 Eigene Aufgabe, nur wenn der Nutzer sie will. Nie im selben Durchgang wie das Schreiben: erst finden und eintragen, dann den Text erweitern.
 1. Reihenfolge aus `python3 werkzeuge/leben.py --alle`, Spalte „im Internet gesucht“. Nur Verstorbene. Von Lebenden nie Name oder Daten in eine Suche eingeben.
 2. Lohnt es sich? Zuerst Leute, die Spuren hinterlassen haben: Beamte, Pfarrer, Lehrer, Künstler, Unternehmer, Offiziere, Vereinsleute. Bei anderen eher nach Betrieb, Hof, Schiff oder Ort suchen.
-3. Frage anlegen, falls es sie noch nicht gibt, genau so: `Leben: Was ist außer den Lebensdaten bekannt?` Daran erkennt die Arbeitsliste, für wen schon gesucht wurde. Vorher `done --question N`.
-4. Höchstens sechs gezielte Suchen je Person, etwa Name mit Ort, Beruf, Betrieb oder Lebensjahren. Gute Stellen: alte Zeitungen, Adressbücher, Personallisten, Ortschroniken, Vereinsfestschriften, Lexika, Nachlässe. Die Regeln des Skills und die erlaubten Seiten in `STAND.md` gelten unverändert, Sperren nie umgehen.
-5. **Ist es wirklich dieselbe Person?** Der Name allein reicht nie. Es müssen mindestens zwei weitere Dinge passen, etwa Geburtsjahr und Beruf, oder Ort und Ehepartner. Sonst höchstens als Vermutung eintragen.
-6. Jede Suche mit `log` eintragen, auch erfolglose, sonst sucht der Nächste dasselbe. In die Notiz: Inhalt in eigenen Worten, was zur Person passt, was abweicht. Mit Link. Abgeschriebenes und fremde Stammbäume sind nur Hinweise.
-7. Ändert ein Fund Lebensdaten oder Verwandtschaft: nicht selbst ändern, dem Nutzer vorlegen.
-8. Nach fünf Personen anhalten und die Funde zeigen. Ist die Suche fertig, die Frage schließen. Wer neue Funde hat, erscheint in der Arbeitsliste von selbst als „veraltet“.
+3. **Freie Websuche, ohne den Skill `ancestor-helper`.** Er ist für Register gemacht und führt sonst wieder nur zu Geburt, Heirat und Tod. Gesucht wird, was jemand gemacht, geschaffen oder erlebt hat, was andere über ihn schrieben, dazu Bilder und das Umfeld. Kirchenbücher und fremde Stammbäume bleiben hier außen vor.
+4. Dem suchenden Agent mitgeben, was schon bekannt ist und was spannend wäre, dann muss er nicht das ganze Projekt lesen. Er schreibt nur in eine Liste, `eigenes/FUNDE-INTERNET.md`: Inhalt in eigenen Worten, Link, und wie sicher es dieselbe Person ist. Sperren nie umgehen, erlaubte Seiten stehen in `STAND.md`.
+5. **Ist es wirklich dieselbe Person?** Der Name allein reicht nie. Es müssen mindestens zwei weitere Dinge passen, etwa Geburtsjahr und Beruf, oder Ort und Ehepartner. Sonst gilt es als unsicher.
+6. Nach fünf Personen anhalten und die besten Funde zeigen.
+7. Danach prüft ein starkes Modell die Funde an der Quelle und trägt die guten ins Forschungsbuch ein, zur Frage `Leben: Was ist außer den Lebensdaten bekannt?` (genau so, daran erkennt die Arbeitsliste, für wen schon gesucht wurde). Erst jetzt gelten die Regeln des Skills. Ändert ein Fund Lebensdaten oder Verwandtschaft, zuerst den Nutzer fragen. Wer neue Funde hat, erscheint in der Arbeitsliste von selbst als „veraltet“.
 
 Allgemeines zur Zeit (was ein Beruf bedeutete, was in einem Ort geschah) darf dazu, in ein, zwei Sätzen, mit eigener Quelle und klar getrennt von dem, was über die Person selbst bekannt ist.
 
