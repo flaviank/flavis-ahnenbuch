@@ -2,7 +2,7 @@
 
 Was sich für Nutzer geändert hat, das Neueste zuerst.
 
-## Noch nicht veröffentlicht
+## 1.3.1 (26.12.2026)
 - Behoben: Angaben mit einer Herkunft wie „Kirchenbuch, nur Index“ zählten fälschlich als „Dokument vorhanden“.
 
 ## 1.3 (26.12.2026)
