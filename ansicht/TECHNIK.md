@@ -52,6 +52,11 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
 - Gezählt werden Plätze (2, 4, 8 …): Wer über zwei Wege Vorfahre ist, füllt zwei. Bei mehreren Vätern oder Müttern zählt nur einer (`pair`), zuerst der leibliche. Der Kreis zeigt dagegen alle.
 - Die Farbe zeigt den Stand der Person, nicht den der Verbindung. Den zeigen die Linien im Baum.
 
+## Verbindung zur Ausgangsperson (Details einer Person)
+- `chain()` sucht den Weg von `start` zu einem Vorfahren, `link()` zeigt ihn. Bei mehreren Wegen zählt der mit dem besten schwächsten Glied, dann der kürzere.
+- Bewertet werden die Beziehungen, nicht die Personen. Sind mehrere Schritte gleich schwach, steht der nächste zur Ausgangsperson da: Dort lohnt sich die Suche zuerst.
+- Nur für Vorfahren. Geschwister, Stief- und Pflegeeltern haben keine Kette.
+
 ## Mehrere Väter oder Mütter, so funktioniert es
 - `read_parents()` in `bauen.py` hängt die Art aus `eltern.csv` an die Beziehung (`role`, `roleText`) und meldet Zeilen, die zu keiner Beziehung passen. Ohne Datei bleibt alles wie bei zwei Eltern.
 - `role()` macht daraus „Rechtlicher Vater“ oder „Leiblicher Vater, laut Familie“. Der Zusatz kommt aus der Herkunft der Beziehung.

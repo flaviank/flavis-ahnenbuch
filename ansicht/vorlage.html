@@ -183,6 +183,12 @@ aside li{padding:3px 0}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 16px;margin:14px 0}dt{color:var(--dim)}dd{margin:0}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .acts button:first-child{background:var(--main);color:var(--on)}
+/* Verbindung zur Ausgangsperson: schwächstes Glied und Kette */
+.verdict{border-left:3px solid var(--dim);padding:2px 0 2px 12px;margin:8px 0}.verdict p{margin:0}.verdict p+p{margin-top:5px}
+.verdict.beleg,.verdict.amtlich,.verdict.register{border-color:var(--beleg)}.verdict.familie{border-color:var(--familie)}.verdict.hinweis{border-color:var(--hinweis)}
+.chain summary{cursor:pointer;color:var(--link);min-height:32px;line-height:32px}
+.chain .step{display:flex;align-items:center;gap:12px;padding:0 0 0 2px;font-size:13px;color:var(--dim);line-height:1.3}.chain .step svg{width:5px;height:30px;flex:none}.chain .step path{fill:none;stroke-width:2.25}
+.chain .step.worst{color:var(--ink);font-weight:600}
 /* Dokumente: Rahmen, Galerie */
 .mat{position:relative;display:block;width:fit-content;max-width:100%;padding:7px;border-radius:4px;background:light-dark(#fff,#31382f);box-shadow:var(--shade);transition:transform .18s}
 .mat img{display:block;max-width:100%;max-height:236px;border-radius:1px}
@@ -1395,6 +1401,35 @@ const block = (title, items) => items.length ? [el('h3', {}, title), el('ul', {}
 const searches = q => q.searches.length ? el('details', {}, el('summary', {}, q.searches.length === 1 ? '1 Suche' : q.searches.length + ' Suchen'), el('ul', {}, ...q.searches.map(s =>
   el('li', {}, el('b', {}, s.source === 'Family papers and relatives' ? 'Familie und Unterlagen' : s.source === 'Public web search' ? 'Websuche' : s.source || 'Quelle'), `: ${RESULT[s.result] || s.result}`, s.years && `, ${date(s.years)}`, s.note && el('p', {}, s.note), web(s.link))))) : el('small', {}, 'Noch nicht gesucht');
 const hypos = q => q.hypotheses.map(h => el('p', {}, `Vermutung (${HYPO[h.status]}): ${h.text}`, ...h.evidence.map(e => el('small', {}, el('br'), (e.side === 'for' ? 'Dafür: ' : 'Dagegen: ') + e.text))));
+// Der Weg von der Ausgangsperson zu einem Vorfahren. Gibt es mehrere, zählt der mit dem besten schwächsten Glied, dann der kürzere
+function chain(id) {
+  const levels = Object.keys(LEVEL);
+  for (let t = 0; t < levels.length; t++) {
+    const from = new Map([[start, null]]), queue = [start];
+    for (const k of queue) for (const p of of(roots, k)) if (!from.has(p) && levels.indexOf(rel.get(p + '>' + k).level) <= t) { from.set(p, k); queue.push(p); }
+    if (!from.has(id)) continue;
+    const steps = []; for (let p = id; from.get(p) != null; p = from.get(p)) steps.unshift({ p, k: from.get(p), ...rel.get(p + '>' + from.get(p)) });
+    return steps;
+  }
+  return [];
+}
+const kin = (g, i) => { const end = ['vater', 'elternteil', 'mutter'][i]; return g === 1 ? end[0].toUpperCase() + end.slice(1) : g < 5 ? ['Groß', 'Urgroß', 'Ururgroß'][g - 2] + end : `${g - 2}-${i === 2 ? 'fache' : i ? 'faches' : 'facher'} Urgroß${end}`; };
+let chained = null;                                                         // auf oder zu, wie zuletzt gewählt. Vorher sind nur kurze Ketten offen
+function link(id) {
+  const steps = id === start ? [] : chain(id); if (!steps.length) return [];
+  const levels = Object.keys(LEVEL), low = levels[Math.max(...steps.map(s => levels.indexOf(s.level)))], weak = steps.filter(s => s.level === low), first = weak[0], n = steps.length, name = x => P.get(x).name;
+  const bond = s => `${name(s.p)} als ${role(s.p, s.k).split(',')[0] || kin(1, rank(s.p))} von ${name(s.k)}`;
+  const text = low === 'beleg' ? [el('p', {}, n === 1 ? 'Mit einem Dokument belegt.' : `Alle ${n} Schritte sind mit einem Dokument belegt.`)]
+    : [el('p', {}, n > 1 && weak.length === 1 && 'Schwächstes Glied: ', el('b', {}, LEVEL[low]), weak.length > 1 && (weak.length === n ? n === 2 ? ' bei beiden Schritten' : ` bei allen ${n} Schritten` : ` bei ${weak.length} von ${n} Schritten`)),
+      n > 1 && el('p', {}, weak.length > 1 && 'Der nächste davon: ', bond(first)), first.origin && el('p', {}, el('small', {}, 'Herkunft: ' + origin(first.origin))),
+      n > 1 && weak.length === 1 && el('p', { className: 'dim' }, 'Die ganze Verbindung ist nur so sicher wie dieser Schritt.')];
+  const list = n > 1 && el('details', { className: 'chain', open: chained ?? n <= 4 }, el('summary', {}, `Kette mit ${n} Schritten`), go(start), ...steps.flatMap(s => {
+    const line = svg('svg', { 'aria-hidden': 'true' }, svg('path', { class: 'proof ' + s.level, d: 'M2 0V30' }));
+    return [el('div', { className: 'step' + (s === first && low !== 'beleg' ? ' worst' : '') }, line, [role(s.p, s.k).split(',')[0] || kin(1, rank(s.p)), LEVEL[s.level]].join(' · ')), el('div', {}, go(s.p), ' ', el('small', {}, life(P.get(s.p))))];
+  }));
+  if (list) list.firstChild.addEventListener('click', () => { chained = !list.open; });
+  return [el('h3', {}, 'Verbindung zu ' + name(start)), el('p', {}, kin(n, rank(id))), el('div', { className: 'verdict ' + low }, ...text), ...(list ? [list] : [])];
+}
 function detail() {
   if (view === 'karte' && town) return townCard();
   const p = P.get(cur), box = $('detail');
@@ -1406,7 +1441,7 @@ function detail() {
   box.replaceChildren(el('h2', {}, p.name), el('p', {}, dot(p.level), LEVEL[p.level]),
     el('dl', {}, ...fact('Familie', p.surname), ...fact('Geboren', p.birth, p.birthPlace), ...fact('Gestorben', p.death || (p.dead && 'Datum unbekannt'), p.deathPlace),
       ...assumed.has(cur) ? [el('dt', {}, 'Ort vermutet'), el('dd', {}, `${TOWN.get(assumed.get(cur).place).name} (${whence(assumed.get(cur))})`)] : []),
-    p.note ? el('p', {}, p.note) : '',
+    p.note ? el('p', {}, p.note) : '', ...link(cur),
     ...block('Eltern', of(parents, cur).map(p => [...person(p), role(p, cur) && el('small', {}, el('br'), role(p, cur)), ...prose(rel.get(p + '>' + cur).roleText)])),
     ...block('Partner', of(mates, cur).map(m => { const r = rel.get(cur + '=' + m); return [...person(m), r && (r.married || r.marriedPlace) && el('small', {}, el('br'), 'Heirat ' + [date(r.married), r.marriedPlace].filter(Boolean).join(', ')), !r && el('small', {}, el('br'), 'Gemeinsame Kinder, keine Heirat eingetragen')]; })),
     ...block('Kinder', of(kids, cur).map(k => [...person(k), role(cur, k) && el('small', {}, el('br'), role(cur, k, true))])), ...block('Geschwister', siblings(cur).map(person)),
