@@ -2,6 +2,10 @@
 
 Was sich für Nutzer geändert hat, das Neueste zuerst.
 
+## Noch nicht veröffentlicht
+- Neue Stufe „Im Register gefunden“: Steht jemand etwa bei FamilySearch in einem Register, das Bild dazu ist aber nur vor Ort zu sehen, gilt das nicht mehr als „unsicher“. Es zählt erst, wenn du den Fund bejaht hast. Fremde Stammbäume bleiben „unsicher“.
+- Im Reiter „Forschung“ steht unter „Bilder nachholen“, welche Bilder noch fehlen und wo man sie sehen kann. Praktisch für den Besuch in einem Archiv oder FamilySearch-Center.
+
 ## 1.2.2 (26.12.2026)
 - Quellensammlung: Tipps, wenn die Suche nicht weitergeht, etwa über Adressbücher, Paten und die Geschwister von Ausgewanderten.
 - Quellensammlung: neue Seite für Italien, Irland, Großbritannien und die USA, falls eine Spur dorthin führt.

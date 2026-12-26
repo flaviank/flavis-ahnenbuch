@@ -37,6 +37,8 @@ FAMILY = "Family papers and relatives"
 STRUCK = re.compile(r"nicht amtlich", re.I)
 # Arten der Elternschaft in eltern.csv, siehe AGENTS.md
 PARENT_KINDS = {"leiblich", "rechtlich", "adoptiv", "stief", "pflege"}
+# Fremde Stammbäume (tree) und Unklares (unknown) bleiben unsicher, auch wenn der Nutzer den Fund bejaht hat
+INDEX_KINDS = {"register", "transcription"}
 UNSURE = re.compile(r"\?|\b(unsicher|vermutlich|wahrscheinlich|unklar|fraglich|probably|possibly|perhaps|uncertain)\b", re.I)
 
 
@@ -56,6 +58,34 @@ def origin_level(origin):
     if RECORD.search(origin):
         return "beleg"
     return "amtlich" if CERTIFIED.search(origin) else "hinweis"
+
+
+def read_register(book, t, usable):
+    """Funde in Registern und Abschriften aus register.csv, deren Bild noch fehlt.
+
+    Gibt die vom Nutzer bejahten Suchen, die Liste „Bilder nachholen“ und unpassende Zeilen zurück.
+    Ist das Original inzwischen gelesen, fällt die Zeile von selbst weg.
+    """
+    seen = {p["id"]: p["seen"] for p in t["proof"]}
+    kinds = {k["search"]: k["kind"] for k in t["index_kind"]}
+    searches, persons = {s["id"]: s for s in t["search"]}, {q["id"]: q["person"] for q in t["question"]}
+    agreed, pending, wrong = set(), [], []
+    for e in table(book / "register.csv"):
+        number = e.get("suche", "")
+        s = searches.get(int(number)) if number.isdigit() else None
+        if not s:
+            wrong.append(f"Suche {number or '?'} gibt es nicht")
+        elif seen.get(s["id"]) == "original":
+            continue
+        elif not usable(s) or seen.get(s["id"]) != "index" or kinds.get(s["id"]) not in INDEX_KINDS:
+            wrong.append(f"Suche {number} ist kein Fund in einem Register oder einer Abschrift")
+        else:
+            if e.get("bejaht"):
+                agreed.add(s["id"])
+            if "vertraulich" not in " ".join(e.values()).lower():
+                pending.append(dict(person=persons[s["question"]], what=e.get("was", ""), image=e.get("bild", ""),
+                                    where=e.get("wo", ""), link=s["link"], agreed=bool(e.get("bejaht"))))
+    return agreed, pending, wrong
 
 
 def norm(text):
@@ -179,7 +209,7 @@ def load(path):
     db.execute("BEGIN")
     try:
         t = {n: rows(db, n) for n in ("person", "relation", "question", "source", "search", "proof", "reader",
-                                      "relproof", "hypothesis", "evidence")}
+                                      "relproof", "hypothesis", "evidence", "index_kind")}
     finally:
         db.close()
 
@@ -193,12 +223,15 @@ def load(path):
         """Amtliches Papier daheim, etwa Urkunde oder Stammbuch. Der Skill merkt sich dort nicht, dass es das Original ist."""
         return sources.get(s["source"]) == FAMILY and bool(s["image"]) and origin_level(s["pages"]) == "beleg"
 
+    def is_usable(s):
+        return s["result"] == "found" and not s["refuted"] and s["id"] not in by_agent and "[?]" not in (s["note"] or "")
+
     def is_proof(s):
         """Nur selbst gelesene Originale gelten als Beleg."""
-        return (s["result"] == "found" and not s["refuted"] and (s["id"] in originals or is_family_record(s))
-                and s["id"] not in by_agent and "[?]" not in (s["note"] or ""))
+        return is_usable(s) and (s["id"] in originals or is_family_record(s))
 
     proven = {s["id"] for s in t["search"] if is_proof(s)}
+    agreed, pending, odd = read_register(path.parent, t, is_usable)
     questions = []
     for q in t["question"]:
         if q["person"] not in ids:
@@ -214,12 +247,19 @@ def load(path):
     with_proof = {q["person"] for q in questions if any(s["proof"] for s in q["searches"])}
     rel_proof = {r["relation"] for r in t["relproof"] if r["search"] in proven}
 
+    with_register = {q["person"] for q in t["question"] for s in t["search"] if s["question"] == q["id"] and s["id"] in agreed}
+    rel_register = {r["relation"] for r in t["relproof"] if r["search"] in agreed}
+
+    def lift(level, found):
+        """Ein bejahter Registerfund hebt nur an, was bisher unsicher oder laut Familie ist."""
+        return "register" if found and level in ("familie", "hinweis") else level
+
     struck = {r["a"] for r in t["relation"] if r["kind"] == "parent" and not r["refuted"] and STRUCK.search(r["origin"] or "")}
 
     documents, secrets = read_documents(people)
     out = []
     for p in people:
-        level = origin_level(p["origin"])
+        level = lift(origin_level(p["origin"]), p["id"] in with_register)
         if p["id"] in with_proof:
             level = "beleg"
         if p["id"] in struck or any(UNSURE.search(p[f] or "") for f in ("name", "birth", "birth_place", "death", "death_place")):
@@ -228,9 +268,10 @@ def load(path):
                         surname=p.get("surname"), birthPlace=p["birth_place"], deathPlace=p["death_place"],
                         dead=p["deceased"] > 0 or bool(p["death"]), level=level) | dict(note=without_secrets(p, secrets)))
     relations = [dict(kind=r["kind"], a=r["a"], b=r["b"], married=r.get("married"), marriedPlace=r.get("married_place"),
-                      origin=r["origin"], level="beleg" if r["id"] in rel_proof else origin_level(r["origin"]))
+                      origin=r["origin"], level="beleg" if r["id"] in rel_proof else lift(origin_level(r["origin"]), r["id"] in rel_register and not STRUCK.search(r["origin"] or "")))
                  for r in t["relation"] if not r["refuted"] and r["a"] in ids and r["b"] in ids]
-    return dict(people=out, relations=relations, questions=questions, documents=documents), len(secrets)
+    return dict(people=out, relations=relations, questions=questions, documents=documents,
+                pending=[e for e in pending if e["person"] in ids], registerOdd=odd), len(secrets)
 
 
 def table(path):
@@ -365,7 +406,7 @@ def main():
     data, hidden = load(a.buch)
     add_previews(data["documents"])
     data["places"], data["events"], unknown = read_places(a.buch.parent, data)
-    odd = read_parents(a.buch.parent, data)
+    odd, odd_register = read_parents(a.buch.parent, data), data.pop("registerOdd")
     assumed = assume_places(data)
     data["events"] += assumed
     ids = [p["id"] for p in data["people"]]
@@ -393,6 +434,8 @@ def main():
         print(f"Achtung, nicht in orte.csv: {', '.join(unknown)}")
     if odd:
         print(f"Achtung, eltern.csv passt nicht zum Forschungsbuch: {'; '.join(odd)}")
+    if odd_register:
+        print(f"Achtung, register.csv passt nicht zum Forschungsbuch: {'; '.join(odd_register)}")
     if hidden:
         print(f"Vertraulich, nicht in der Ansicht: {hidden}")
     for p in (p for d in data["documents"] for p in d["pages"]):

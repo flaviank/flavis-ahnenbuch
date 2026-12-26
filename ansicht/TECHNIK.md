@@ -29,8 +29,9 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
 - Linien beginnen bei den Großeltern (oder wo eine Linie früher endet) und heißen nach deren Geburtsnamen. Vier Farben, bei mehreren Vätern oder Müttern bis zu sechs, danach von vorn (`hue`). Dieselben Linien gelten im Reiter „Dokumente“.
 - Winkel nach Platzbedarf. Eltern und Großeltern sind gleich breit, wenn alle Seiten weiter zurückreichen. Fehlende Elternteile bleiben frei.
 - Start mit 10 Generationen, in schmalen Fenstern mit 7 oder 5. „Alle“ macht den Fächer klein, weil einzelne Äste weit zurückreichen.
-- Füllung zeigt den Stand, von kräftig nach blass: Dokument vorhanden, amtlich beglaubigt, laut Familie, unsicher. Im Baum und in den Listen ist „amtlich beglaubigt“ ein grüner Ring, „Dokument vorhanden“ ein voller grüner Punkt. Nicht durch einen Verlauf nach Generation ersetzen.
+- Füllung zeigt den Stand, von kräftig nach blass: Dokument vorhanden, amtlich beglaubigt, im Register gefunden, laut Familie, unsicher. „Im Register gefunden“ ist ein halb gefüllter grüner Punkt. Im Baum und in den Listen ist „amtlich beglaubigt“ ein grüner Ring, „Dokument vorhanden“ ein voller grüner Punkt. Nicht durch einen Verlauf nach Generation ersetzen.
 - Die Stufe kommt aus der Herkunft im Forschungsbuch (`origin_level()` in `bauen.py`): „amtlich beglaubigt“, „kirchlich beglaubigt“ oder „beglaubigt“ ergibt `amtlich`, „nicht beglaubigt“ und „nicht amtlich“ ergibt `hinweis`. Urkunden, Register und Familienstammbücher ergeben `beleg`. Dasselbe gilt für Funde unter „Family papers and relatives“ mit Bild, wenn ihre Fundstelle (`pages`) ein solches Papier nennt (`is_family_record()`).
+- `register`: `read_register()` liest `register.csv`. Nur bejahte Funde in Registern oder Abschriften zählen, und sie heben nur „laut Familie“ und „unsicher“ an. Fehlende Bilder stehen als `pending` im Reiter Forschung unter „Bilder nachholen“, bis das Original gelesen ist.
 - Hat das Amt einen Elternteil gestrichen („nicht amtlich“ an der Beziehung), bleibt diese Person unsicher, auch wenn ihre eigenen Daten beglaubigt sind.
 - Am Rand stehen keine Liniennamen und keine Striche, die Legende ist eine Zeile unter dem Fächer.
 - Beschriftung (`letter`): Beim Vergrößern kommen die Namen Generation für Generation von innen nach außen dazu, nie alle auf einmal.
@@ -80,6 +81,7 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
 | `orte.csv` | jeder Ort einmal | `id` (O…), `name`, `heute`, `region`, `land`, `lat`, `lon`, `genauigkeit` (ort, ungefähr, unklar), `schreibweisen` (genau wie in `research.db`, mit `\|` getrennt), `notiz` |
 | `ereignisse.csv` | alles zwischen Geburt und Tod | `id` (E…), `personen` (Nummern aus `research.db`, mit `\|` getrennt), `art`, `von`, `bis`, `ort` (O…), `folge` (Reihenfolge, wenn Jahre fehlen), `text`, `stand`, `quelle` |
 | `eltern.csv` | Art der Elternschaft, nur für besondere Fälle | `kind`, `elternteil` (Nummern aus `research.db`), `art` (leiblich, rechtlich, adoptiv, stief, pflege), `text` |
+| `register.csv` | Funde in Registern und Abschriften, deren Bild noch fehlt | `suche` (Nummer aus `research.db`), `was`, `bild`, `wo`, `bejaht` (Datum) |
 | `geschichten.csv` | kurze Texte | `id` (G…), `linie`, `personen`, `titel`, `text`, `stand`, `quelle` |
 
 - **Geburt, Tod und Heirat stehen nur in `research.db`**, nie doppelt in `ereignisse.csv`.

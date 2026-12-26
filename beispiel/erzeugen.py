@@ -103,6 +103,11 @@ def main():
     call("hypothesis-evidence", h, "--side", "for", "--text", "Gleicher Hausname und passendes Alter.")
     call("hypothesis-evidence", h, "--side", "against", "--text", "Im Taufbuch fehlt das Jahr 1795.")
 
+    # Im Register gefunden, das Bild des Kirchenbuchs fehlt noch
+    q = call("question-add", "--person", ids[18], "--text", "Taufeintrag von Anton Salzwimmer?")["id"]
+    found = call("log", "--question", q, "--source", 2, "--result", "found", "--seen", "index", "--index-kind", "register", "--years", "1865",
+                 "--spellings", "Salzwimmer", "--link", "https://example.org/", "--note", "Erfunden: Taufe 1865 in Hallstatt, Name und Ort passen.")["id"]
+
     place = {p[0]: f"O{i:03}" for i, p in enumerate(PLACES, 1)}
     write("orte.csv", "id,name,heute,region,land,lat,lon,genauigkeit,schreibweisen,notiz", [(place[n], n, "", r, l, a, o, "ort", "", "") for n, r, l, a, o in PLACES])
     write("ereignisse.csv", "id,personen,art,von,bis,ort,folge,text,stand,quelle", [
@@ -112,6 +117,8 @@ def main():
     write("eltern.csv", "kind,elternteil,art,text", [
         (ids[24], ids[48], "rechtlich", "Steht im Taufbuch als Vater, Ehemann der Mutter."),
         (ids[24], other, "leiblich", "Erzählt die Familie, eine Urkunde gibt es nicht.")])
+    write("register.csv", "suche,was,bild,wo,bejaht", [
+        (found, "Taufe Anton Salzwimmer 1865", "Film 0000000, Bild 12 (erfunden)", "Lesesaal (erfunden)", "2026-12-26")])
     write("geschichten.csv", "id,linie,personen,titel,text,stand,quelle", [
         ("G001", "Zellwegli", f"{ids[7]}|{ids[6]}", "Vom Berg ans Meer", "Verena kam aus Appenzell nach Lübeck und blieb wegen eines Krabbenfischers im Norden.", "familie", "Erfunden")])
     print(f"{len(ids) + 1} erfundene Personen angelegt in {BOOK}")

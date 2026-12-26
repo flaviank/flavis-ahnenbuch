@@ -54,14 +54,14 @@ h1{font-size:27px;font-style:italic}
 .keys{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 18px;font-size:13px;line-height:1.75;color:var(--dim)}
 .keys li{display:flex;align-items:center}
 .key{width:16px;height:11px;border-radius:3px;margin-right:8px;flex:none;text-align:center;background:color-mix(in oklab,var(--ink) var(--mix),var(--bg))}
-.key.beleg{--mix:62%}.key.amtlich{--mix:46%}.key.familie{--mix:30%}.key.hinweis{--mix:15%}
+.key.beleg{--mix:62%}.key.amtlich{--mix:46%}.key.register{--mix:38%}.key.familie{--mix:30%}.key.hinweis{--mix:15%}
 .key.gap{border:1px solid var(--dim);background:none}
 .stage{overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .stage.drag{cursor:grabbing}
 #rose{position:absolute;inset:0;width:100%;height:100%}
 #rose path,#rose circle{vector-effect:non-scaling-stroke}
 .cell{cursor:pointer;outline:none;stroke:var(--bg);stroke-width:.8;fill:color-mix(in oklab,var(--c) var(--mix),var(--bg))}
-.cell.beleg{--mix:100%}.cell.amtlich{--mix:76%}.cell.familie{--mix:53%}.cell.hinweis{--mix:30%}
+.cell.beleg{--mix:100%}.cell.amtlich{--mix:76%}.cell.register{--mix:64%}.cell.familie{--mix:53%}.cell.hinweis{--mix:30%}
 .cell:hover{stroke:var(--ink);stroke-width:1.5}
 .cell.way{stroke:var(--ink);stroke-width:1.5}
 .cell.sel{stroke:var(--ink);stroke-width:2.25}
@@ -136,7 +136,7 @@ h1{font-size:27px;font-style:italic}
 .card .role{right:auto;left:50%;bottom:-10px;transform:translateX(-50%);padding:0 8px;border-radius:99px;font-size:11.5px;line-height:19px;white-space:nowrap;background:var(--soft);color:var(--ink)}.card.focus .role{color:var(--ink)}
 .card .up{top:4px}.card .down{bottom:4px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;flex:none}
-.dot.beleg{background:var(--beleg)}.dot.amtlich{border:2.5px solid var(--beleg)}.dot.familie{background:var(--familie)}.dot.hinweis{background:var(--hinweis)}
+.dot.beleg{background:var(--beleg)}.dot.amtlich{border:2.5px solid var(--beleg)}.dot.register{border:1.5px solid var(--beleg);background:linear-gradient(90deg,var(--beleg) 50%,transparent 50%)}.dot.familie{background:var(--familie)}.dot.hinweis{background:var(--hinweis)}
 /* Personen und Forschung */
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 14px}
 .bar label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--dim)}
@@ -275,7 +275,7 @@ body.lift{padding-bottom:70vh}
 <section id="kreis">
 <div class="head"><p id="kinfo" role="status"></p>
 <button id="kall" hidden>Alle Jahre</button>
-<ul class="keys level"><li><span class="key beleg"></span>Dokument vorhanden</li><li><span class="key amtlich"></span>Amtlich beglaubigt</li><li><span class="key familie"></span>Laut Familie</li><li><span class="key hinweis"></span>Unsicher</li></ul>
+<ul class="keys level"><li><span class="key beleg"></span>Dokument vorhanden</li><li><span class="key amtlich"></span>Amtlich beglaubigt</li><li><span class="key register"></span>Im Register gefunden</li><li><span class="key familie"></span>Laut Familie</li><li><span class="key hinweis"></span>Unsicher</li></ul>
 <ul class="keys when"><li><span class="key sure"></span>Lebte, Jahre bekannt</li><li><span class="key guess"></span>Lebte wohl, geschätzt</li><li><span class="key off"></span>Lebte nicht</li><li><span class="key gap"></span>Unbekannt</li></ul></div>
 <div id="disc" class="stage"><svg id="rose" role="group" aria-label="Stammbaum als Fächer"><g id="turn"><g id="cells"></g></g></svg><canvas id="names" aria-hidden="true"></canvas><div id="tip" class="tip" hidden></div></div>
 <div id="years" class="low" role="slider" tabindex="0" aria-label="Jahr wählen" hidden></div>
@@ -299,7 +299,7 @@ body.lift{padding-bottom:70vh}
 <div class="bar">
 <input id="ftext" type="search" placeholder="Name, Ort oder Notiz" aria-label="Liste durchsuchen">
 <select id="ffam" aria-label="Familie"></select><select id="fort" aria-label="Ort"></select>
-<select id="flevel" aria-label="Stand"><option value="">Jeder Stand<option value="beleg">Dokument vorhanden<option value="amtlich">Amtlich beglaubigt<option value="familie">Laut Familie<option value="hinweis">Unsicher</select>
+<select id="flevel" aria-label="Stand"><option value="">Jeder Stand<option value="beleg">Dokument vorhanden<option value="amtlich">Amtlich beglaubigt<option value="register">Im Register gefunden<option value="familie">Laut Familie<option value="hinweis">Unsicher</select>
 <label>von <input id="fvon" type="number" placeholder="1800" style="width:6em"></label><label>bis <input id="fbis" type="number" placeholder="1950" style="width:6em"></label>
 <button id="freset">Zurücksetzen</button>
 </div>
@@ -359,7 +359,7 @@ for (const [k, ps] of parents) {
 }
 for (const k of kids.values()) k.sort(byBirth);
 const siblings = id => [...new Set(of(roots, id).flatMap(p => of(kids, p).filter(k => of(roots, k).includes(p))))].filter(x => x !== id).sort(byBirth);
-const LEVEL = { beleg: 'Dokument vorhanden', amtlich: 'Amtlich beglaubigt', familie: 'Laut Familie', hinweis: 'Unsicher' };
+const LEVEL = { beleg: 'Dokument vorhanden', amtlich: 'Amtlich beglaubigt', register: 'Im Register gefunden', familie: 'Laut Familie', hinweis: 'Unsicher' };
 const RESULT = { found: 'gefunden', not_found: 'nichts gefunden', unreadable: 'nicht lesbar', blocked: 'gesperrt' };
 const HYPO = { open: 'offen', likely: 'wahrscheinlich', refuted: 'widerlegt', proven: 'bestätigt' };
 const date = s => (s || '').replace(/\b(\d{4})-(\d\d)-(\d\d)\b/g, '$3.$2.$1').replace(/^(\d{4})-(\d{4})$/, '$1–$2').replace(/^(abt|about|ca\.?) /i, 'um ').replace(/^(bef|before) /i, 'vor ').replace(/^(aft|after) /i, 'nach ');
@@ -1391,7 +1391,7 @@ function detail() {
 
 // ---------- Personenliste ----------
 const openQ = id => D.questions.filter(q => q.open && q.person === id).length;
-const COLS = [['Name', p => fold(p.name)], ['Familie', p => fold(family(p))], ['Geboren', p => year(p.birth) && (p.birth.match(/\d{4}.*/) || [''])[0]], ['Geburtsort', p => fold(p.birthPlace)], ['Gestorben', p => year(p.death) && (p.death.match(/\d{4}.*/) || [''])[0]], ['Stand', p => ({ beleg: '1', amtlich: '2', familie: '3', hinweis: '4' })[p.level]], ['Offene Fragen', p => openQ(p.id) ? String(9999 - openQ(p.id)) : '']];
+const COLS = [['Name', p => fold(p.name)], ['Familie', p => fold(family(p))], ['Geboren', p => year(p.birth) && (p.birth.match(/\d{4}.*/) || [''])[0]], ['Geburtsort', p => fold(p.birthPlace)], ['Gestorben', p => year(p.death) && (p.death.match(/\d{4}.*/) || [''])[0]], ['Stand', p => ({ beleg: '1', amtlich: '2', register: '3', familie: '4', hinweis: '5' })[p.level]], ['Offene Fragen', p => openQ(p.id) ? String(9999 - openQ(p.id)) : '']];
 let sort = 0, dir = 1, limit = 200;
 const FILTERS = ['ftext', 'ffam', 'fort', 'flevel', 'fvon', 'fbis'];
 const uniq = a => [...new Set(a.filter(Boolean))].sort((x, y) => x.localeCompare(y, 'de'));
@@ -1422,6 +1422,7 @@ function research() {
   const n = l => D.people.filter(p => p.level === l).length;
   $('forschung').lastElementChild.replaceChildren(
     ...part('Stand der Personen', Object.keys(LEVEL).map(l => [dot(l), `${n(l)} ${LEVEL[l]}`])),
+    ...(D.pending?.length ? part('Bilder nachholen', D.pending.map(e => [e.what || 'Eintrag', e.agreed ? '' : el('small', {}, ' (noch nicht bejaht)'), el('br'), go(e.person), el('br'), el('small', {}, [e.image, e.where && `zu sehen: ${e.where}`].filter(Boolean).join(' · '), ' '), web(e.link)])) : []),
     ...part(`Wo die Linien enden${P.has(start) ? ', ausgehend von ' + P.get(start).name : ''}`, ends.map(id => [go(id), ' ', el('small', {}, `Generation ${seen.get(id)}, ${of(roots, id).length ? 'ein Elternteil fehlt' : 'beide Eltern fehlen'}${openQ(id) ? '' : ', noch keine Frage angelegt'}`)]), 'Keine offenen Enden.'),
     ...part('Offene Fragen', D.questions.filter(q => q.open).map(q => [q.text, el('br'), go(q.person), ...hypos(q), searches(q)]), 'Keine offenen Fragen.'),
     ...part('Geklärte Fragen', D.questions.filter(q => !q.open).map(q => [q.text, q.answer && el('p', {}, q.answer), el('br'), go(q.person)]), 'Noch keine.'),

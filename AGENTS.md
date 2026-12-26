@@ -60,7 +60,7 @@ Außer der Nutzer möchte es anders:
    - Kein `[?]` in der Notiz einer Suche, wenn der Rest sicher ist: Sie lässt sich sonst nicht bestätigen. Das unsichere Wort getrennt eintragen.
    - Ein Heiratseintrag belegt oft beide Elternpaare. `relation-proof` verlangt aber eine Suche zu einer Frage über das Kind oder einen Partner. Daher für Braut und Bräutigam je eine Frage anlegen und den Fund bei beiden eintragen.
    - Dazuschreiben, ob der Name im Dokument stand oder ob nach einem schon vermuteten Namen gesucht wurde, und was abweicht.
-4. Neue Orte in `orte.csv`, Taufe, Beruf und Wohnort in `ereignisse.csv`, Erzählenswertes in `geschichten.csv`, besondere Elternschaft in `eltern.csv`. Diese Dateien direkt bearbeiten.
+4. Neue Orte in `orte.csv`, Taufe, Beruf und Wohnort in `ereignisse.csv`, Erzählenswertes in `geschichten.csv`, besondere Elternschaft in `eltern.csv`, Registerfunde ohne Bild in `register.csv`. Diese Dateien direkt bearbeiten.
 5. Vermutungen mit Für und Wider über `hypothesis-add` und `hypothesis-evidence`, nie als Tatsache.
 6. `backup`, `python3 ansicht/bauen.py`, `STAND.md` aktualisieren. Nach neuen Funden daran erinnern, den ganzen Ordner zu sichern.
 
@@ -74,7 +74,8 @@ Große Fleißarbeit, etwa ab 20 Buchseiten oder mehreren langen Webseiten, kann 
 - `ereignisse.csv`: `id` (E001 …), `personen` (Nummern mit `|`), `art`, `von`, `bis`, `ort` (Nummer aus `orte.csv`), `folge`, `text`, `stand`, `quelle`.
 - `geschichten.csv`: `id` (G001 …), `linie`, `personen`, `titel`, `text`, `stand`, `quelle`. Wird gesammelt, die Website zeigt sie noch nicht.
 - `eltern.csv`: `kind`, `elternteil` (Nummern aus dem Forschungsbuch), `art` (`leiblich`, `rechtlich`, `adoptiv`, `stief` oder `pflege`), `text` (kurze Erklärung). Nur für besondere Fälle, siehe unten. Fehlt die Datei: `python3 einrichten.py`.
-- `stand`: `beleg`, `amtlich`, `familie` oder `hinweis`.
+- `register.csv`: `suche` (Nummer im Forschungsbuch), `was` (kurz, etwa „Heirat Muster und Beispiel 1852“), `bild` (Film- und Bildnummer), `wo` (wo man das Bild sehen kann), `bejaht` (Datum, an dem der Nutzer Ja gesagt hat, sonst leer). Siehe „Im Register gefunden“. Fehlt die Datei: `python3 einrichten.py`.
+- `stand`: `beleg`, `amtlich`, `register`, `familie` oder `hinweis`.
 
 ## Mehrere Väter oder Mütter
 Wenn Urkunde und Überlieferung verschiedene Väter nennen, oder bei Adoptiv-, Stief- und Pflegeeltern:
@@ -93,6 +94,14 @@ Die Farbstärke in der Ansicht kommt aus der Herkunft (`--origin`) im Forschungs
 - alles andere, auch fremde Stammbäume: unsicher
 
 Diese Wörter daher nur verwenden, wenn sie stimmen. „Laut fremdem Stammbaum im Kirchenbuch“ würde fälschlich als Dokument zählen.
+
+### Im Register gefunden
+Steht jemand in einem Register oder einer Abschrift, etwa bei FamilySearch, und das Bild dazu ist gesperrt oder nur vor Ort zu sehen, ist das besser als „unsicher“, aber noch kein Dokument. Dafür gibt es eine eigene Stufe zwischen „amtlich beglaubigt“ und „laut Familie“:
+1. Suche mit `--seen index --index-kind register` (oder `transcription`) eintragen, dann `original NUMMER --why "locked: …"`. Fremde Stammbäume (`tree`) zählen nie.
+2. Zeile in `register.csv`, damit das Bild unter „Bilder nachholen“ im Reiter Forschung steht.
+3. Name, Datum und Ort müssen zur Person passen. Den Fund dem Nutzer zeigen, nach seinem Ja das Datum in `bejaht` eintragen. `confirm` lehnt solche Funde ab, das ist richtig so.
+4. Beziehungen, die der Eintrag nennt, mit `relation-proof` an die Suche hängen.
+5. Ist das Bild da: `original NUMMER --image DATEI`. Die Stufe wechselt dann von selbst auf „Dokument vorhanden“.
 
 ## Quellen
 - Einstieg: `QUELLEN.md`, dann nur die Dateien in `quellen/` lesen, die zu den Orten der Familie passen. Sie zeigen gute Richtungen, sind aber nicht vollständig: selbst weitersuchen.

@@ -85,6 +85,39 @@ class ProjectTest(unittest.TestCase):
             data = bauen.load(book)[0]
             self.assertEqual(next(p["level"] for p in data["people"] if p["id"] == person), level, pages)
 
+    def test_register_level(self):
+        sys.path.insert(0, str(self.copy / "ansicht"))
+        self.addCleanup(sys.path.remove, str(self.copy / "ansicht"))
+        self.addCleanup(sys.modules.pop, "bauen", None)
+        import bauen
+        folder = self.copy / "beispiel" / "forschungsbuch"
+        head = "suche,was,bild,wo,bejaht\n"
+        db = sqlite3.connect(folder / "research.db")
+        number, person = db.execute("SELECT s.id, q.person FROM search s JOIN question q ON q.id=s.question JOIN index_kind k ON k.search=s.id").fetchone()
+        relation = db.execute("SELECT id FROM relation WHERE kind='parent' AND a=?", (person,)).fetchone()[0]
+        db.execute("INSERT INTO relproof VALUES(?,?,'2026')", (relation, number))
+        db.commit()
+
+        def state(yes="2026-12-26", kind="register", seen="index", origin="Fremder Stammbaum", search=number):
+            db.execute("UPDATE index_kind SET kind=?", (kind,))
+            db.execute("UPDATE proof SET seen=? WHERE id=?", (seen, number))
+            db.execute("UPDATE person SET origin=? WHERE id=?", (origin, person))
+            db.commit()
+            (folder / "register.csv").write_text(f"{head}{search},Taufe,Bild 12,Lesesaal,{yes}\n", encoding="utf-8")
+            data = bauen.load(folder / "research.db")[0]
+            level = next(p["level"] for p in data["people"] if p["id"] == person)
+            linked = next(r["level"] for r in data["relations"] if r["kind"] == "parent" and r["a"] == person)
+            return level, linked, len(data["pending"]), len(data["registerOdd"])
+
+        self.assertEqual(state(), ("register", "register", 1, 0))
+        self.assertEqual(state(yes=""), ("hinweis", "hinweis", 1, 0))
+        self.assertEqual(state(kind="tree"), ("hinweis", "hinweis", 0, 1))
+        self.assertEqual(state(seen="original"), ("beleg", "beleg", 0, 0))
+        self.assertEqual(state(origin="Ahnenpass, amtlich beglaubigt")[0], "amtlich")
+        self.assertEqual(state(origin="told by family")[0], "register")
+        self.assertEqual(state(search=9999), ("hinweis", "hinweis", 0, 1))
+        db.close()
+
     def test_setup_keeps_existing_files(self):
         self.run_script("einrichten.py")
         note = self.copy / "STAND.md"
