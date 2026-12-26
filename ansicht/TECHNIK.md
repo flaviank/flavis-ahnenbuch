@@ -42,6 +42,11 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
   - Der erste Vorname ist nicht immer der Rufname.
 - Adresse: `#kreis/PERSON/MITTE`.
 
+## Reiter „Baum“, Linien
+- Farbe und Strichart (`.proof`) zeigen den Stand der Beziehung, nicht den der Person. Die Farben sind dieselben wie bei den Punkten auf den Karten. Dünn und grau: Elternteil unbekannt, oder das Paar ist nur über gemeinsame Kinder verbunden.
+- `fork` zeichnet jede Verzweigung in Stücken, damit nie zwei Farben übereinanderliegen. Gemeinsame Stücke zeigen den besten Stand, das letzte Stück zur Karte den eigenen.
+- Kinder und Geschwister hängen am Paar, dort zählt der schwächere Elternteil. Halbgeschwister erkennt man am Text auf der Karte („über …“).
+
 ## Mehrere Väter oder Mütter, so funktioniert es
 - `read_parents()` in `bauen.py` hängt die Art aus `eltern.csv` an die Beziehung (`role`, `roleText`) und meldet Zeilen, die zu keiner Beziehung passen. Ohne Datei bleibt alles wie bei zwei Eltern.
 - `role()` macht daraus „Rechtlicher Vater“ oder „Leiblicher Vater, laut Familie“. Der Zusatz kommt aus der Herkunft der Beziehung.
