@@ -3,7 +3,7 @@
 Was sich für Nutzer geändert hat, das Neueste zuerst.
 
 ## Noch nicht veröffentlicht
-- Jede Person hat eine eigene Seite wie in einem Lexikon: „Ganze Seite öffnen“ in den Details. Mit Bild, Lebensdaten, Stationen, Dokumenten und offenen Fragen. Dazu kann der Agent eine kurze Lebensgeschichte mit Fußnoten schreiben.
+- Auf Wunsch hat jede Person eine eigene Seite wie in einem Lexikon: „Ganze Seite öffnen“ in den Details. Mit Bild, Lebensdaten, Stationen, Dokumenten und offenen Fragen. Dazu kann der Agent eine kurze Lebensgeschichte mit Fußnoten und Links schreiben und im Internet nach mehr suchen (`LEBENSGESCHICHTEN.md`). Das kostet mehr Guthaben und ist daher aus. Einschalten: `Personenseiten: ja` in `AGENTS.local.md`.
 - Bildschirmfotos und Scans werden nicht mehr schräg verzerrt. Nur Handyfotos werden gerade gezogen. Bei schon vorhandenen Bildern (Mac): einmal `werkzeuge/mac/zuschneiden.sh` starten.
 - Neue Stufe „Persönlich bekannt“: Was jemand aus erster Hand weiß, etwa über Eltern, Geschwister oder Großeltern, gilt jetzt als sicher und nicht mehr als „laut Familie“. Dabei steht, von wem das Wissen stammt. Der Agent legt dir eine Liste vor, eingetragen wird nach deinem Ja. „Laut Familie“ bleibt für Weitererzähltes und ist jetzt ein blauer Ring statt eines vollen Punktes.
 

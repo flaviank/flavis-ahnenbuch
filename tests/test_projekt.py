@@ -164,8 +164,10 @@ class ProjectTest(unittest.TestCase):
             return dict(file=file, title=file, persons=list(persons), image=True, href=file)
 
         def build(text, name="1.md"):
+            head = "person: Anna Beispiel"                                                # ein gemeinsamer Name reicht
+            text = text.replace("---\n", f"---\n{head}\n", 1) if text.startswith("---") else f"---\n{head}\n---\n{text}"
             (book / "leben" / name).write_text(text, encoding="utf-8")
-            data = dict(people=[dict(id=1), dict(id=2)], documents=[dict(key="a", pages=[page("x/1900_brief_a.jpg", 1, 2), page("x/1900_portraet_b.jpg", 2)])])
+            data = dict(people=[dict(id=1, name="Anna Muster"), dict(id=2, name="Karl Muster")], places=[dict(id="O001")], documents=[dict(key="a", pages=[page("x/1900_brief_a.jpg", 1, 2), page("x/1900_portraet_b.jpg", 2)])])
             wrong = bauen.read_lives(book, data, {7: dict(text="Archiv", link=None)}, [dict(pages=[page("x/geheim.jpg", 1)])])
             (book / "leben" / name).unlink()
             return data["lives"], wrong
@@ -181,6 +183,31 @@ class ProjectTest(unittest.TestCase):
         self.assertNotIn("1", build("Aus einem Brief.[^x/geheim.jpg]")[0])               # Vertrauliches bleibt draußen
         for text, name in (("Text.[^Suche 99]", "1.md"), ("Text.[^x/fehlt.jpg]", "1.md"), ("![B](x/fehlt.jpg)", "1.md"), ("Text.", "99.md")):
             self.assertEqual(len(build(text, name)[1]), 1, text)
+        # Verweise: gültige bleiben, von kaputten bleibt der Text. Umgezogene Dateien findet der Dateiname
+        lives, wrong = build("[Karl](person:2), [Ort](ort:O001), [Wiki](https://example.org/A_(B)), [Weg](person:9), [Fort](ort:O9).[^alt/1900_brief_a.jpg]")
+        self.assertEqual(lives["1"]["blocks"][0]["text"], "[Karl](person:2), [Ort](ort:O001), [Wiki](https://example.org/A_(B)), Weg, Fort.[[1]]")
+        self.assertEqual(lives["1"]["sources"][0]["doc"], "a")
+        self.assertEqual(len(wrong), 2)
+        self.assertNotIn("1", self.foreign(bauen, book))
+
+    def foreign(self, bauen, book):
+        """Text mit dem Namen einer anderen Person darf nicht erscheinen."""
+        (book / "leben" / "1.md").write_text("---\nperson: Otto Fremd\n---\nText.", encoding="utf-8")
+        data = dict(people=[dict(id=1, name="Anna Muster")], documents=[])
+        self.assertEqual(len(bauen.read_lives(book, data, {}, [])), 1)
+        return data["lives"]
+
+    def test_pages_switch(self):
+        sys.path.insert(0, str(self.copy / "ansicht"))
+        self.addCleanup(sys.path.remove, str(self.copy / "ansicht"))
+        self.addCleanup(sys.modules.pop, "bauen", None)
+        import bauen
+        rules = self.copy / "AGENTS.local.md"
+        self.assertFalse(bauen.wants_pages(self.copy))
+        for line, on in (("Personenseiten: ja", True), ("- Personenseiten: ja, auch Suche", True), ("Personenseiten: nein", False), ("Hier steht nichts", False)):
+            rules.write_text(f"# Regeln\n{line}\n", encoding="utf-8")
+            self.assertEqual(bauen.wants_pages(self.copy), on, line)
+        rules.unlink()
 
     def test_setup_keeps_existing_files(self):
         self.run_script("einrichten.py")
@@ -228,7 +255,7 @@ class ProjectTest(unittest.TestCase):
         for page in self.copy.rglob("*.md"):
             if page.parent.name == "leben":                              # Pfade gelten dort ab unterlagen/, das prüft bauen.py
                 continue
-            for link in re.findall(r"\]\((?!https?:|#|mailto:)([^)\s]+)\)", page.read_text(encoding="utf-8")):
+            for link in re.findall(r"\]\((?!https?:|#|mailto:)([^)\s]+)\)", re.sub(r"```.*?```|`[^`\n]*`", "", page.read_text(encoding="utf-8"), flags=re.S)):
                 self.assertTrue((page.parent / link.split("#")[0]).exists(), f"{page.name}: {link}")
 
 

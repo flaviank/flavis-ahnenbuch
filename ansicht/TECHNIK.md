@@ -85,7 +85,9 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
 
 ## Personenseite, so funktioniert es
 - `#seite/NUMMER`, gezeichnet von `dossier()`. Kein eigener Reiter: Sie öffnet sich über „Ganze Seite öffnen“ in der Personenkarte, danach bleiben Namen und Suche auf den Seiten.
-- `read_lives()` in `bauen.py` liest `forschungsbuch/leben/NUMMER.md` (Aufbau in `AGENTS.md`), macht aus Fußnoten `[[1]]` und meldet fehlende Bilder und Quellen. Ohne Datei steht dort die Notiz aus dem Forschungsbuch.
+- Nur an, wenn in `AGENTS.local.md` die Zeile `Personenseiten: ja` steht (`wants_pages()`), im Beispiel immer.
+- Verweise hängen an Nummern (`person:12`, `ort:O003`). `read_lives()` prüft jeden, von kaputten bleibt der reine Text. „Erwähnt bei“ entsteht umgekehrt aus denselben Verweisen.
+- `read_lives()` in `bauen.py` liest `forschungsbuch/leben/NUMMER.md` (Aufbau in `LEBENSGESCHICHTEN.md`), macht aus Fußnoten `[[1]]` und meldet fehlende Bilder und Quellen. Ohne Datei steht dort die Notiz aus dem Forschungsbuch.
 
 ## Aussehen
 - Alle Farben und Schriften stehen als Variablen am Anfang von `vorlage.html`, je hell und dunkel. Buchschrift: Iowan Old Style (auf Mac und iPhone vorhanden), sonst Palatino oder Georgia. Nichts wird nachgeladen.

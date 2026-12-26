@@ -78,24 +78,11 @@ Große Fleißarbeit, etwa ab 20 Buchseiten oder mehreren langen Webseiten, kann 
 - `bekannt.csv`: `person`, `zu` (leer: die Angaben zur Person selbst, sonst Nummer des Kindes, Elternteils oder Partners: die Verbindung), `von` (Nummer oder Name dessen, der es aus erster Hand weiß), `bejaht` (Datum, an dem der Nutzer Ja gesagt hat, sonst leer). Siehe „Persönlich bekannt“. Fehlt die Datei: `python3 einrichten.py`.
 - `stand`: `beleg`, `amtlich`, `register`, `familie` oder `hinweis`.
 
-## Lebensgeschichten
-Jede Person hat auf der Website eine eigene Seite („Ganze Seite öffnen“). Daten, Familie, Stationen und Dokumente kommen von selbst. Dazu kann es je Person eine Datei `forschungsbuch/leben/NUMMER.md` geben:
-```
----
-satz: Ein Satz, der das Leben zusammenfasst
-namen: frühere oder andere Namen
----
-![Bildunterschrift](familie/datei.jpg 4% 5% 51% 89%)
-
-Text des Absatzes.[^familie/datei.jpg] Nächste Aussage.[^Suche 123]
-
-## Zwischenüberschrift
-```
-- Das erste Bild steht oben im Kasten, weitere im Text. Die vier Prozentwerte (links, oben, rechts, unten) wählen einen Ausschnitt und können fehlen. Ohne Bild nimmt die Seite ein Dokument mit `portraet`, `selbstportraet`, `bildnis` oder `passfoto` im Dateinamen, wenn nur diese Person darauf steht.
-- Fußnoten nennen eine Datei aus `VERZEICHNIS.md`, eine Suche oder einen kurzen Text. Jede Aussage braucht eine.
-- Nur schreiben, was belegt ist. Vermutungen als solche nennen. Wenig Material ergibt einen kurzen Text, nichts auffüllen. Sachlich, einfach, ohne Forschungsweg („bei genauerem Lesen“).
-- Bei Lebenden und bei heiklen Themen (Krieg, NS-Zeit, uneheliche Kinder) vorher den Nutzer fragen. Neue Texte dem Nutzer zum Lesen geben.
-- Wer ein vertrauliches Dokument nennt, dessen ganzer Text wird nicht gezeigt.
+## Personenseiten und Lebensgeschichten
+Auf Wunsch bekommt jede Person auf der Website eine eigene Seite wie in einem Lexikon, dazu schreibt der Agent kurze Lebensgeschichten. Das ist viel zusätzliche Arbeit für den Agent, daher ein Schalter in `AGENTS.local.md`: `Personenseiten: ja` oder `nein`. Ohne die Zeile sind sie aus.
+- Fehlt die Zeile: einmal fragen, sobald Großeltern und Urgroßeltern gut belegt sind, nicht früher. Antwort eintragen. Etwa: „Soll jede Person eine eigene Seite mit einer kurzen Lebensgeschichte bekommen? Das kostet mehr Guthaben, und du kannst es jederzeit ausschalten.“
+- `nein`: keine Texte schreiben, nicht mehr fragen. Vorhandene Texte bleiben liegen und sind nur nicht zu sehen.
+- `ja`: vor dem Schreiben und vor der Suche nach Lebensläufen im Internet `LEBENSGESCHICHTEN.md` lesen. Texte nicht nebenbei schreiben, sondern nur, wenn der Nutzer es möchte.
 
 ## Mehrere Väter oder Mütter
 Wenn Urkunde und Überlieferung verschiedene Väter nennen, oder bei Adoptiv-, Stief- und Pflegeeltern:

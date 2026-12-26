@@ -126,17 +126,19 @@ def main():
         ("G001", "Zellwegli", f"{ids[7]}|{ids[6]}", "Vom Berg ans Meer", "Verena kam aus Appenzell nach Lübeck und blieb wegen eines Krabbenfischers im Norden.", "familie", "Erfunden")])
     (BOOK / "leben").mkdir()
     (BOOK / "leben" / f"{ids[8]}.md").write_text("""---
+person: Matthäus Tannhuber
+stand: 2026-12-26
 satz: Salzarbeiter in Hallstatt, der sein ganzes Leben am See blieb
 namen: in der Familie Hias genannt
 ---
-Matthäus Tannhuber kam 1894 in Hallstatt zur Welt. Der Vater Leopold war Salzarbeiter, Pate war Anton Salzwimmer.[^tannhuber/1894-09-20_taufeintrag_tannhuber-matthaeus.jpg]
+Matthäus Tannhuber kam 1894 in [Hallstatt](ort:@ORT@) zur Welt. Der Vater [Leopold](person:@VATER@) war Salzarbeiter, Pate war Anton Salzwimmer.[^tannhuber/1894-09-20_taufeintrag_tannhuber-matthaeus.jpg]
 
 ## Am See
 
-1922 heiratete er Theresia Salzwimmer. Die Familie erzählt, dass er jeden Sonntag über den See ruderte.[^Erzählt in der Familie, erfunden]
+1922 heiratete er [Theresia Salzwimmer](person:@FRAU@). Die Familie erzählt, dass er jeden Sonntag über den See ruderte.[^Erzählt in der Familie, erfunden]
 
 ![Der Taufeintrag von 1894](tannhuber/1894-09-20_taufeintrag_tannhuber-matthaeus.jpg)
-""", encoding="utf-8")
+""".replace("@ORT@", place["Hallstatt"]).replace("@VATER@", str(ids[16])).replace("@FRAU@", str(ids[9])), encoding="utf-8")
     print(f"{len(ids) + 1} erfundene Personen angelegt in {BOOK}")
 
 

@@ -241,7 +241,7 @@ def load(path):
             continue
         questions.append(dict(
             id=q["id"], person=q["person"], text=q["text"], open=q["status"] == "open", answer=q["answer"],
-            searches=[dict(source=sources.get(s["source"]), result=s["result"], years=s["years"], pages=s["pages"],
+            searches=[dict(id=s["id"], source=sources.get(s["source"]), result=s["result"], years=s["years"], pages=s["pages"],
                            note=s["note"], link=s["link"], at=s["at"][:10], proof=s["id"] in proven)
                       for s in t["search"] if s["question"] == q["id"] and not s["refuted"]],
             hypotheses=[dict(text=h["text"], status=h["status"],
@@ -326,33 +326,65 @@ def read_known(book, data):
     return wrong, waiting
 
 
+def wants_pages(root):
+    """Schalter in AGENTS.local.md: „Personenseiten: ja“. Ohne diese Zeile gibt es keine Personenseiten."""
+    rules = root / "AGENTS.local.md"
+    return rules.is_file() and bool(re.search(r"^[-*\s]*Personenseiten:\s*ja\b", rules.read_text(encoding="utf-8"), re.I | re.M))
+
+
+# Verweise im Text hängen an Nummern, nie an Namen oder Dateien: [Text](person:12), [Text](ort:O003), [Text](https://…)
+LINK = re.compile(r"\[([^\]\[^][^\]\[]*)\]\(([^()\s]+(?:\([^()\s]*\)[^()\s]*)*)\)")
 FACE = re.compile(r"portrae?t|selbstportrae?t|passfoto|bildnis", re.I)
 
 
 def read_lives(book, data, numbers, secrets):
-    """Lebensgeschichten aus leben/NUMMER.md für die Personenseite, siehe „Lebensgeschichten“ in AGENTS.md.
+    """Lebensgeschichten aus leben/NUMMER.md für die Personenseite, siehe LEBENSGESCHICHTEN.md.
 
     Fußnoten [^…] werden zu [[1]], [[2]] …, ihre Ziele stehen in "sources". Gibt Meldungen zu Unpassendem zurück.
     """
-    ids, wrong, lives = {p["id"] for p in data["people"]}, [], {}
+    ids, wrong, lives = {p["id"]: p for p in data["people"]}, [], {}
+    towns = {o["id"] for o in data.get("places", ())}
     files = {}                                                          # Dateipfad → Dokument und Seite
     for d in data["documents"]:
         for n, p in enumerate(d["pages"]):
             files[p["file"]] = dict(doc=d["key"], page=n)
     hidden = {p["file"] for d in secrets for p in d["pages"]}
+    moved = {}                                                          # umgezogene Datei: am eindeutigen Dateinamen wiederfinden
+    for f in files:
+        moved.setdefault(f.rsplit("/", 1)[-1], []).append(f)
+
+    def find(target):
+        same = moved.get(target.rsplit("/", 1)[-1], [])
+        return files.get(target) or (files[same[0]] if len(same) == 1 else None)
+
     for path in sorted((book / "leben").glob("*.md")):
         if not path.stem.isdigit() or int(path.stem) not in ids:
             wrong.append(f"{path.name}: keine Person mit dieser Nummer")
             continue
         text, life, order = path.read_text(encoding="utf-8").replace("\r\n", "\n"), dict(blocks=[], sources=[]), []
-        if any(f in text for f in hidden):
+        if any(f in text or f.rsplit("/", 1)[-1] in text for f in hidden):
             wrong.append(f"{path.name}: nennt ein vertrauliches Dokument, wird nicht gezeigt")
             continue
         head = re.match(r"---\n(.*?)\n---\n", text, re.S)
         for line in head[1].splitlines() if head else ():
             key, _, value = line.partition(":")
-            if key.strip() in ("satz", "namen") and value.strip():
+            if key.strip() in ("satz", "namen", "person", "stand", "gelesen") and value.strip():
                 life[key.strip()] = value.strip()
+
+        # Passt der Name gar nicht, gehört der Text zu jemand anderem: lieber nicht zeigen als bei der falschen Person
+        name, real = life.pop("person", ""), ids[int(path.stem)].get("name", "")
+        if not set(norm(name).split()) & set(norm(real).split()):
+            wrong.append(f"{path.name}: Kopfzeile „person: {name}“ passt nicht zu {real}, wird nicht gezeigt")
+            continue
+
+        def link(m):
+            """Gültige Verweise bleiben, von kaputten bleibt der reine Text."""
+            text, target = m[1], m[2]
+            kind, _, number = target.partition(":")
+            if (kind == "person" and number.isdigit() and int(number) in ids) or (kind == "ort" and number in towns) or re.match(r"https?://", target):
+                return m[0]
+            wrong.append(f"{path.name}: Verweis geht ins Leere: {text} ({target})")
+            return text
 
         def image(target, caption):
             crop = re.fullmatch(r"(.+?) ((?:\d+(?:\.\d+)?%\s*){4})", target)    # Ausschnitt: links oben rechts unten, in Prozent
@@ -360,16 +392,16 @@ def read_lives(book, data, numbers, secrets):
             if box and not (0 <= box[0] < box[2] <= 100 and 0 <= box[1] < box[3] <= 100):
                 wrong.append(f"{path.name}: Ausschnitt unklar: {crop[2]}")
                 box = None
-            if target in files:
-                return dict(files[target], caption=caption, box=box)
+            if find(target):
+                return dict(find(target), caption=caption, box=box)
             wrong.append(f"{path.name}: Bild fehlt im Verzeichnis: {target}")
 
         def note(m):
             target = m[1].strip()
             if target not in order:
                 search = re.fullmatch(r"Suche (\d+)", target)
-                if target in files:
-                    source = files[target]
+                if find(target):
+                    source = find(target)
                 elif search and int(search[1]) in numbers:
                     source = numbers[int(search[1])]
                 else:
@@ -392,7 +424,7 @@ def read_lives(book, data, numbers, secrets):
             elif block.startswith("#"):
                 life["blocks"].append(dict(title=block.lstrip("# ")))
             elif block:
-                life["blocks"].append(dict(text=re.sub(r"\[\^(.+?)\]", note, block)))
+                life["blocks"].append(dict(text=LINK.sub(link, re.sub(r"\[\^(.+?)\]", note, block))))
         lives[path.stem] = life
     # Ohne eigenen Text: ein Bildnis, auf dem nur diese Person steht
     for d in data["documents"]:
@@ -516,7 +548,8 @@ def main():
     add_previews(data["documents"])
     odd_known, waiting = read_known(a.buch.parent, data)                # vor den Orten: Geburt und Tod übernehmen den Stand
     data["places"], data["events"], unknown = read_places(a.buch.parent, data)
-    odd_lives = read_lives(a.buch.parent, data, numbers, secrets)
+    data["wiki"], data["lives"] = a.beispiel or wants_pages(ROOT), {}
+    odd_lives = read_lives(a.buch.parent, data, numbers, secrets) if data["wiki"] else []
     for p in (p for d in data["documents"] for p in d["pages"]):
         del p["file"]
     odd, odd_register = read_parents(a.buch.parent, data), data.pop("registerOdd")

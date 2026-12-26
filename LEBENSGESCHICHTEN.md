@@ -1,0 +1,63 @@
+# Lebensgeschichten schreiben und erweitern
+
+Für Agents. Gilt nur, wenn in `AGENTS.local.md` steht: `Personenseiten: ja`. Dafür reicht ein günstigeres Modell, wenn es sich genau an diese Regeln hält. Der Text ergänzt nur, was die Website nicht von selbst zeigt: Daten, Familie, Stationen und Dokumente kommen aus dem Forschungsbuch.
+
+## Aufgabe 1: Texte schreiben
+1. `python3 werkzeuge/leben.py` zeigt, wer als Nächstes dran ist. Veraltetes geht vor.
+2. `python3 werkzeuge/leben.py NUMMER` gibt das ganze Material zu einer Person aus, mit fertigen Zielen für Fußnoten und Links. Dort genannte Abschriften lesen. Sonst nichts durchsuchen.
+3. `forschungsbuch/leben/NUMMER.md` schreiben, sonst nichts ändern.
+4. Jeden Satz noch einmal mit dem Material vergleichen: Steht das wirklich dort? Sonst streichen.
+5. Nach höchstens zehn Personen `python3 werkzeuge/leben.py --pruefen` und `python3 ansicht/bauen.py`, dann anhalten und die Texte dem Nutzer zeigen. Zu jeder Person in einem Satz: was unsicher war, was du weggelassen hast.
+6. Hat der Nutzer einen Text gelesen und für gut befunden: Datum bei `gelesen` eintragen. Bis dahin steht auf der Seite „Entwurf“.
+
+### Aufbau
+```
+---
+person: Name wie im Forschungsbuch
+stand: 2026-12-26
+gelesen:
+satz: Ein Satz, der das Leben zusammenfasst
+namen: frühere oder andere Namen
+---
+![Bildunterschrift](familie/datei.jpg 4% 5% 51% 89%)
+
+Er lernte bei seinem Vater [Karl](person:12) in [Linz](ort:O003).[^familie/datei.jpg] Nächste Aussage.[^Suche 123]
+
+## Zwischenüberschrift
+```
+- `person` und `stand` sind Pflicht. `stand` ist der Tag, an dem der Text zuletzt mit dem Forschungsbuch verglichen wurde.
+- **Fußnoten:** eine Datei aus `VERZEICHNIS.md`, eine Suche oder ein kurzer Text. Jede Aussage braucht eine.
+- **Bilder:** Das erste steht oben im Kasten, weitere im Text. Die vier Prozentwerte (links, oben, rechts, unten) wählen einen Ausschnitt und können fehlen. Ohne Bild nimmt die Seite ein Dokument mit `portraet`, `selbstportraet`, `bildnis` oder `passfoto` im Dateinamen, wenn nur diese Person darauf steht.
+
+### Links, die nicht kaputtgehen
+- `[Text](person:12)` führt zu einer Person, `[Text](ort:O003)` auf die Karte. Immer die Nummer nehmen, nie den Namen: Wird jemand umbenannt, stimmt der Link weiter. Jede Person und jeden Ort nur beim ersten Mal verlinken.
+- Zeigt eine Nummer ins Leere, bleibt auf der Seite der normale Text stehen, und `bauen.py` meldet es. Nummern in `orte.csv` nie neu vergeben.
+- Verschobene Dateien findet die Seite am Dateinamen wieder. Umbenannte meldet sie.
+- Passt der Name bei `person` nicht mehr zur Nummer, wird der Text nicht gezeigt.
+- **Internet:** `[Text](https://…)` nur zum Erklären und nur auf dauerhafte Seiten, etwa Wikipedia. Was eine Webseite über die Person sagt, gehört zuerst als Suche ins Forschungsbuch, mit Inhalt in eigenen Worten. In den Text kommt dann `[^Suche 123]`. Verschwindet die Webseite, bleibt das Wissen da.
+- Etwa zweimal im Jahr oder auf Wunsch: `python3 werkzeuge/leben.py --netz` findet tote Internetadressen.
+
+### Stil
+- Sachlich und einfach, wie in einem Lexikon. Kurze Sätze. Kein Forschungsweg („bei genauerem Lesen“), keine Wertungen.
+- **Nichts erfinden, nichts ausschmücken.** Kein „vermutlich glücklich“, kein „wie damals üblich“ ohne Quelle. Wenig Material ergibt zwei Sätze, das ist gut so.
+- Was im Material UNSICHER, VERMUTUNG oder „laut Familie“ heißt, im Text auch so nennen oder weglassen. Widersprüche nicht selbst auflösen, sondern melden.
+- Das Besondere behalten: ein Beruf, ein Umzug, ein Satz aus einem Brief.
+- **Nur nach Rückfrage:** vielleicht Lebende. **Weglassen und dem Nutzer melden:** NS-Zeit, Verbrechen, Krankheiten, uneheliche Kinder, Familienstreit.
+- Vertrauliche Dokumente nie erwähnen, auch nicht in Fußnoten.
+
+## Aufgabe 2: im Internet mehr herausfinden
+Eigene Aufgabe, nur wenn der Nutzer sie will. Nie im selben Durchgang wie das Schreiben: erst finden und eintragen, dann den Text erweitern.
+1. Reihenfolge aus `python3 werkzeuge/leben.py --alle`, Spalte „im Internet gesucht“. Nur Verstorbene. Von Lebenden nie Name oder Daten in eine Suche eingeben.
+2. Lohnt es sich? Zuerst Leute, die Spuren hinterlassen haben: Beamte, Pfarrer, Lehrer, Künstler, Unternehmer, Offiziere, Vereinsleute. Bei anderen eher nach Betrieb, Hof, Schiff oder Ort suchen.
+3. Frage anlegen, falls es sie noch nicht gibt, genau so: `Leben: Was ist außer den Lebensdaten bekannt?` Daran erkennt die Arbeitsliste, für wen schon gesucht wurde. Vorher `done --question N`.
+4. Höchstens sechs gezielte Suchen je Person, etwa Name mit Ort, Beruf, Betrieb oder Lebensjahren. Gute Stellen: alte Zeitungen, Adressbücher, Personallisten, Ortschroniken, Vereinsfestschriften, Lexika, Nachlässe. Die Regeln des Skills und die erlaubten Seiten in `STAND.md` gelten unverändert, Sperren nie umgehen.
+5. **Ist es wirklich dieselbe Person?** Der Name allein reicht nie. Es müssen mindestens zwei weitere Dinge passen, etwa Geburtsjahr und Beruf, oder Ort und Ehepartner. Sonst höchstens als Vermutung eintragen.
+6. Jede Suche mit `log` eintragen, auch erfolglose, sonst sucht der Nächste dasselbe. In die Notiz: Inhalt in eigenen Worten, was zur Person passt, was abweicht. Mit Link. Abgeschriebenes und fremde Stammbäume sind nur Hinweise.
+7. Ändert ein Fund Lebensdaten oder Verwandtschaft: nicht selbst ändern, dem Nutzer vorlegen.
+8. Nach fünf Personen anhalten und die Funde zeigen. Ist die Suche fertig, die Frage schließen. Wer neue Funde hat, erscheint in der Arbeitsliste von selbst als „veraltet“.
+
+Allgemeines zur Zeit (was ein Beruf bedeutete, was in einem Ort geschah) darf dazu, in ein, zwei Sätzen, mit eigener Quelle und klar getrennt von dem, was über die Person selbst bekannt ist.
+
+## Aufteilen
+- Ein Agent schreibt, ein anderer prüft Stichproben gegen das Material: bei den ersten zehn Texten alle, danach etwa jeden fünften. Findet er eine erfundene Aussage, die ganze Gruppe prüfen.
+- Immer nur einer gleichzeitig arbeitet im selben Ordner.
