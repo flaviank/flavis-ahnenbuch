@@ -102,7 +102,7 @@ h1{font-size:27px;font-style:italic}
 @media(prefers-reduced-motion:reduce){.cell,.spot,.here{transition:none}}
 @media(max-width:560px){#years span:nth-child(even),#mstrip span:nth-child(even){display:none}nav{max-width:calc(100vw - 12px)}nav button{padding:4px clamp(4px,1.7vw,9px);font-size:clamp(11.5px,3.3vw,13px)}}
 /* Karte */
-:root{--sea:light-dark(#dfe8e6,#10171a);--land:light-dark(#faf9f4,#242a25);--edge:light-dark(#cfd2c5,#454d45);--flow:light-dark(#cbdad9,#182327);--none:light-dark(#b9bdb2,#858a83)}
+:root{--sea:light-dark(#dfe8e6,#10171a);--land:light-dark(#faf9f4,#242a25);--edge:light-dark(#cfd2c5,#454d45);--flow:light-dark(#d3e0df,#141e22);--border:light-dark(#a3a698,#6b746a);--none:light-dark(#b9bdb2,#858a83)}
 #globe{background:var(--sea)}#atlas{position:absolute;inset:0;width:100%;height:100%}
 #ground{position:absolute;left:0;top:0;width:100%;height:100%}
 #atlas text{text-anchor:middle}#atlas .off{opacity:0}
@@ -1098,20 +1098,21 @@ function trace(shape, closed, least = 0) {                                  // l
   }
 }
 function ground() {
-  const z = MAP.z, near = Math.max(1, Math.min(2.2, z / 500)); sheet.lineJoin = 'round';
+  const z = MAP.z, near = Math.max(1, Math.min(1.6, z / 600)); sheet.lineJoin = 'round';
   sheet.fillStyle = tone.sea; sheet.fillRect(0, 0, area.w, area.h);
   trace(shapes.land, true); sheet.fillStyle = tone.land; sheet.fill(); sheet.strokeStyle = tone.edge; sheet.lineWidth = .6; sheet.stroke();
   sheet.strokeStyle = tone.flow;                                          // kleine Flüsse kommen beim Vergrößern nach und nach dazu
-  shapes.rivers.forEach(([from, shape], i) => { const flow = Math.min(1, (z / from - 1) * 2.4); if (flow <= 0) return; trace(shape); sheet.globalAlpha = flow; sheet.lineWidth = (i ? 1 : 1.2) * (i > 1 ? Math.sqrt(near) : near); sheet.stroke(); }); sheet.globalAlpha = 1;
+  shapes.rivers.forEach(([from, shape], i) => { const flow = Math.min(1, (z / from - 1) * 2.4); if (flow <= 0) return; trace(shape); sheet.globalAlpha = flow; sheet.lineWidth = (i ? .8 : 1) * (i > 1 ? 1 : near); sheet.stroke(); }); sheet.globalAlpha = 1;
   trace(shapes.lakes, true, 6); sheet.fillStyle = tone.sea; sheet.fill();
-  trace(shapes.borders); sheet.strokeStyle = tone.edge; sheet.lineWidth = near; sheet.stroke();
+  trace(shapes.borders); sheet.strokeStyle = tone.border; sheet.lineWidth = 1.2 * near;   // Grenzen immer deutlicher als Flüsse
+  sheet.stroke();
 }
 // Maße und Farben nur bei Bedarf lesen, nicht bei jedem Bild
 function survey() {
   const g = $('globe').getBoundingClientRect(), f = Math.min(2, devicePixelRatio || 1); if (!g.width) return;
   area = { w: g.width, h: g.height, taken: narrow.matches ? [] : [$('title'), $('minfo')].map(k => k.getBoundingClientRect()).map(q => [q.left - g.left, q.top - g.top, q.right - g.left, q.bottom - g.top]) };
   const w = Math.round(g.width * f), h = Math.round(g.height * f); if ($('ground').width !== w || $('ground').height !== h) { $('ground').width = w; $('ground').height = h; } sheet.setTransform(f, 0, 0, f, 0, 0);
-  const probe = el('i'); $('globe').append(probe); for (const k of ['sea', 'land', 'edge', 'flow', 'dim']) { probe.style.color = `var(--${k})`; tone[k] = getComputedStyle(probe).color; } probe.remove();
+  const probe = el('i'); $('globe').append(probe); for (const k of ['sea', 'land', 'edge', 'flow', 'border', 'dim']) { probe.style.color = `var(--${k})`; tone[k] = getComputedStyle(probe).color; } probe.remove();
 }
 new ResizeObserver(() => { if (view === 'karte') { survey(); ask(); } }).observe($('globe'));
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', () => { if (view === 'karte') { survey(); ask(); } });
