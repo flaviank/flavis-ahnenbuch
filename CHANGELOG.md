@@ -2,7 +2,7 @@
 
 Was sich für Nutzer geändert hat, das Neueste zuerst.
 
-## Noch nicht veröffentlicht
+## 1.2.2 (26.12.2026)
 - Quellensammlung: Tipps, wenn die Suche nicht weitergeht, etwa über Adressbücher, Paten und die Geschwister von Ausgewanderten.
 - Quellensammlung: neue Seite für Italien, Irland, Großbritannien und die USA, falls eine Spur dorthin führt.
 
