@@ -10,6 +10,7 @@ Wo lohnt sich die Suche? Hier sammeln wir gemeinsam Quellen und Erfahrungen, dam
 | [boehmen-maehren.md](quellen/boehmen-maehren.md) | Tschechien, wichtig für viele Wiener Familien |
 | [deutschland.md](quellen/deutschland.md) | ganz Deutschland und einzelne Bundesländer |
 | [schweiz.md](quellen/schweiz.md) | Schweiz, noch sehr kurz |
+| [ausland.md](quellen/ausland.md) | Italien, Irland, Großbritannien und USA, zum Beispiel für Ausgewanderte |
 
 Wächst ein Gebiet, bekommt es eine eigene Datei.
 

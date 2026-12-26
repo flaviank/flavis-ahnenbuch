@@ -2,6 +2,10 @@
 
 Was sich für Nutzer geändert hat, das Neueste zuerst.
 
+## Noch nicht veröffentlicht
+- Quellensammlung: Tipps, wenn die Suche nicht weitergeht, etwa über Adressbücher, Paten und die Geschwister von Ausgewanderten.
+- Quellensammlung: neue Seite für Italien, Irland, Großbritannien und die USA, falls eine Spur dorthin führt.
+
 ## 1.2.1 (25.12.2026)
 - Urkunden und Familienstammbücher, die daheim liegen, zählen jetzt als „Dokument vorhanden“. Bisher stand bei solchen Personen manchmal „laut Familie“, obwohl das Papier gelesen und fotografiert war. Ahnenpässe bleiben „amtlich beglaubigt“.
 - Das KI-Programm wechseln: Eine kurze Anleitung hilft, etwa von Claude Code zu Codex zu gehen und zurück. Der neue Agent macht zuerst eine Leseprobe.

@@ -23,3 +23,10 @@ Ahnenpässe, Stammbücher, Urkunden, Partezettel, Briefe und beschriftete Fotos 
 - **Schreibweisen** wechseln ständig, auch innerhalb einer Familie.
 - **Ein Stammbaum im Netz** ist ein guter Wegweiser. Belegt ist etwas erst mit dem Original.
 - **Kein Treffer** heißt nur, dass dort nichts gefunden wurde. Notiere, welche Jahre wirklich gelesen sind.
+
+## Wenn es nicht weitergeht
+- **Adressbücher Jahr für Jahr vergleichen.** Steht die Frau plötzlich als „Witwe“ oder „Wwe.“ da, ist ihr Mann wahrscheinlich kurz davor gestorben. Das grenzt das Todesjahr ein, belegt es aber nicht: Adressbücher hinken oft ein Jahr nach.
+- **Nach Adresse, Hausnummer oder Arbeitgeber suchen** statt nach dem Namen, wenn der Name oft falsch geschrieben oder schlecht erkannt ist. Straßen wurden umbenannt, Häuser neu nummeriert.
+- **Paten, Trauzeugen und Nachbarn notieren.** Oft waren es Verwandte oder Leute aus demselben Herkunftsort. Taucht ein Name mehrmals auf, dieser Spur nachgehen.
+- **Bei Ausgewanderten alle Geschwister suchen**, auch die spät gestorbenen. Ihre Papiere nennen oft den Herkunftsort, die Eltern und den Mädchennamen der Mutter. Quellen dazu: [ausland.md](ausland.md).
+- All das sind Hinweise. Die Verbindung selbst braucht einen Eintrag, der sie nennt.
