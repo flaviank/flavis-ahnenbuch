@@ -197,6 +197,18 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual(len(bauen.read_lives(book, data, {}, [])), 1)
         return data["lives"]
 
+    def test_living(self):
+        """Ohne Sterbetag gilt nur als vielleicht lebend, wer jung genug ist."""
+        for folder in ("ansicht", "werkzeuge"):
+            sys.path.insert(0, str(self.copy / folder))
+            self.addCleanup(sys.path.remove, str(self.copy / folder))
+        for name in ("bauen", "leben"):
+            self.addCleanup(sys.modules.pop, name, None)
+        import leben
+        born = {1: "1990", 2: "1780", 3: None, 4: None, 5: "bef 1790", 6: "1990"}
+        people = [dict(id=i, birth=b, dead=i == 6) for i, b in born.items()]
+        self.assertEqual(leben.living(dict(people=people, relations=[dict(kind="parent", a=3, b=2)])), {1, 4})
+
     def test_pages_switch(self):
         sys.path.insert(0, str(self.copy / "ansicht"))
         self.addCleanup(sys.path.remove, str(self.copy / "ansicht"))

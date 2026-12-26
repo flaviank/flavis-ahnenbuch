@@ -8,6 +8,7 @@ Aufruf: python3 werkzeuge/leben.py             Arbeitsliste: wer als Nächstes, 
 """
 import argparse
 import csv
+import datetime
 import re
 import sqlite3
 import sys
@@ -51,6 +52,19 @@ def generations(data):
     return far
 
 
+def living(data):
+    """Wer vielleicht noch lebt: kein Tod bekannt und weder selbst noch ein Kind vor mehr als 110 Jahren geboren."""
+    limit = datetime.date.today().year - 110
+
+    def old(p):
+        year = re.search(r"\d{4}", p["birth"] or "")
+        return bool(year) and int(year[0]) < limit
+    past = {p["id"] for p in data["people"] if p["dead"] or old(p)}
+    aged = {p["id"] for p in data["people"] if old(p)}
+    past |= {r["a"] for r in data["relations"] if r["kind"] == "parent" and r["b"] in aged}
+    return {p["id"] for p in data["people"]} - past
+
+
 def changed(book):
     """Person → Tag der letzten Änderung im Forschungsbuch, und Person → Tag der letzten Suche nach ihrem Leben."""
     db = sqlite3.connect(f"file:{quote(str(book / 'research.db'))}?mode=ro", uri=True)
@@ -66,7 +80,7 @@ def changed(book):
 
 
 def worklist(book, data, limit):
-    far, (last, asked) = generations(data), changed(book)
+    far, (last, asked), alive = generations(data), changed(book), living(data)
     rows = []
     for p in data["people"]:
         n, i = str(p["id"]), p["id"]
@@ -78,12 +92,12 @@ def worklist(book, data, limit):
         rich = len(p["note"] or "") >= 200 and (docs or events >= 3)
         if written and not old or not written and not rich:
             continue
-        rows.append((not old, not p["dead"], far.get(i, 99), -docs, i, p, "veraltet" if old else "fehlt", docs))
+        rows.append((not old, i in alive, far.get(i, 99), -docs, i, p, "veraltet" if old else "fehlt", docs))
     rows.sort(key=lambda r: r[:5])
     print(f"{sum(bool(x.get('blocks')) for x in data['lives'].values())} Texte vorhanden, {len(rows)} zu tun. Reihenfolge: Veraltetes, dann von nah nach fern, vielleicht Lebende zuletzt.\n")
     print("Nr. | Name | Generation | Text | Dokumente | im Internet gesucht")
-    for _, living, g, _, i, p, state, docs in rows[:limit]:
-        print(f"{i} | {p['name']}{' (LEBT VIELLEICHT, nur nach Rückfrage)' if living else ''} | {g if g < 99 else 'Seitenlinie'} | {state} | {docs} | {asked.get(i, 'noch nie')}")
+    for _, maybe, g, _, i, p, state, docs in rows[:limit]:
+        print(f"{i} | {p['name']}{' (LEBT VIELLEICHT, nur nach Rückfrage)' if maybe else ''} | {g if g < 99 else 'Seitenlinie'} | {state} | {docs} | {asked.get(i, 'noch nie')}")
     if len(rows) > limit:
         print(f"… und {len(rows) - limit} weitere (--alle)")
 
@@ -93,7 +107,7 @@ def material(book, data, number):
     p = people.get(number) or sys.exit(f"Person {number} gibt es nicht.")
     towns = {o["id"]: o["name"] for o in data["places"]}
     print(f"# {p['name']} (person:{number})")
-    if not p["dead"]:
+    if number in living(data):
         print("ACHTUNG: lebt vielleicht noch. Nichts schreiben und nichts suchen, ohne den Nutzer zu fragen.")
     print(f"Geboren: {p['birth'] or '?'}, {p['birthPlace'] or '?'}\nGestorben: {p['death'] or '?'}, {p['deathPlace'] or '?'}\nStand: {LEVELS[p['level']]}\nNotiz: {p['note'] or '-'}")
     print("\n## Familie, Ziele für Links")
