@@ -137,7 +137,7 @@ def read_documents(people):
         found = [(a, i) for a, b, i in found if not any(x <= a and b <= y and y - x > b - a for x, y, _ in found)]
         doc = groups.setdefault(f"{path.parent.name}.{'_'.join(parts[:cut])}", dict(date=date, art=parts[1] if len(parts) > 1 else "", pages=[]))
         doc["pages"].append(dict(
-            order=(not image, int(number[0]) if number else 0), secret="vertraulich" in f"{title} {facts}".casefold(),
+            file=file.strip("` "), order=(not image, int(number[0]) if number else 0), secret="vertraulich" in f"{title} {facts}".casefold(),
             title=title, facts=re.sub(r"\s*Ins Forschungsbuch übernommen \([\d.]+\)\.?", "", facts).strip(),
             persons=list(dict.fromkeys(i for _, i in sorted(found))), image=image,
             href=quote(photo.relative_to(ROOT).as_posix()) if inside else None,
@@ -260,6 +260,7 @@ def load(path):
     struck = {r["a"] for r in t["relation"] if r["kind"] == "parent" and not r["refuted"] and STRUCK.search(r["origin"] or "")}
 
     documents, secrets = read_documents(people)
+    numbers = {s["id"]: dict(text=" · ".join(filter(None, [sources.get(s["source"]), s["pages"]])), link=s["link"]) for s in t["search"] if not s["refuted"]}
     out = []
     for p in people:
         level = lift(origin_level(p["origin"]), p["id"] in with_register)
@@ -274,7 +275,7 @@ def load(path):
                       origin=r["origin"], level="beleg" if r["id"] in rel_proof else lift(origin_level(r["origin"]), r["id"] in rel_register and not STRUCK.search(r["origin"] or "")))
                  for r in t["relation"] if not r["refuted"] and r["a"] in ids and r["b"] in ids]
     return dict(people=out, relations=relations, questions=questions, documents=documents,
-                pending=[e for e in pending if e["person"] in ids], registerOdd=odd), len(secrets)
+                pending=[e for e in pending if e["person"] in ids], registerOdd=odd), secrets, numbers
 
 
 def table(path):
@@ -323,6 +324,84 @@ def read_known(book, data):
         else:
             entry.update(level="bekannt", by=persons[int(by)]["name"] if by.isdigit() else by)
     return wrong, waiting
+
+
+FACE = re.compile(r"portrae?t|selbstportrae?t|passfoto|bildnis", re.I)
+
+
+def read_lives(book, data, numbers, secrets):
+    """Lebensgeschichten aus leben/NUMMER.md für die Personenseite, siehe „Lebensgeschichten“ in AGENTS.md.
+
+    Fußnoten [^…] werden zu [[1]], [[2]] …, ihre Ziele stehen in "sources". Gibt Meldungen zu Unpassendem zurück.
+    """
+    ids, wrong, lives = {p["id"] for p in data["people"]}, [], {}
+    files = {}                                                          # Dateipfad → Dokument und Seite
+    for d in data["documents"]:
+        for n, p in enumerate(d["pages"]):
+            files[p["file"]] = dict(doc=d["key"], page=n)
+    hidden = {p["file"] for d in secrets for p in d["pages"]}
+    for path in sorted((book / "leben").glob("*.md")):
+        if not path.stem.isdigit() or int(path.stem) not in ids:
+            wrong.append(f"{path.name}: keine Person mit dieser Nummer")
+            continue
+        text, life, order = path.read_text(encoding="utf-8").replace("\r\n", "\n"), dict(blocks=[], sources=[]), []
+        if any(f in text for f in hidden):
+            wrong.append(f"{path.name}: nennt ein vertrauliches Dokument, wird nicht gezeigt")
+            continue
+        head = re.match(r"---\n(.*?)\n---\n", text, re.S)
+        for line in head[1].splitlines() if head else ():
+            key, _, value = line.partition(":")
+            if key.strip() in ("satz", "namen") and value.strip():
+                life[key.strip()] = value.strip()
+
+        def image(target, caption):
+            crop = re.fullmatch(r"(.+?) ((?:\d+(?:\.\d+)?%\s*){4})", target)    # Ausschnitt: links oben rechts unten, in Prozent
+            target, box = (crop[1], [float(x) for x in crop[2].replace("%", " ").split()]) if crop else (target, None)
+            if box and not (0 <= box[0] < box[2] <= 100 and 0 <= box[1] < box[3] <= 100):
+                wrong.append(f"{path.name}: Ausschnitt unklar: {crop[2]}")
+                box = None
+            if target in files:
+                return dict(files[target], caption=caption, box=box)
+            wrong.append(f"{path.name}: Bild fehlt im Verzeichnis: {target}")
+
+        def note(m):
+            target = m[1].strip()
+            if target not in order:
+                search = re.fullmatch(r"Suche (\d+)", target)
+                if target in files:
+                    source = files[target]
+                elif search and int(search[1]) in numbers:
+                    source = numbers[int(search[1])]
+                else:
+                    if search or re.search(r"\.(jpe?g|png|webp|gif|md|txt)$", target, re.I):
+                        wrong.append(f"{path.name}: Quelle nicht gefunden: {target}")
+                    source = dict(text=target)
+                order.append(target)
+                life["sources"].append(source)
+            return f"[[{order.index(target) + 1}]]"
+
+        for block in re.split(r"\n\s*\n", text[head.end():] if head else text):
+            block = " ".join(block.split())
+            picture = re.fullmatch(r"!\[(.*?)\]\((.+?)\)", block)
+            if picture:
+                found = image(picture[2], picture[1])
+                if found and "image" not in life:
+                    life["image"] = found                               # das erste Bild steht oben im Kasten
+                elif found:
+                    life["blocks"].append(dict(image=found))
+            elif block.startswith("#"):
+                life["blocks"].append(dict(title=block.lstrip("# ")))
+            elif block:
+                life["blocks"].append(dict(text=re.sub(r"\[\^(.+?)\]", note, block)))
+        lives[path.stem] = life
+    # Ohne eigenen Text: ein Bildnis, auf dem nur diese Person steht
+    for d in data["documents"]:
+        for n, p in enumerate(d["pages"]):
+            if p["image"] and p["href"] and len(p["persons"]) == 1 and FACE.search(p["file"].rsplit("/", 1)[-1]):
+                life = lives.setdefault(str(p["persons"][0]), dict(blocks=[], sources=[]))
+                life.setdefault("image", dict(doc=d["key"], page=n, caption=p["title"]))
+    data["lives"] = lives
+    return wrong
 
 
 def read_places(book, data):
@@ -433,10 +512,13 @@ def main():
         PREVIEWS = ROOT / "ansicht" / "vorschau-beispiel"
     if not a.buch.is_file():
         ap.error(f"Forschungsbuch nicht gefunden: {a.buch}\nNoch keines angelegt? Siehe README.md, oder mit --beispiel die Beispielfamilie ansehen.")
-    data, hidden = load(a.buch)
+    data, secrets, numbers = load(a.buch)
     add_previews(data["documents"])
     odd_known, waiting = read_known(a.buch.parent, data)                # vor den Orten: Geburt und Tod übernehmen den Stand
     data["places"], data["events"], unknown = read_places(a.buch.parent, data)
+    odd_lives = read_lives(a.buch.parent, data, numbers, secrets)
+    for p in (p for d in data["documents"] for p in d["pages"]):
+        del p["file"]
     odd, odd_register = read_parents(a.buch.parent, data), data.pop("registerOdd")
     assumed = assume_places(data)
     data["events"] += assumed
@@ -471,8 +553,10 @@ def main():
         print(f"Achtung, bekannt.csv passt nicht zum Forschungsbuch: {'; '.join(odd_known)}")
     if waiting:
         print(f"Persönlich bekannt, wartet noch auf das Ja des Nutzers: {waiting}")
-    if hidden:
-        print(f"Vertraulich, nicht in der Ansicht: {hidden}")
+    if odd_lives:
+        print(f"Achtung, Lebensgeschichten: {'; '.join(odd_lives)}")
+    if secrets:
+        print(f"Vertraulich, nicht in der Ansicht: {len(secrets)}")
     for p in (p for d in data["documents"] for p in d["pages"]):
         if not p["href"]:
             print(f"Achtung, Datei fehlt: {p['title']}")

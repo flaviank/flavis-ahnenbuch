@@ -17,7 +17,7 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;--side:0px}
 body.open{--side:374px}
-body[data-view=dokumente]{--side:0px}body[data-view=dokumente] aside{display:none}
+body:is([data-view=dokumente],[data-view=seite]){--side:0px}body:is([data-view=dokumente],[data-view=seite]) aside{display:none}
 button,input,select{font:inherit;color:inherit}
 button,select,input{min-height:36px;border:0;border-radius:99px;background:var(--soft);padding:4px 14px}
 button{cursor:pointer}button:hover{background:var(--line)}
@@ -206,6 +206,23 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 16px;margin:14p
 .tile .yr{display:flex;align-items:center;gap:6px;font:400 25px/1.2 var(--serif)}.tile .yr .ln:nth-of-type(1){margin-left:4px}
 .tile b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:400 16px/1.3 var(--serif);margin:2px 0 3px}
 .tile small{display:block;font-size:13px}
+/* Eigene Seite je Person: Text links, Kasten mit Bild und Lebensdaten rechts, am Handy der Kasten zuerst */
+#seite article{max-width:1060px;margin:0 auto}#seite .where{color:var(--dim);font-size:14px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+#seite h2{font-size:46px;line-height:1.08;letter-spacing:-.01em}#seite .also{font:italic 17px/1.4 var(--serif);color:var(--dim);margin:6px 0 0}
+#seite .lead{font:400 21px/1.42 var(--serif);max-width:36em;margin:12px 0 0}
+#seite .cols{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:0 48px;align-items:start;margin-top:26px;padding-top:26px;border-top:1px solid var(--line)}
+#seite h3{font:400 25px/1.25 var(--serif);margin:36px 0 10px}#seite .text>h3:first-child{margin-top:0}
+#seite .story p{font:400 18px/1.62 var(--serif);margin:0 0 14px;max-width:38em}#seite .story h4{font:italic 400 20px/1.3 var(--serif);margin:24px 0 6px}
+#seite sup{line-height:0;font-size:12px}#seite sup button{min-height:0;padding:0 2px;border-radius:3px;background:none;color:var(--link);font:500 12px/1 system-ui,sans-serif}#seite sup button:hover{text-decoration:underline}
+#seite figure{margin:0}#seite figure button{display:block;padding:0;min-height:0;border-radius:3px;background:none;width:100%}#seite figure img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain;border-radius:3px}
+#seite .crop{display:block;position:relative;overflow:hidden;border-radius:3px;aspect-ratio:3/4}#seite figure .crop img{position:absolute;max-width:none;max-height:none;border-radius:0}
+#seite figcaption{font-size:13px;line-height:1.4;color:var(--dim);margin:7px 0 0}#seite .story figure{float:right;clear:right;width:210px;margin:5px 0 16px 26px}
+.box{background:var(--card);box-shadow:var(--shade);border-radius:18px;padding:18px;font-size:15px}.box figure{margin:0 0 16px!important}.box dl{margin:0;gap:9px 14px}.box dd small{display:flex;align-items:center;font-size:13px}.box dd+dd{grid-column:2}
+#seite ul,#seite ol{list-style:none;margin:0;padding:0}#seite .course li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding:8px 0;border-top:1px solid var(--line)}#seite .course li:first-child{border:0}#seite .course time{color:var(--dim)}
+#seite .pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:24px 20px}#seite .pics .view{height:170px}#seite .pics .mat img{max-height:156px}
+#seite .sources{counter-reset:s}#seite .sources li{counter-increment:s;display:flex;gap:10px;padding:4px 0;font-size:15px;border-radius:6px}#seite .sources li::before{content:counter(s);color:var(--dim);min-width:20px;text-align:right}#seite .sources li>span{flex:1}#seite .sources li.hit{background:var(--soft)}
+@media(max-width:900px){#seite{padding:14px 0 30px}#seite h2{font-size:36px}#seite .cols{display:flex;flex-direction:column;gap:26px}#seite .cols>*{width:100%}#seite .box{order:-1}#seite .course li{grid-template-columns:84px minmax(0,1fr)}}
+@media(max-width:560px){#seite .story figure{float:none;width:100%;margin:6px 0 18px}#seite .story figure img{max-height:340px}}
 /* Vollansicht, immer dunkel */
 #viewer{color-scheme:dark;border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#101310;color:var(--ink);font-size:16px;overscroll-behavior:contain}
 #viewer:focus-visible{outline:none}
@@ -255,7 +272,7 @@ aside{position:absolute;right:22px;top:80px;bottom:26px;width:352px;z-index:4}
 #myearbar{padding:6px 14px 2px 10px;border-radius:16px;background:color-mix(in oklab,var(--card) 88%,transparent);box-shadow:var(--shade)}
 #credit{position:absolute;left:calc((100% - var(--side))/2);transform:translateX(-50%);bottom:5px;white-space:nowrap;z-index:2}#karte .keys{background:color-mix(in oklab,var(--card) 88%,transparent)}
 .keys{position:fixed;left:calc((100% - var(--side))/2);transform:translateX(-50%);bottom:calc(var(--floor) + var(--rise));flex-wrap:nowrap;white-space:nowrap;padding:1px 14px;border-radius:99px;background:var(--bg)}
-#personen,#forschung,#dokumente{position:absolute;inset:0 var(--side) 0 0;overflow:auto;padding:88px 28px 110px}
+#personen,#forschung,#dokumente,#seite{position:absolute;inset:0 var(--side) 0 0;overflow:auto;padding:88px 28px 110px}
 body:not([data-view=kreis],[data-view=karte]) header::before{content:'';position:absolute;inset:0 var(--side) -14px 0;z-index:-1;background:linear-gradient(var(--bg) 72%,transparent)}
 }
 @media(min-width:901px) and (max-width:1400px){#proofs,.keys.level{flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - var(--side) - 40px);border-radius:18px}}
@@ -335,6 +352,7 @@ body.lift{padding-bottom:70vh}
 <div class="bar"><input id="dtext" type="search" placeholder="Titel, Person oder Ort" aria-label="Dokumente durchsuchen"><select id="dkind" aria-label="Art"></select></div>
 <ul id="shelf"></ul>
 </section>
+<section id="seite" hidden></section>
 <section id="forschung" hidden><h2 class="big">Forschung</h2><div></div></section>
 <aside id="side" aria-label="Personendetails"><button id="grip" aria-label="Fenster größer oder kleiner"></button><button id="close" aria-label="Details schließen" title="Schließen">×</button><div id="detail"></div><p id="foot"></p></aside>
 </main>
@@ -1441,6 +1459,7 @@ function detail() {
   const person = id => [el('button', { className: 'who', onclick: () => open(id) }, P.get(id).name, ' ', el('small', {}, life(P.get(id))))];
   const missing = [!p.birth && 'Geburtsdatum', !p.birthPlace && 'Geburtsort', p.dead && !p.death && 'Sterbedatum', p.dead && !p.deathPlace && 'Sterbeort', !p.surname && 'Geburtsname', of(roots, cur).length < 2 && (of(roots, cur).length ? 'ein Elternteil' : 'beide Eltern')].filter(Boolean);
   box.replaceChildren(el('h2', {}, p.name), el('p', {}, dot(p.level), LEVEL[p.level] + knownBy(p)),
+    el('div', { className: 'acts' }, el('button', { onclick: () => nav('seite') }, 'Ganze Seite öffnen')),
     el('dl', {}, ...fact('Familie', p.surname), ...fact('Geboren', p.birth, p.birthPlace), ...fact('Gestorben', p.death || (p.dead && 'Datum unbekannt'), p.deathPlace),
       ...assumed.has(cur) ? [el('dt', {}, 'Ort vermutet'), el('dd', {}, `${TOWN.get(assumed.get(cur).place).name} (${whence(assumed.get(cur))})`)] : []),
     p.note ? el('p', {}, p.note) : '', ...link(cur),
@@ -1456,6 +1475,50 @@ function detail() {
       view !== 'karte' && mapped(cur).length > 0 && el('button', { onclick: () => { nav('karte'); seek(cur, true); } }, 'Auf der Karte zeigen'),
       cur !== start && el('button', { onclick: () => { start = cur; try { localStorage.setItem('stammbaum-start', cur); } catch {} drawn = ''; show(); research(); } }, 'Als Ausgangsperson festlegen')));
   $('side').scrollTop = 0;
+}
+
+// ---------- Eigene Seite je Person ----------
+// Alles kommt aus dem Forschungsbuch. Nur Satz, frühere Namen, Text und Bilder stehen in forschungsbuch/leben/
+let opened = null;
+// Zeigt nur einen Ausschnitt [links, oben, rechts, unten] in Prozent
+function cropped(box, img) {
+  if (!box) return img; const [l, t, r, b] = box, w = r - l, h = b - t, frame = el('span', { className: 'crop' }, img);
+  img.onload = () => { frame.style.aspectRatio = `${img.naturalWidth * w} / ${img.naturalHeight * h}`; };
+  Object.assign(img.style, { width: 1e4 / w + '%', left: -100 * l / w + '%', top: -100 * t / h + '%' }); return frame;
+}
+function dossier() {
+  const p = P.get(cur), box = $('seite'); if (!p) return box.replaceChildren(el('p', {}, 'Noch keine Personen im Forschungsbuch.'));
+  const tale = D.lives[cur] || { blocks: [], sources: [] }, steps = cur === start ? [] : chain(cur), ln = lineOf(cur), docs = DOCS.filter(d => d.persons.includes(cur)), qs = D.questions.filter(q => q.person === cur), byKey = k => DOCS.find(d => d.key === k);
+  const status = x => el('small', {}, dot(x.level), LEVEL[x.level] + knownBy(x)), a = year(p.birth), b = year(p.death), exact = [p.birth, p.death].every(s => /^\d{4}-\d\d-\d\d$/.test(s || ''));
+  const age = a && b && ![p.birth, p.death].some(s => /[a-zäöü?]|\d{4}-\d{4}/i.test(s)) ? exact ? `mit ${b - a - (p.death.slice(5) < p.birth.slice(5))} Jahren` : `mit etwa ${b - a} Jahren` : '';
+  const fact = (k, ...v) => { const x = v.filter(Boolean); return x.length ? [el('dt', {}, k), ...x.map(y => el('dd', {}, ...[y].flat()))] : []; };
+  const figure = i => { const d = byKey(i.doc), g = d.pages[i.page]; return el('figure', {}, el('button', { onclick: () => look(d, i.page, docs.includes(d) ? docs : [d]), ariaLabel: `${i.caption || d.title}, groß ansehen` }, cropped(i.box, el('img', { src: g.pretty || g.href || g.thumb, alt: i.caption || d.title }))), i.caption && el('figcaption', {}, i.caption)); };
+  const point = n => el('sup', {}, el('button', { title: 'Zur Quelle', ariaLabel: `Quelle ${n}`, onclick: () => { const li = $('seite').querySelectorAll('.sources li')[n - 1]; for (const x of li.parentNode.children) x.classList.toggle('hit', x === li); li.scrollIntoView({ block: 'center' }); } }, String(n)));
+  const cited = s => s.split(/\[\[(\d+)\]\]/).map((x, i) => i % 2 ? point(+x) : x);
+  const events = D.events.filter(e => !e.assumed && e.persons.includes(cur)).sort((x, y) => (x.date.match(/\d{4}.*/) || ['9999'])[0].localeCompare((y.date.match(/\d{4}.*/) || ['9999'])[0]));
+  const jobs = [...new Set(events.filter(e => e.kind === 'Beruf' && e.text).map(e => e.text))];
+  const section = (title, ...kids) => [el('h3', {}, title), ...kids];
+  const tiles = docs.filter(d => d.pages[bestPage(d, cur)[0]].image).map(d => { const [n] = bestPage(d, cur); return el('li', {}, el('button', { className: 'tile', onclick: () => look(d, n, docs) }, el('span', { className: 'view' }, framed(d.pages[n])), el('b', {}, d.title), el('small', {}, day(d.date)))); });
+  const missing = [!p.birth && 'Geburtsdatum', !p.birthPlace && 'Geburtsort', p.dead && !p.death && 'Sterbedatum', p.dead && !p.deathPlace && 'Sterbeort', of(roots, cur).length < 2 && (of(roots, cur).length ? 'ein Elternteil' : 'beide Eltern')].filter(Boolean);
+  const text = el('div', { className: 'text' },
+    ...tale.blocks.length ? section('Leben', el('div', { className: 'story' }, ...tale.blocks.map(x => x.title ? el('h4', {}, x.title) : x.image ? figure(x.image) : el('p', {}, ...cited(x.text))))) : [],
+    ...p.note ? tale.blocks.length ? [el('details', {}, el('summary', {}, 'Notiz aus der Forschung'), ...prose(p.note))] : section('Was wir wissen', el('div', { className: 'story' }, ...prose(p.note))) : [],
+    ...events.length ? section('Stationen', el('ul', { className: 'course' }, ...events.map(e => el('li', {}, el('time', {}, day(e.date) || 'ohne Datum'), el('div', {}, [e.kind, TOWN.get(e.place)?.name].filter(Boolean).join(' in '), e.text && el('small', {}, el('br'), e.text), e.stand === 'hinweis' && el('small', {}, el('br'), 'unsicher')))))) : [],
+    ...tiles.length ? section('Bilder und Dokumente', el('ul', { className: 'pics' }, ...tiles)) : [],
+    ...qs.some(q => q.open) || missing.length ? section('Was noch offen ist', el('ul', {}, ...qs.filter(q => q.open).map(q => el('li', {}, q.text)), missing.length ? el('li', {}, 'Es fehlt: ' + missing.join(', ')) : '')) : [],
+    ...tale.sources.length ? section('Quellen', el('ol', { className: 'sources' }, ...tale.sources.map(s => { const d = s.doc && byKey(s.doc); return el('li', {}, el('span', {}, d ? el('button', { className: 'link', onclick: () => look(d, s.page, [d]) }, d.pages[s.page].title) : s.text, d && el('small', {}, ' · ' + day(d.date)), s.link && ' ', web(s.link))); }))) : [],
+    el('p', {}, el('small', {}, 'Herkunft der Lebensdaten: ' + origin(p.origin))));
+  const wed = m => { const r = rel.get(cur + '=' + m); return r && (r.married || r.marriedPlace) && el('small', {}, 'Heirat ' + [date(r.married), r.marriedPlace].filter(Boolean).join(', ')); };
+  const card = el('div', { className: 'box' }, tale.image ? figure(tale.image) : '', el('dl', {},
+    ...fact('Stand', [status(p)]), ...fact('Geboren', (p.birth || p.birthPlace) && [[date(p.birth), p.birthPlace].filter(Boolean).join(', ')]),
+    ...fact('Gestorben', (p.death || p.deathPlace || p.dead) && [[date(p.death) || 'Datum unbekannt', p.deathPlace].filter(Boolean).join(', '), age && el('small', {}, age)].filter(Boolean)), ...fact('Beruf', jobs.join(', ')),
+    ...fact('Eltern', ...of(parents, cur).map(x => [go(x), role(x, cur) && el('small', {}, role(x, cur)), status(rel.get(x + '>' + cur))].filter(Boolean))),
+    ...fact('Partner', ...of(mates, cur).map(m => [go(m), wed(m)].filter(Boolean))), ...fact('Kinder', ...of(kids, cur).map(k => [go(k)])), ...fact('Geschwister', ...siblings(cur).map(k => [go(k)]))));
+  box.replaceChildren(el('article', {}, el('p', { className: 'where' }, ln && spot(ln), [ln && 'Linie ' + ln.name, steps.length && `${kin(steps.length, rank(cur))} von ${P.get(start).name}`].filter(Boolean).join(' · ')),
+    el('h2', {}, p.name), tale.namen && el('p', { className: 'also' }, tale.namen), tale.satz && el('p', { className: 'lead' }, tale.satz),
+    el('div', { className: 'acts' }, el('button', { onclick: () => nav('kreis') }, 'Im Kreis zeigen'), el('button', { onclick: () => nav('baum') }, 'Im Baum zeigen'), mapped(cur).length > 0 && el('button', { onclick: () => { nav('karte'); seek(cur, true); } }, 'Auf der Karte zeigen')),
+    el('div', { className: 'cols' }, text, card)));
+  if (opened !== cur) { opened = cur; box.scrollTop = 0; if (narrow.matches) scrollTo(0, 0); }
 }
 
 // ---------- Personenliste ----------
@@ -1545,7 +1608,7 @@ const center = () => { if (view === 'kreis' && P.has(cur) && !pedigree(mid).has(
 const write = () => { center(); const h = `#${view}/${cur}` + (view === 'kreis' ? '/' + mid : view === 'karte' && town ? '/' + town : ''); if (location.hash !== h) history.pushState(null, '', h); };
 function show() {
   center();
-  for (const v of ['kreis', 'baum', 'karte', 'dokumente', 'personen', 'forschung']) $(v).hidden = v !== view;
+  for (const v of ['kreis', 'baum', 'karte', 'dokumente', 'personen', 'forschung', 'seite']) $(v).hidden = v !== view;
   for (const b of document.querySelectorAll('nav button')) b.dataset.view === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   document.title = view === 'dokumente' ? 'Dokumente – Stammbaum' : P.has(cur) ? `${P.get(cur).name} – Stammbaum` : 'Stammbaum';
   document.body.dataset.view = view;
@@ -1555,7 +1618,7 @@ function show() {
   if (P.has(start)) $('khome').textContent = $('home').textContent = 'Zu ' + P.get(start).name.split(/\s+/)[0];
   if (view !== 'karte') stopMapPlay();
   if (view === 'karte') reachTown();
-  detail(); if (view === 'baum') tree(); if (view === 'kreis') { stale = true; circle(); } if (view === 'dokumente') gallery(); if (view === 'karte') atlas();
+  detail(); if (view === 'baum') tree(); if (view === 'kreis') { stale = true; circle(); } if (view === 'dokumente') gallery(); if (view === 'seite') dossier(); if (view === 'karte') atlas();
   placed = place();
 }
 function nav(v) { view = v; town = null; write(); show(); if (narrow.matches) dock(false); }

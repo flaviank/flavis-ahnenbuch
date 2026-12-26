@@ -39,7 +39,7 @@ Steht im Forschungsbuch noch fast niemand, führe den Nutzer freundlich durch de
 ## Dokumente ablegen
 - Unverändert nach `unterlagen/<familie>/` kopieren, Name: `JJJJ-MM-TT_dokumentart_nachname-vornamen.endung` (Datum des Ereignisses). Mehrere Seiten: `_seite-1`, `_seite-2` anhängen, Abschriften als `_abschrift.md`.
 - Fotos aus dem Chat sind oft verkleinert: um die Originaldatei bitten.
-- Nur Mac: `werkzeuge/mac/zuschneiden.sh` legt eine gerade Fassung ohne Tisch in `unterlagen/zugeschnitten/` ab. Neue Ergebnisse ansehen, schlechte in `unterlagen/zugeschnitten/ausnahmen.txt` eintragen und mit `--neu` wiederholen.
+- Nur Mac: `werkzeuge/mac/zuschneiden.sh` legt von Handyfotos eine gerade Fassung ohne Tisch in `unterlagen/zugeschnitten/` ab. Bildschirmfotos und Scans bleiben, wie sie sind. Neue Ergebnisse ansehen, schlechte in `unterlagen/zugeschnitten/ausnahmen.txt` eintragen und mit `--neu` wiederholen.
 - Gelesen und geprüft wird immer das Original. Danach in `unterlagen/VERZEICHNIS.md` eintragen und ins Forschungsbuch übernehmen.
 
 ## Listen in `unterlagen/`
@@ -77,6 +77,25 @@ Große Fleißarbeit, etwa ab 20 Buchseiten oder mehreren langen Webseiten, kann 
 - `register.csv`: `suche` (Nummer im Forschungsbuch), `was` (kurz, etwa „Heirat Muster und Beispiel 1852“), `bild` (Film- und Bildnummer), `wo` (wo man das Bild sehen kann), `bejaht` (Datum, an dem der Nutzer Ja gesagt hat, sonst leer). Siehe „Im Register gefunden“. Fehlt die Datei: `python3 einrichten.py`.
 - `bekannt.csv`: `person`, `zu` (leer: die Angaben zur Person selbst, sonst Nummer des Kindes, Elternteils oder Partners: die Verbindung), `von` (Nummer oder Name dessen, der es aus erster Hand weiß), `bejaht` (Datum, an dem der Nutzer Ja gesagt hat, sonst leer). Siehe „Persönlich bekannt“. Fehlt die Datei: `python3 einrichten.py`.
 - `stand`: `beleg`, `amtlich`, `register`, `familie` oder `hinweis`.
+
+## Lebensgeschichten
+Jede Person hat auf der Website eine eigene Seite („Ganze Seite öffnen“). Daten, Familie, Stationen und Dokumente kommen von selbst. Dazu kann es je Person eine Datei `forschungsbuch/leben/NUMMER.md` geben:
+```
+---
+satz: Ein Satz, der das Leben zusammenfasst
+namen: frühere oder andere Namen
+---
+![Bildunterschrift](familie/datei.jpg 4% 5% 51% 89%)
+
+Text des Absatzes.[^familie/datei.jpg] Nächste Aussage.[^Suche 123]
+
+## Zwischenüberschrift
+```
+- Das erste Bild steht oben im Kasten, weitere im Text. Die vier Prozentwerte (links, oben, rechts, unten) wählen einen Ausschnitt und können fehlen. Ohne Bild nimmt die Seite ein Dokument mit `portraet`, `selbstportraet`, `bildnis` oder `passfoto` im Dateinamen, wenn nur diese Person darauf steht.
+- Fußnoten nennen eine Datei aus `VERZEICHNIS.md`, eine Suche oder einen kurzen Text. Jede Aussage braucht eine.
+- Nur schreiben, was belegt ist. Vermutungen als solche nennen. Wenig Material ergibt einen kurzen Text, nichts auffüllen. Sachlich, einfach, ohne Forschungsweg („bei genauerem Lesen“).
+- Bei Lebenden und bei heiklen Themen (Krieg, NS-Zeit, uneheliche Kinder) vorher den Nutzer fragen. Neue Texte dem Nutzer zum Lesen geben.
+- Wer ein vertrauliches Dokument nennt, dessen ganzer Text wird nicht gezeigt.
 
 ## Mehrere Väter oder Mütter
 Wenn Urkunde und Überlieferung verschiedene Väter nennen, oder bei Adoptiv-, Stief- und Pflegeeltern:

@@ -5,9 +5,17 @@
 // in der Datei aus UNTERLAGEN/<familie>/, auch feste Ecken beziehen sich auf sie.
 import CoreImage
 import Foundation
+import ImageIO
 import Vision
 let a = CommandLine.arguments, root = URL(fileURLWithPath: a[1]), out = URL(fileURLWithPath: a[2]), again = a.contains("--neu")
 let fm = FileManager.default, ctx = CIContext()
+// Nur Fotos von Hand haben eine schräge Perspektive. Bildschirmfotos und Scans aus Archiven sind schon gerade,
+// das Geradeziehen würde sie verzerren. Erkannt an der Kamera im Bild, ohne sie am Format 3:4 in Handygröße.
+func isPhoto(_ url: URL, _ w: Double, _ h: Double) -> Bool {
+  guard let s = CGImageSourceCreateWithURL(url as CFURL, nil), let p = CGImageSourceCopyPropertiesAtIndex(s, 0, nil) as? [CFString: Any] else { return false }
+  if (p[kCGImagePropertyTIFFDictionary] as? [CFString: Any])?[kCGImagePropertyTIFFMake] != nil { return true }
+  return max(w, h) >= 1500 && abs(max(w, h) / min(w, h) - 4 / 3) < 0.002
+}
 // ausnahmen.txt: „familie/datei.jpg“ = nicht zuschneiden, „familie/datei.jpg x,y x,y x,y x,y“ = feste Ecken
 // in Bildpunkten von oben links: links oben, rechts oben, rechts unten, links unten
 var skip = Set<String>(), fixed = [String: [CGPoint]]()
@@ -21,9 +29,13 @@ for family in try! fm.contentsOfDirectory(atPath: root.path).sorted() where ![ou
   for name in ((try? fm.contentsOfDirectory(atPath: dir.path)) ?? []).sorted() where ["jpg", "jpeg"].contains((name as NSString).pathExtension.lowercased()) {
     let key = "\(family)/\(name)", target = out.appendingPathComponent(key)
     if skip.contains(key) || name.contains("-nah-") { continue }
-    if !again && fm.fileExists(atPath: target.path) { continue }
     guard let im = CIImage(contentsOf: dir.appendingPathComponent(name), options: [.applyOrientationProperty: true]) else { print("PRÜFEN unlesbar:", key); continue }
     let w = im.extent.width, h = im.extent.height
+    if fixed[key] == nil && !isPhoto(dir.appendingPathComponent(name), w, h) {
+      if fm.fileExists(atPath: target.path) { try! fm.removeItem(at: target); print("wieder Original, kein Handyfoto:", key) }
+      continue
+    }
+    if !again && fm.fileExists(atPath: target.path) { continue }
     var q: [CGPoint], warn = ""
     if let f = fixed[key] { q = f.map { CGPoint(x: $0.x, y: h - $0.y) } } else {
       let r = VNDetectDocumentSegmentationRequest()

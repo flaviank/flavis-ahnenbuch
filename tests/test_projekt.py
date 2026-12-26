@@ -151,6 +151,37 @@ class ProjectTest(unittest.TestCase):
         self.assertEqual(state("2,,1,2026-12-26", birth="1900?", level="hinweis")[0], "hinweis")
         self.assertEqual(state("2,1,1,2026-12-26", origin="nicht amtlich")[1], "familie")
 
+    def test_lives(self):
+        sys.path.insert(0, str(self.copy / "ansicht"))
+        self.addCleanup(sys.path.remove, str(self.copy / "ansicht"))
+        self.addCleanup(sys.modules.pop, "bauen", None)
+        import bauen
+        book = self.copy / "beispiel" / "forschungsbuch"
+        shutil.rmtree(book / "leben", ignore_errors=True)
+        (book / "leben").mkdir()
+
+        def page(file, *persons):
+            return dict(file=file, title=file, persons=list(persons), image=True, href=file)
+
+        def build(text, name="1.md"):
+            (book / "leben" / name).write_text(text, encoding="utf-8")
+            data = dict(people=[dict(id=1), dict(id=2)], documents=[dict(key="a", pages=[page("x/1900_brief_a.jpg", 1, 2), page("x/1900_portraet_b.jpg", 2)])])
+            wrong = bauen.read_lives(book, data, {7: dict(text="Archiv", link=None)}, [dict(pages=[page("x/geheim.jpg", 1)])])
+            (book / "leben" / name).unlink()
+            return data["lives"], wrong
+
+        lives, wrong = build("---\nsatz: Ein Satz: kurz\n---\nText.[^x/1900_brief_a.jpg] Mehr.[^Suche 7] Noch.[^x/1900_brief_a.jpg]\n\n"
+                             "![Bild](x/1900_portraet_b.jpg 10% 0% 50% 100%)\n\n## Titel\n")
+        self.assertEqual(wrong, [])
+        self.assertEqual(lives["1"]["satz"], "Ein Satz: kurz")
+        self.assertEqual(lives["1"]["blocks"], [dict(text="Text.[[1]] Mehr.[[2]] Noch.[[1]]"), dict(title="Titel")])
+        self.assertEqual([s.get("doc") for s in lives["1"]["sources"]], ["a", None])
+        self.assertEqual(lives["1"]["image"]["box"], [10, 0, 50, 100])
+        self.assertEqual(lives["2"]["image"]["page"], 1)                                 # Bildnis findet sich von selbst
+        self.assertNotIn("1", build("Aus einem Brief.[^x/geheim.jpg]")[0])               # Vertrauliches bleibt draußen
+        for text, name in (("Text.[^Suche 99]", "1.md"), ("Text.[^x/fehlt.jpg]", "1.md"), ("![B](x/fehlt.jpg)", "1.md"), ("Text.", "99.md")):
+            self.assertEqual(len(build(text, name)[1]), 1, text)
+
     def test_setup_keeps_existing_files(self):
         self.run_script("einrichten.py")
         note = self.copy / "STAND.md"
@@ -195,6 +226,8 @@ class ProjectTest(unittest.TestCase):
 
     def test_links_between_files(self):
         for page in self.copy.rglob("*.md"):
+            if page.parent.name == "leben":                              # Pfade gelten dort ab unterlagen/, das prüft bauen.py
+                continue
             for link in re.findall(r"\]\((?!https?:|#|mailto:)([^)\s]+)\)", page.read_text(encoding="utf-8")):
                 self.assertTrue((page.parent / link.split("#")[0]).exists(), f"{page.name}: {link}")
 

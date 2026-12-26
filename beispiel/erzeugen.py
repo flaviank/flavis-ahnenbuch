@@ -124,6 +124,19 @@ def main():
         ((2, 1, 1), (3, 1, 1), (2, 0, 1), (3, 0, 1), (5, 2, 2), (5, 0, 1), (7, 3, 3), (7, 0, 1), (6, 3, 3), (1, 0, 3))])
     write("geschichten.csv", "id,linie,personen,titel,text,stand,quelle", [
         ("G001", "Zellwegli", f"{ids[7]}|{ids[6]}", "Vom Berg ans Meer", "Verena kam aus Appenzell nach Lübeck und blieb wegen eines Krabbenfischers im Norden.", "familie", "Erfunden")])
+    (BOOK / "leben").mkdir()
+    (BOOK / "leben" / f"{ids[8]}.md").write_text("""---
+satz: Salzarbeiter in Hallstatt, der sein ganzes Leben am See blieb
+namen: in der Familie Hias genannt
+---
+Matthäus Tannhuber kam 1894 in Hallstatt zur Welt. Der Vater Leopold war Salzarbeiter, Pate war Anton Salzwimmer.[^tannhuber/1894-09-20_taufeintrag_tannhuber-matthaeus.jpg]
+
+## Am See
+
+1922 heiratete er Theresia Salzwimmer. Die Familie erzählt, dass er jeden Sonntag über den See ruderte.[^Erzählt in der Familie, erfunden]
+
+![Der Taufeintrag von 1894](tannhuber/1894-09-20_taufeintrag_tannhuber-matthaeus.jpg)
+""", encoding="utf-8")
     print(f"{len(ids) + 1} erfundene Personen angelegt in {BOOK}")
 
 
