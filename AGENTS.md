@@ -91,7 +91,7 @@ Die Farbstärke in der Ansicht kommt aus der Herkunft (`--origin`) im Forschungs
 - Urkunde, Kirchenbuch, Matrik, Standesamt, Zivilstand, Register: Dokument vorhanden
 - „amtlich beglaubigt“ oder „kirchlich beglaubigt“, etwa im Ahnenpass: amtlich beglaubigt
 - `told by family`: laut Familie
-- alles andere, auch fremde Stammbäume: unsicher
+- alles andere, auch fremde Stammbäume und alles mit dem Wort „Index“: unsicher
 
 Diese Wörter daher nur verwenden, wenn sie stimmen. „Laut fremdem Stammbaum im Kirchenbuch“ würde fälschlich als Dokument zählen.
 

@@ -29,6 +29,8 @@ PREVIEWS = ROOT / "ansicht" / "vorschau"
 TOLD = re.compile(r"user|told by (the )?(user|family)( \([^)]*\))?", re.I)
 # „ohne Urkunde“ ist kein Beleg
 RECORD = re.compile(r"(?<!ohne )(?:urkunde|matrik|kirchenbuch|taufbuch|trauungsbuch|sterbebuch|geburtenbuch|standesamt|zivilstand|pfarrbuch|stammbuch|certificate|register)", re.I)
+# „Kirchenbuch, nur Index“: das Original hat niemand gesehen
+INDEX = re.compile(r"\bindex\b", re.I)
 # Ahnenpass: vom Amt oder Pfarramt gestempelt, also mit der Urkunde verglichen, aber nicht das Original
 CERTIFIED = re.compile(r"(?<!nicht )beglaubigt", re.I)
 # So heißt die Quelle für Familienpapiere im Forschungsbuch
@@ -55,6 +57,7 @@ def origin_level(origin):
         return "familie"
     if STRUCK.search(origin) or "nicht beglaubigt" in origin.lower():
         return "hinweis"
+    origin = ";".join(part for part in origin.split(";") if not INDEX.search(part))
     if RECORD.search(origin):
         return "beleg"
     return "amtlich" if CERTIFIED.search(origin) else "hinweis"

@@ -85,6 +85,15 @@ class ProjectTest(unittest.TestCase):
             data = bauen.load(book)[0]
             self.assertEqual(next(p["level"] for p in data["people"] if p["id"] == person), level, pages)
 
+    def test_index_is_no_document(self):
+        sys.path.insert(0, str(self.copy / "ansicht"))
+        self.addCleanup(sys.path.remove, str(self.copy / "ansicht"))
+        self.addCleanup(sys.modules.pop, "bauen", None)
+        import bauen
+        for origin, level in (("Kirchenbuch, nur Index", "hinweis"), ("Taufbuch", "beleg"), ("Ahnenpass, beglaubigt; Index Standesamt", "amtlich"),
+                              ("Geburtsurkunde; Kirchenbuch, nur Index", "beleg")):
+            self.assertEqual(bauen.origin_level(origin), level, origin)
+
     def test_register_level(self):
         sys.path.insert(0, str(self.copy / "ansicht"))
         self.addCleanup(sys.path.remove, str(self.copy / "ansicht"))
