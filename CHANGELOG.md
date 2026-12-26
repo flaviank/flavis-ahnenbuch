@@ -2,7 +2,7 @@
 
 Was sich für Nutzer geändert hat, das Neueste zuerst.
 
-## Noch nicht veröffentlicht
+## 1.4 (26.12.2026)
 - Stammbaum: Die Linien zeigen jetzt mit Farbe und Strichart, wie sicher eine Verbindung ist, von „Dokument vorhanden“ (grün, durchgezogen) bis „Unsicher“ (orange, gepunktet). Die Erklärung steht darunter.
 - Forschung: Balken zeigen je Generation, wie viele Vorfahren bekannt und wie gut sie belegt sind. Ein Klick auf eine Zeile zeigt, wer noch fehlt und wer noch kein Dokument hat.
 - Details einer Person: Bei Vorfahren steht jetzt, wie sie mit der Ausgangsperson verbunden sind, Schritt für Schritt, und welcher Schritt am schwächsten belegt ist.
