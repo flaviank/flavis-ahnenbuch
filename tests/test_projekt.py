@@ -91,7 +91,10 @@ class ProjectTest(unittest.TestCase):
         self.addCleanup(sys.modules.pop, "bauen", None)
         import bauen
         for origin, level in (("Kirchenbuch, nur Index", "hinweis"), ("Taufbuch", "beleg"), ("Ahnenpass, beglaubigt; Index Standesamt", "amtlich"),
-                              ("Geburtsurkunde; Kirchenbuch, nur Index", "beleg")):
+                              ("Geburtsurkunde; Kirchenbuch, nur Index", "beleg"),
+                              ("Archion, Kirchenbücher Musterdorf", "beleg"), ("Taufeintrag des Sohnes, Musterdorf 1802", "beleg"),
+                              ("Heiratsbuch Musterdorf, S. 4", "beleg"), ("Heiratsbuch Musterdorf, S. 4. Vermutung", "hinweis"),
+                              ("Taufeintrag, nur Index", "hinweis")):
             self.assertEqual(bauen.origin_level(origin), level, origin)
 
     def test_register_level(self):

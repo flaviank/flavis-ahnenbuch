@@ -28,7 +28,9 @@ DOCS = ROOT / "unterlagen"
 PREVIEWS = ROOT / "ansicht" / "vorschau"
 TOLD = re.compile(r"user|told by (the )?(user|family)( \([^)]*\))?", re.I)
 # „ohne Urkunde“ ist kein Beleg
-RECORD = re.compile(r"(?<!ohne )(?:urkunde|matrik|kirchenbuch|taufbuch|trauungsbuch|sterbebuch|geburtenbuch|standesamt|zivilstand|pfarrbuch|stammbuch|certificate|register)", re.I)
+RECORD = re.compile(r"(?<!ohne )(?:urkunde|matrik|kirchenb[uü]ch|taufbuch|trauungsbuch|traubuch|heiratsbuch|sterbebuch|totenbuch|(?:tauf|trau|heirats|geburts|sterbe|begräbnis)eintrag|geburtenbuch|standesamt|zivilstand|pfarrbuch|stammbuch|certificate|register)", re.I)
+# Steht die Vermutung schon in der Herkunft, hilft auch ein Kirchenbuch nicht
+GUESS = re.compile(r"\b(vermut|wahrscheinlich|probably|possibly)", re.I)
 # „Kirchenbuch, nur Index“: das Original hat niemand gesehen
 INDEX = re.compile(r"\bindex\b", re.I)
 # Ahnenpass: vom Amt oder Pfarramt gestempelt, also mit der Urkunde verglichen, aber nicht das Original
@@ -55,7 +57,7 @@ def origin_level(origin):
     origin = (origin or "").strip()
     if TOLD.fullmatch(origin):
         return "familie"
-    if STRUCK.search(origin) or "nicht beglaubigt" in origin.lower():
+    if STRUCK.search(origin) or GUESS.search(origin) or "nicht beglaubigt" in origin.lower():
         return "hinweis"
     origin = ";".join(part for part in origin.split(";") if not INDEX.search(part))
     if RECORD.search(origin):
