@@ -113,7 +113,8 @@ def main():
     write("ereignisse.csv", "id,personen,art,von,bis,ort,folge,text,stand,quelle", [
         ("E001", ids[32], "Beruf", "1850", "1888", place["Hallstatt"], "", "Arbeiter im Salzbergwerk", "beleg", "Erfunden"),
         ("E002", ids[24], "Beruf", "1880", "1915", place["Husum"], "", "Krabbenfischer", "beleg", "Erfunden"),
-        ("E003", ids[7], "Wohnort", "1955", "1959", place["Lübeck"], "", "Arbeitete in einer Marzipanfabrik", "familie", "Erfunden")])
+        ("E003", ids[7], "Wohnort", "1955", "1959", place["Lübeck"], "", "Arbeitete in einer Marzipanfabrik", "familie", "Erfunden"),
+        ("E004", ids[7], "Beruf", "", "", "", "", "Zuckerbäckerin", "familie", "Erfunden")])
     write("eltern.csv", "kind,elternteil,art,text", [
         (ids[24], ids[48], "rechtlich", "Steht im Taufbuch als Vater, Ehemann der Mutter."),
         (ids[24], other, "leiblich", "Erzählt die Familie, eine Urkunde gibt es nicht.")])

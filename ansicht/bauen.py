@@ -444,7 +444,10 @@ def read_lives(book, data, numbers, secrets):
 
 
 def read_places(book, data):
-    """Orte und Ereignisse für die Karte: Geburt, Tod und Heirat aus dem Forschungsbuch, der Rest aus ereignisse.csv."""
+    """Orte und Ereignisse: Geburt, Tod und Heirat aus dem Forschungsbuch, der Rest aus ereignisse.csv.
+
+    Ereignisse ohne Ort (place ist None) stehen nur bei der Person, nicht auf der Karte.
+    """
     places, spelled, unknown, events = [], {}, set(), []
     for o in table(book / "orte.csv"):
         places.append(dict(id=o["id"], name=o["name"], now=o["heute"], area=o["region"], land=o["land"],
@@ -469,12 +472,12 @@ def read_places(book, data):
     ids, known = {p["id"] for p in data["people"]}, {o["id"] for o in places}
     for e in table(book / "ereignisse.csv"):
         persons = [int(i) for i in e["personen"].split("|") if i.strip().isdigit() and int(i) in ids]
-        if not persons or not e["ort"] or "vertraulich" in " ".join(e.values()).lower():
+        if not persons or "vertraulich" in " ".join(e.values()).lower():
             continue
-        if e["ort"] not in known:
+        if e["ort"] and e["ort"] not in known:
             unknown.add(e["ort"])
             continue
-        events.append(dict(persons=persons, kind=e["art"], date="–".join(filter(None, [e["von"], e["bis"]])), place=e["ort"], text=e["text"], stand=e["stand"]))
+        events.append(dict(persons=persons, kind=e["art"], date="–".join(filter(None, [e["von"], e["bis"]])), place=e["ort"] or None, text=e["text"], stand=e["stand"]))
     used = {e["place"] for e in events}
     places = [o for o in places if o["id"] in used]
     return places, events, sorted(unknown)
@@ -487,7 +490,7 @@ def assume_places(data):
     """
     pinned, known, near = {o["id"] for o in data["places"] if o["lat"] is not None}, {}, {}
     for e in data["events"]:
-        for i in e["persons"]:
+        for i in e["persons"] if e["place"] else ():
             known.setdefault(i, []).append(e)
     for r in data["relations"]:
         if r["kind"] == "spouse":

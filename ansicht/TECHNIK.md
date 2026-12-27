@@ -117,7 +117,7 @@ Neues kommt nur dazu, wenn es etwas ersetzt oder in einen vorhandenen Platz pass
 | Datei | Inhalt | Spalten |
 |---|---|---|
 | `orte.csv` | jeder Ort einmal | `id` (O…), `name`, `heute`, `region`, `land`, `lat`, `lon`, `genauigkeit` (ort, ungefähr, unklar), `schreibweisen` (genau wie in `research.db`, mit `\|` getrennt), `notiz` |
-| `ereignisse.csv` | alles zwischen Geburt und Tod | `id` (E…), `personen` (Nummern aus `research.db`, mit `\|` getrennt), `art`, `von`, `bis`, `ort` (O…), `folge` (Reihenfolge, wenn Jahre fehlen), `text`, `stand`, `quelle` |
+| `ereignisse.csv` | alles zwischen Geburt und Tod | `id` (E…), `personen` (Nummern aus `research.db`, mit `\|` getrennt), `art`, `von`, `bis`, `ort` (O…), `folge` (Reihenfolge, wenn Jahre fehlen), `text`, `stand`, `quelle`. Ohne `ort` steht es nur bei der Person, nicht auf der Karte |
 | `eltern.csv` | Art der Elternschaft, nur für besondere Fälle | `kind`, `elternteil` (Nummern aus `research.db`), `art` (leiblich, rechtlich, adoptiv, stief, pflege), `text` |
 | `register.csv` | Funde in Registern und Abschriften, deren Bild noch fehlt | `suche` (Nummer aus `research.db`), `was`, `bild`, `wo`, `bejaht` (Datum) |
 | `bekannt.csv` | Wissen aus erster Hand | `person`, `zu` (leer oder Nummer: die Verbindung), `von` (Nummer oder Name), `bejaht` (Datum) |

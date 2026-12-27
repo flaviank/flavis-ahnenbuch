@@ -3,6 +3,7 @@
 Was sich für Nutzer geändert hat, das Neueste zuerst.
 
 ## Noch nicht veröffentlicht
+- Der Beruf steht jetzt auch in den kurzen Details einer Person. Berufe und andere Ereignisse ohne Ort werden angezeigt, bisher fehlten sie auf der Website.
 - Stufen: Auch „Kirchenbücher“, „Taufeintrag“, „Heiratsbuch“ und ähnliche Angaben zählen jetzt als Dokument. Bisher standen solche Personen zu Unrecht auf „unsicher“. Steht „Vermutung“ dabei, bleibt es unsicher.
 - Verlässlichere Suche: Bringt eine Suchmaske keinen Treffer, macht der Agent eine Gegenprobe mit einem Namen, der sicher drinsteht. Schwer lesbare Einträge, an denen eine Elternverbindung hängt, liest ein zweites Modell, ohne die Vermutung zu kennen. Beide Ideen stammen aus [Paper Trail](https://github.com/nachoiacovino/skills/tree/main/skills/paper-trail) von Nacho Iacovino.
 - Aufgeräumt: Vorne stehen nur noch Kreis, Baum, Karte und Geschichten. Dokumente, Personen und Forschung liegen unter „Mehr“.

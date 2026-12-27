@@ -1086,9 +1086,12 @@ $('vprev').onclick = () => step(-1); $('vnext').onclick = () => step(1); $('vclo
 const ATLAS = /*KARTE*/null, OPEN = 'offen', NEAREST = 2500;
 const TOWN = new Map(D.places.map(o => [o.id, { ...o, x: o.lon, y: o.lat == null ? null : -Math.log(Math.tan(Math.PI / 4 + o.lat * Math.PI / 360)) * 180 / Math.PI, events: [], people: new Set() }]));
 const visits = new Map();                                               // Person → ihre Orte
-for (const e of D.events) for (const id of e.persons) if (P.has(id)) { const o = TOWN.get(e.place); o.events.push([id, e]); o.people.add(id); add(visits, id, o); }
+for (const e of D.events) if (e.place) for (const id of e.persons) if (P.has(id)) { const o = TOWN.get(e.place); o.events.push([id, e]); o.people.add(id); add(visits, id, o); }
 const mapped = id => of(visits, id).filter(o => o.y != null);
 const assumed = new Map(D.events.filter(e => e.assumed).map(e => [e.persons[0], e]));      // Person → vermuteter Ort, nach Kind oder Partner
+// Berufe einer Person, der Zeit nach und ohne Doppelte. Unsicher ist einer nur, wenn ihn kein besserer Eintrag nennt
+const jobsOf = id => { const jobs = new Map(); for (const e of D.events.filter(e => e.kind === 'Beruf' && e.text && e.persons.includes(id)).sort((a, b) => (year(a.date) ?? 9999) - (year(b.date) ?? 9999))) jobs.set(e.text, (jobs.get(e.text) ?? true) && e.stand === 'hinweis'); return [...jobs]; };
+const jobLines = id => { const all = jobsOf(id), few = all.length > 4 ? all.slice(0, 3) : all; return [...few.map(([text, vague]) => el('div', {}, text, vague && el('small', {}, ' (unsicher)'))), ...(few.length < all.length ? [el('small', {}, `und ${all.length - few.length} weitere`)] : [])]; };
 const whence = e => `${({ Geburt: 'Geburtsort', Tod: 'Sterbeort', Heirat: 'Heiratsort', Taufe: 'Taufort' })[e.kind] || 'Ort'} ${e.assumed === 'kind' ? 'des Kindes' : 'des Partners'} ${P.get(e.by).name}`;
 let town = null, only = 0, grown = '', tops = [], spots = [], labels = [], turning = 0, home = null, drawnAt = 0;
 let mYear = null, mTimeline = false, mStrip = null, mPlay = 0, mPlayAt = 0, mPlayPos = 0, mLinesKey = '', mFull = false;
@@ -1510,6 +1513,7 @@ function brief(p, box) {
     el('div', { className: 'acts' }, el('button', { onclick: () => nav('seite') }, 'Ganze Seite öffnen'), view === 'kreis' && cur !== mid && el('button', { onclick: () => { mid = cur; write(); show(); } }, 'In die Mitte stellen')),
     el('dl', {}, ...fact('Geboren', ...when2(p.birth, p.birthPlace)), ...fact('Gestorben', ...when2(p.death || (p.dead && 'Datum unbekannt'), p.deathPlace)),
       ...assumed.has(cur) ? fact('Ort vermutet', `${TOWN.get(assumed.get(cur).place).name} (${whence(assumed.get(cur))})`) : [],
+      ...fact('Beruf', ...jobLines(cur)),
       ...kinsfolk('Eltern', of(parents, cur), x => role(x, cur)), ...kinsfolk('Partner', of(mates, cur)), ...kinsfolk('Kinder', of(kids, cur)), ...kinsfolk('Geschwister', siblings(cur)),
       ...fact('Stand', dot(p.level), LEVEL[p.level] + knownBy(p)), ...(low && !SURE.has(low) ? fact('Verbindung', dot(low), LEVEL[low]) : [])));
   $('side').scrollTop = 0;
@@ -1525,7 +1529,8 @@ function detail() {
   const missing = [!p.birth && 'Geburtsdatum', !p.birthPlace && 'Geburtsort', p.dead && !p.death && 'Sterbedatum', p.dead && !p.deathPlace && 'Sterbeort', !p.surname && 'Geburtsname', of(roots, cur).length < 2 && (of(roots, cur).length ? 'ein Elternteil' : 'beide Eltern')].filter(Boolean);
   box.replaceChildren(el('h2', {}, p.name), el('p', {}, dot(p.level), LEVEL[p.level] + knownBy(p)),
     el('dl', {}, ...fact('Familie', p.surname), ...fact('Geboren', p.birth, p.birthPlace), ...fact('Gestorben', p.death || (p.dead && 'Datum unbekannt'), p.deathPlace),
-      ...assumed.has(cur) ? [el('dt', {}, 'Ort vermutet'), el('dd', {}, `${TOWN.get(assumed.get(cur).place).name} (${whence(assumed.get(cur))})`)] : []),
+      ...assumed.has(cur) ? [el('dt', {}, 'Ort vermutet'), el('dd', {}, `${TOWN.get(assumed.get(cur).place).name} (${whence(assumed.get(cur))})`)] : [],
+      ...jobsOf(cur).length ? [el('dt', {}, 'Beruf'), el('dd', {}, ...jobLines(cur))] : []),
     p.note ? el('p', {}, p.note) : '', ...link(cur),
     ...block('Eltern', of(parents, cur).map(p => [...person(p), role(p, cur) && el('small', {}, el('br'), role(p, cur)), ...prose(rel.get(p + '>' + cur).roleText)])),
     ...block('Partner', of(mates, cur).map(m => { const r = rel.get(cur + '=' + m); return [...person(m), r && (r.married || r.marriedPlace) && el('small', {}, el('br'), 'Heirat ' + [date(r.married), r.marriedPlace].filter(Boolean).join(', ')), !r && el('small', {}, el('br'), 'Gemeinsame Kinder, keine Heirat eingetragen')]; })),
