@@ -758,15 +758,13 @@ function wrap(words, max, f) {
   for (const w of words) { if (wide(w, true) * f > max) return null; const t = line ? line + ' ' + w : w; if (wide(t, true) * f <= max) line = t; else { out.push(line); line = w; } }
   return [...out, line];
 }
-// Größe des kleinen Buchs im Feld, 0 = kein Platz oder keine Geschichte. Der Name geht vor (n.tight)
-const bookAt = (n, z) => { const s = Math.min(1, deep(n.g) * z / 60); return n.tight || !told(n.id) || (n.b - n.a) * inner(n.g + 1) * z < 44 || s < .55 ? 0 : s; };
 function letter() {
   lettered = C.z; const z = C.z; written = [];
   // Zeilen für ein Feld, oder null, wenn der Text in dieser Größe nicht passt
-  const lay = (n, s, yr, f, across, most, keep = 0) => {       // keep: Platz, der außen für das Buch frei bleibt
+  const lay = (n, s, yr, f, across, most) => {
     const span = n.b - n.a, r = inner(n.g), d = deep(n.g), pad = 1.5 / z + 1.5, lh = f * 1.2, room = across ? d - pad : span * (r + pad) - pad;
     for (let k = 1 + !!yr; k <= most && k * lh <= room; k++) {
-      const max = across ? span * (r + d / 2 - k * lh / 2) - 2 * pad : d - 2 * pad - keep / z, ls = wrap(s.split(/\s+/), max, f);
+      const max = across ? span * (r + d / 2 - k * lh / 2) - 2 * pad : d - 2 * pad , ls = wrap(s.split(/\s+/), max, f);
       if (ls && ls.length + !!yr <= k && !(yr && wide(yr, false) * f > max)) return [...ls.map(t => ({ t })), ...yr ? [{ t: yr, y: true }] : []];
     }
     return null;
@@ -788,7 +786,7 @@ function letter() {
   let top = 15, short = false, closed = false; const seen = new Map(), now = performance.now(), deepIn = z >= 2.4; let fresh = 0;
   for (let g = 1; ; g++) {
     const ring = shown.filter(n => n.g === g); if (!ring.length) break;
-    for (const n of ring) { n.parts ||= parts(n); n.tight = false; }
+    for (const n of ring) n.parts ||= parts(n);
     const cap = g < 3 ? 15 : 13; let fit = null, rich = false;
     if (!closed) {
       if (!short) { fit = whole(ring, 'full', Math.min(top, cap), 9) || (g > 3 ? whole(ring, 'brief', Math.min(top, cap), 8) : null); rich = !!fit; }
@@ -805,12 +803,6 @@ function letter() {
           for (let q = big; q >= min; q--) { const t = lay(n, s, yr, q / z, a, 5); if (t) { ls = t; px = q; across = a; break find; } }
       }
       if (!ls) return;
-      const book = across ? 0 : 20 * bookAt(n, z);
-      if (book) {                                                       // Name neben dem Buch, sonst ohne Buch
-        const { name, full, y } = n.parts; let t = null;
-        for (const [s, yr] of !fit || rich ? [[name, y], [name, ''], [full, y], [full, '']] : [[n.parts.first, '']]) for (let q = px, least = Math.max(8, px - 2); q >= least && !t; q--) if ((t = lay(n, s, yr, q / z, false, 5, book))) { ls = t; px = q; }
-        n.tight = !t;
-      }
       const since = named.get(n) ?? start; seen.set(n, since); written.push({ n, ls, px, across, since });
     });
   }
@@ -845,7 +837,7 @@ function ink() {
   for (const { n, ls, px, across, since } of written) {
     const k = calm.matches || !since ? 1 : Math.max(0, Math.min(1, (now - since) / 350)); if (k < 1) busy = true;
     const alpha = (1 - (1 - k) ** 2) * (year && n && n.state !== 'sure' && n.state !== 'guess' ? .38 : 1), lh = px * 1.2, rows = ls.length; if (!alpha) continue;
-    const c = n ? (n.a + n.b) / 2 : 0, r = n ? (inner(n.g) + deep(n.g) / 2) * z - (across ? 0 : 10 * bookAt(n, z)) : 0, half = n ? Math.max(deep(n.g), (n.b - n.a) * inner(n.g + 1)) * z : R0 * z, mx = x + r * Math.cos(c), my = y + r * Math.sin(c);
+    const c = n ? (n.a + n.b) / 2 : 0, r = n ? (inner(n.g) + deep(n.g) / 2) * z : 0, half = n ? Math.max(deep(n.g), (n.b - n.a) * inner(n.g + 1)) * z : R0 * z, mx = x + r * Math.cos(c), my = y + r * Math.sin(c);
     if (mx < -half || mx > w + half || my < -half || my > h + half) continue;
     ls.forEach((l, i) => {
       const size = l.y ? Math.max(px * .8, 8) : px; pen2(size, !l.y); c2.globalAlpha = alpha * (l.y ? .72 : 1);
@@ -857,12 +849,19 @@ function ink() {
       }
     });
   }
-  // Kleines Buch in der Ecke außen, sobald das Feld groß genug ist
+  // Kleines Buch ganz außen in der Ecke. Es verschiebt nie einen Namen: Läge es auf der Schrift, bleibt es weg
+  const texts = new Map(written.map(w => [w.n, w]));
   for (const n of shown) {
-    const R = (inner(n.g) + deep(n.g)) * z, s = bookAt(n, z); if (!s) continue;
-    const a = n.b - 15 * s / R, q = R - 12 * s, t = a + Math.PI / 2, u = Math.cos(t) * f * s, v = Math.sin(t) * f * s;
+    if (!told(n.id)) continue;
+    const s = .6, R = (inner(n.g) + deep(n.g)) * z, q = R - 8, side = (n.b - n.a) * q / 2 - 9, up = deep(n.g) * z / 2 - 8, w = texts.get(n); if (side < 5 || up < 8) continue;
+    const lh = w && w.px * 1.2, flip = Math.cos((n.a + n.b) / 2) < 0 ? -1 : 1;
+    if (w && w.ls.some((l, i) => {                                      // Abstand jeder Zeile zum Buch, längs und quer zur Schrift
+      const size = l.y ? Math.max(w.px * .8, 8) : w.px, half = wide(l.t, !l.y) * size / 2, row = (i - (w.ls.length - 1) / 2) * lh;
+      const [along, off] = w.across ? [side, up + row] : [up, side - flip * row]; return along - 5 < half && Math.abs(off) < size * .4 + 4;
+    })) continue;
+    const a = n.b - 9 / q, t = a + Math.PI / 2, u = Math.cos(t) * f * s, v = Math.sin(t) * f * s;
     c2.setTransform(u, v, -v, u, (x + q * Math.cos(a)) * f, (y + q * Math.sin(a)) * f); c2.translate(-7.5, -6);
-    c2.globalAlpha = year && n.state !== 'sure' && n.state !== 'guess' ? .38 : .8; c2.strokeStyle = ground2.ink; c2.lineWidth = 1.4; c2.lineJoin = 'round'; c2.stroke(new Path2D(BOOK));
+    c2.globalAlpha = year && n.state !== 'sure' && n.state !== 'guess' ? .38 : .75; c2.strokeStyle = ground2.ink; c2.lineWidth = 1.6; c2.lineJoin = 'round'; c2.stroke(new Path2D(BOOK));
   }
   return busy;
 }
