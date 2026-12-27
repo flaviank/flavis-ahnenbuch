@@ -276,6 +276,9 @@ def load(path):
     relations = [dict(kind=r["kind"], a=r["a"], b=r["b"], married=r.get("married"), marriedPlace=r.get("married_place"),
                       origin=r["origin"], level="beleg" if r["id"] in rel_proof else lift(origin_level(r["origin"]), r["id"] in rel_register and not STRUCK.search(r["origin"] or "")))
                  for r in t["relation"] if not r["refuted"] and r["a"] in ids and r["b"] in ids]
+    for r in relations:                                                 # nur vermutet: die Ansicht strichelt alles, was daran hängt
+        if r["level"] == "hinweis" and GUESS.search(r["origin"] or ""):
+            r["guess"] = True
     return dict(people=out, relations=relations, questions=questions, documents=documents,
                 pending=[e for e in pending if e["person"] in ids], registerOdd=odd), secrets, numbers
 

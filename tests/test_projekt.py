@@ -85,6 +85,16 @@ class ProjectTest(unittest.TestCase):
             data = bauen.load(book)[0]
             self.assertEqual(next(p["level"] for p in data["people"] if p["id"] == person), level, pages)
 
+    def test_guessed_links(self):
+        sys.path.insert(0, str(self.copy / "ansicht"))
+        self.addCleanup(sys.path.remove, str(self.copy / "ansicht"))
+        self.addCleanup(sys.modules.pop, "bauen", None)
+        import bauen
+        data = bauen.load(self.copy / "beispiel" / "forschungsbuch" / "research.db")[0]
+        name = {p["id"]: p["name"] for p in data["people"]}
+        # Nur die vermutete Verbindung selbst, unsichere ohne dieses Wort und belegte nicht
+        self.assertEqual([(name[r["a"]], name[r["b"]]) for r in data["relations"] if r.get("guess")], [("Kilian Kipfelberger", "Korbinian Kipfelberger")])
+
     def test_index_is_no_document(self):
         sys.path.insert(0, str(self.copy / "ansicht"))
         self.addCleanup(sys.path.remove, str(self.copy / "ansicht"))

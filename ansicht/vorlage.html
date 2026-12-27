@@ -64,6 +64,10 @@ h1{font-size:27px;font-style:italic}
 #rose path,#rose circle{vector-effect:non-scaling-stroke}
 .cell{cursor:pointer;outline:none;stroke:var(--bg);stroke-width:.8;fill:color-mix(in oklab,var(--c) var(--mix),var(--bg))}
 .cell.beleg{--mix:100%}.cell.familie{--mix:53%}.cell.hinweis{--mix:30%}
+/* Nur vermutet verbunden: Strichelung über der Farbe, die Farbe zeigt weiter den Stand der Person selbst */
+#dashes path{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-dasharray:5 4;opacity:.8;pointer-events:none}.year #dashes{display:none}
+.key.vague{background:none;border:1.5px dashed var(--ink)}
+.card.vague{outline:1.5px dashed var(--ink);outline-offset:-5px}.card.vague.focus{outline-color:var(--on)}
 .cell:hover{stroke:var(--ink);stroke-width:1.5}
 .cell.way{stroke:var(--ink);stroke-width:1.5}
 .cell.sel{stroke:var(--ink);stroke-width:2.25}
@@ -335,9 +339,9 @@ body.lift{padding-bottom:70vh}
 <section id="kreis">
 <div class="head"><p id="kinfo" role="status"></p>
 <button id="kall" hidden>Alle Jahre</button>
-<ul class="keys level"><li title="Dokument vorhanden, persönlich bekannt, amtlich beglaubigt oder im Register gefunden. Was genau, steht bei der Person."><span class="key beleg"></span>Sicher</li><li><span class="key familie"></span>Laut Familie</li><li><span class="key hinweis"></span>Unsicher</li><li class="told" hidden><svg class="book" viewBox="0 0 15 12" aria-hidden="true"><path/></svg>Mit Geschichte</li></ul>
+<ul class="keys level"><li title="Dokument vorhanden, persönlich bekannt, amtlich beglaubigt oder im Register gefunden. Was genau, steht bei der Person."><span class="key beleg"></span>Sicher</li><li><span class="key familie"></span>Laut Familie</li><li><span class="key hinweis"></span>Unsicher</li><li class="vague" title="Hier steckt eine Vermutung in der Verbindung. Die Farbe zeigt, wie gut die Person selbst belegt ist." hidden><span class="key vague"></span>Nur vermutet verbunden</li><li class="told" hidden><svg class="book" viewBox="0 0 15 12" aria-hidden="true"><path/></svg>Mit Geschichte</li></ul>
 <ul class="keys when"><li><span class="key sure"></span>Lebte, Jahre bekannt</li><li><span class="key guess"></span>Lebte wohl, geschätzt</li><li><span class="key off"></span>Lebte nicht</li><li><span class="key gap"></span>Unbekannt</li></ul></div>
-<div id="disc" class="stage"><svg id="rose" role="group" aria-label="Stammbaum als Fächer"><g id="turn"><g id="cells"></g></g></svg><canvas id="names" aria-hidden="true"></canvas><div id="tip" class="tip" hidden></div></div>
+<div id="disc" class="stage"><svg id="rose" role="group" aria-label="Stammbaum als Fächer"><g id="turn"><g id="cells"></g><g id="dashes" aria-hidden="true"></g></g></svg><canvas id="names" aria-hidden="true"></canvas><div id="tip" class="tip" hidden></div></div>
 <div id="years" class="low" role="slider" tabindex="0" aria-label="Jahr wählen" hidden></div>
 <div class="tools low"><label>Generationen <select id="rings"></select></label><button id="kminus" aria-label="Verkleinern">−</button><button id="kplus" aria-label="Vergrößern">+</button><button id="kfit" aria-label="Einpassen" title="Einpassen">Einpassen</button><button id="kyears" aria-expanded="false" aria-controls="years" title="Wer lebte in welchem Jahr?">Jahre</button><button id="khome" title="Zur Ausgangsperson"></button></div>
 </section>
@@ -440,11 +444,18 @@ const family = p => p.surname || 'Geburtsname offen';
 const SURE = new Set(['beleg', 'bekannt']);                                  // Papier oder Wissen aus erster Hand: nie das schwächste Glied
 // In Kreis und Baum reichen drei Stufen, die genaue steht bei der Person
 const ROUGH = { beleg: 'Sicher', familie: 'Laut Familie', hinweis: 'Unsicher' }, rough = l => ROUGH[l] ? l : LEVEL[l] ? 'beleg' : l;
+// Eine Vermutung in der Verbindung macht alles dahinter unsicher, auch wenn die Person selbst gut belegt ist
+const VAGUE = 'Nur vermutet verbunden', GUESSED = D.relations.some(r => r.guess);
+// Immer von der Ausgangsperson aus: mit ihr verbunden, aber nur über eine Vermutung. Wer gar nicht verbunden ist, zählt nicht dazu
+let guessed = null, guessedFrom = null;
+const linked = all => { const ok = new Set([start]); for (const x of ok) for (const y of [...of(parents, x), ...of(kids, x), ...of(mates, x)]) if (all || ![x + '>' + y, y + '>' + x, x + '=' + y].some(k => rel.get(k)?.guess)) ok.add(y); return ok; };
+const shaky = id => { if (guessedFrom !== start) { const firm = linked(false); guessedFrom = start; guessed = new Set([...linked(true)].filter(x => !firm.has(x))); } return guessed.has(id); };
 const dot = l => el('span', { className: 'dot ' + l, title: LEVEL[l] });
 // Wer eine Geschichte hat, entscheidet read_lives() in bauen.py. Aufgeschlagenes Buch, 15 mal 12 Punkte
 const BOOK = 'M7.5 2.4C5.6 1 3.3.7 1 1v9.2c2.3-.3 4.6 0 6.5 1.4 1.9-1.4 4.2-1.7 6.5-1.4V1C11.7.7 9.4 1 7.5 2.4ZM7.5 2.4v9.2';
 const told = id => !!(D.wiki && D.lives[id]?.story), TALES = D.people.map(p => p.id).filter(told).sort((a, b) => D.lives[b].words - D.lives[a].words || a - b);
 for (const n of document.querySelectorAll('.book path')) n.setAttribute('d', BOOK);
+for (const n of document.querySelectorAll('li.vague')) n.hidden = !GUESSED;
 for (const n of document.querySelectorAll('.told,[data-view=geschichten]')) n.hidden = !TALES.length;
 const go = (id, label) => el('button', { className: 'link', onclick: () => open(id) }, label || P.get(id).name);
 const web = u => /^https?:\/\//i.test(u || '') ? el('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, 'Fundstelle öffnen') : null;
@@ -630,7 +641,7 @@ function tree() {
   $('world').replaceChildren(svg, ...cards.map(c => {
     const pos = `left:${c.x - (c.id ? W : NW) / 2}px;top:${c.y}px`;
     if (!c.id) { const n = el('div', { className: 'card none' }, c.cap); n.style.cssText = pos; return n; }
-    const p = P.get(c.id), n = el('button', { className: 'card' + (c.id === cur ? ' focus' : '') + (told(c.id) ? ' told' : ''), title: c.cap || (c.tag ? `${p.name}, ${c.tag}` : p.name), onclick: () => { if (!T.moved) open(c.id); } },
+    const p = P.get(c.id), n = el('button', { className: 'card' + (c.id === cur ? ' focus' : '') + (told(c.id) ? ' told' : '') + (shaky(c.id) ? ' vague' : ''), title: (c.cap || (c.tag ? `${p.name}, ${c.tag}` : p.name)) + (shaky(c.id) ? ', ' + VAGUE.toLowerCase() : ''), onclick: () => { if (!T.moved) open(c.id); } },
       el('b', {}, el('span', { className: 'dot ' + rough(p.level), title: LEVEL[p.level] }), p.name), el('small', {}, c.cap || life(p)),
       told(c.id) && bookmark(), c.tag && el('i', { className: 'role' }, c.tag),
       of(parents, c.id).some(x => !shown.has(x)) && el('i', { className: 'up', title: 'Weitere Eltern' }, '▲'),
@@ -652,7 +663,7 @@ function fit() {
 }
 $('plus').onclick = () => T.scale(1.25); $('minus').onclick = () => T.scale(.8); $('fit').onclick = fit; $('home').onclick = () => open(start);
 $('up').onchange = $('down').onchange = tree;
-$('proofs').innerHTML = Object.entries(ROUGH).map(([l, text]) => `<li><svg aria-hidden="true"><path class="proof ${l}" d="M0 2H34"/></svg>${text}</li>`).join('');
+$('proofs').innerHTML = Object.entries(ROUGH).map(([l, text]) => `<li><svg aria-hidden="true"><path class="proof ${l}" d="M0 2H34"/></svg>${text}</li>`).join('') + (GUESSED ? `<li><span class="key vague"></span>${VAGUE}</li>` : '');
 
 // ---------- Kreis: Vorfahren als Fächer, unten offen ----------
 const NS = 'http://www.w3.org/2000/svg', FAN = 210 * Math.PI / 180, R0 = 74;
@@ -667,7 +678,7 @@ const trees = new Map();
 function pedigree(root) {
   if (trees.has(root)) return trees.get(root);
   const m = new Map(), grow = (id, g, child) => {
-    const n = { id, g, child, ps: [] }; if (!m.has(id)) m.set(id, n);
+    const n = { id, g, child, ps: [], get vague() { return shaky(id); } }; if (!m.has(id)) m.set(id, n);
     for (let c = child; c; c = c.child) if (c.id === id) return n;      // Schutz vor Kreisbezügen
     n.ps = of(roots, id).map(p => grow(p, g + 1, n));
     if (n.ps.length === 1) n.ps[rank(n.ps[0].id) === 2 ? 'unshift' : 'push']({ id: null, g: g + 1, child: n, ps: [] });
@@ -714,10 +725,14 @@ function circle() {
     const act = (n, id, label) => { n.setAttribute('role', 'button'); n.setAttribute('tabindex', 0); n.setAttribute('aria-label', label); n.addEventListener('click', () => { if (!C.moved) open(id); }); n.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(id); } }); return n; };
     $('cells').replaceChildren(...shown.map(n => {
       const r = inner(n.g), R = r + deep(n.g), p = P.get(n.id);
-      n.el = act(svg('path', { class: 'cell ' + rough(p.level), style: `--c:${hue(n.line.no)}`, d: `M${at(R, n.a)}A${arc(R, n.a, n.b)}L${at(r, n.b)}A${arc(r, n.b, n.a)}Z` }), n.id, `${p.name}, ${life(p)}, ${role(n.id, n.child.id) || GEN(n.g)}, ${LEVEL[p.level]}${told(n.id) ? ', mit Geschichte' : ''}`);
+      n.el = act(svg('path', { class: 'cell ' + rough(p.level), style: `--c:${hue(n.line.no)}`, d: `M${at(R, n.a)}A${arc(R, n.a, n.b)}L${at(r, n.b)}A${arc(r, n.b, n.a)}Z` }), n.id, `${p.name}, ${life(p)}, ${role(n.id, n.child.id) || GEN(n.g)}, ${LEVEL[p.level]}${n.vague ? ', ' + VAGUE.toLowerCase() : ''}${told(n.id) ? ', mit Geschichte' : ''}`);
       n.el.addEventListener('pointermove', e => tip(n, e)); n.el.addEventListener('pointerleave', () => { $('tip').hidden = true; });
       return n.el;
     }), act(svg('circle', { class: 'mid', r: R0 - 3 }), mid, P.get(mid).name + ', in der Mitte'));
+    $('dashes').replaceChildren(...shown.filter(n => n.vague).map(n => {
+      const e = Math.min(2.5, deep(n.g) / 6, (n.b - n.a) * inner(n.g) / 6), r = inner(n.g) + e, R = inner(n.g) + deep(n.g) - e, a = n.a + e / r, b = n.b - e / r;
+      return svg('path', { d: `M${at(R, a)}A${arc(R, a, b)}L${at(r, b)}A${arc(r, b, a)}Z` });
+    }));
     lifetimes(t);
     lettered = 0; fitCircle();
   }
@@ -746,7 +761,7 @@ function fitCircle() {
 }
 function tip(n, e) {
   if (C.moved && e.buttons) return; const p = P.get(n.id), box = $('tip'), s = $('disc').getBoundingClientRect();
-  box.replaceChildren(...[el('b', {}, p.name), el('span', {}, life(p)), p.birthPlace && el('span', {}, p.birthPlace), role(n.id, n.child.id) && el('span', {}, role(n.id, n.child.id)), el('span', { className: 'dim' }, `${GEN(n.g)} · ${LEVEL[p.level]}`), told(n.id) && el('span', { className: 'dim' }, 'Mit Geschichte'), when != null && el('span', { className: 'dim' }, fate(n.id))].filter(Boolean));
+  box.replaceChildren(...[el('b', {}, p.name), el('span', {}, life(p)), p.birthPlace && el('span', {}, p.birthPlace), role(n.id, n.child.id) && el('span', {}, role(n.id, n.child.id)), el('span', { className: 'dim' }, `${GEN(n.g)} · ${LEVEL[p.level]}`), n.vague && el('span', { className: 'dim' }, VAGUE), told(n.id) && el('span', { className: 'dim' }, 'Mit Geschichte'), when != null && el('span', { className: 'dim' }, fate(n.id))].filter(Boolean));
   box.hidden = false; const x = e.clientX - s.left, y = e.clientY - s.top;
   box.style.left = Math.max(4, x + 16 + box.offsetWidth > free($('disc')).w ? x - 16 - box.offsetWidth : x + 16) + 'px'; box.style.top = Math.max(4, Math.min(y + 16, s.height - box.offsetHeight - 4)) + 'px';
 }
@@ -924,14 +939,14 @@ function pick(y) {
 }
 function light() {
   if (when != null) when = strip ? Math.max(when, strip.from) : null;
-  const t = pedigree(mid), on = when != null, all = t.size - 1, whom = mid === start ? '' : ` von ${P.get(mid).name}`, sum = { sure: 0, guess: 0, off: 0, blank: 0 }, seen = new Set(shown.map(n => n.id)); let outside = 0;
+  const t = pedigree(mid), on = when != null, all = t.size - 1, whom = mid === start ? '' : ` von ${P.get(mid).name}`, maybe = [...t.values()].filter(n => n.vague).length, sum = { sure: 0, guess: 0, off: 0, blank: 0 }, seen = new Set(shown.map(n => n.id)); let outside = 0;
   $('kreis').classList.toggle('year', on); $('kall').hidden = !on;
   for (const n of shown) { n.state = on && n.id ? state(n.id, when) : ''; for (const k in sum) n.el.classList.toggle(k, n.state === k); }
   frame ||= requestAnimationFrame(scene);
   if (on) for (const n of t.values()) if (n.g) { const k = state(n.id, when); sum[k]++; if ((k === 'sure' || k === 'guess') && !seen.has(n.id)) outside++; }
   const lit = sum.sure + sum.guess, one = lit === 1;
   $('kinfo').replaceChildren(...on ? [el('b', {}, String(lit)), `${one ? 'Vorfahr' : 'Vorfahren'}${whom} ${one ? 'lebte' : 'lebten'} ${when}`, ...[sum.guess && `davon ${sum.guess} geschätzt`, outside && `${outside} weiter außen, nicht im Bild`, sum.blank && `bei ${sum.blank} fehlen die Jahre`].filter(Boolean).map(s => el('small', {}, s))]
-    : all ? [el('b', {}, String(all)), `${all === 1 ? 'Vorfahr' : 'Vorfahren'}${whom} in ${t.depth} ${t.depth === 1 ? 'Generation' : 'Generationen'}`] : [`Zu ${P.get(mid).name} sind keine Vorfahren eingetragen.`]);
+    : all ? [el('b', {}, String(all)), `${all === 1 ? 'Vorfahr' : 'Vorfahren'}${whom} in ${t.depth} ${t.depth === 1 ? 'Generation' : 'Generationen'}`, maybe && el('small', {}, `davon ${maybe} nur vermutet`)].filter(Boolean) : [`Zu ${P.get(mid).name} sind keine Vorfahren eingetragen.`]);
   if (!strip) return;
   const x = on ? (when - strip.from) / strip.span * 100 + '%' : '100%', box = $('years');
   strip.line.hidden = !on; strip.line.style.left = strip.knob.style.left = x; strip.knob.className = on ? '' : 'rest'; strip.knob.textContent = on ? when : 'alle Jahre';
@@ -1499,15 +1514,15 @@ const knownBy = x => x.level === 'bekannt' ? `, laut ${x.by}` : '';
 let chained = null;                                                         // auf oder zu, wie zuletzt gewählt. Vorher sind nur kurze Ketten offen
 function link(id) {
   const steps = id === start ? [] : chain(id); if (!steps.length) return [];
-  const levels = Object.keys(LEVEL), low = levels[Math.max(...steps.map(s => levels.indexOf(s.level)))], weak = steps.filter(s => s.level === low), first = weak[0], n = steps.length, name = x => P.get(x).name;
+  const levels = Object.keys(LEVEL), low = levels[Math.max(...steps.map(s => levels.indexOf(s.level)))], maybe = steps.filter(s => s.guess), weak = maybe.length ? maybe : steps.filter(s => s.level === low), first = weak[0], n = steps.length, name = x => P.get(x).name;
   const bond = s => `${name(s.p)} als ${role(s.p, s.k).split(',')[0] || kin(1, rank(s.p))} von ${name(s.k)}`;
   const text = SURE.has(low) ? [el('p', {}, low === 'beleg' ? (n === 1 ? 'Mit einem Dokument belegt.' : `Alle ${n} Schritte sind mit einem Dokument belegt.`) : n === 1 ? 'Persönlich bekannt' + knownBy(first) : `Alle ${n} Schritte sind sicher, mit einem Dokument oder persönlich bekannt.`)]
-    : [el('p', {}, n > 1 && weak.length === 1 && 'Schwächstes Glied: ', el('b', {}, LEVEL[low]), weak.length > 1 && (weak.length === n ? n === 2 ? ' bei beiden Schritten' : ` bei allen ${n} Schritten` : ` bei ${weak.length} von ${n} Schritten`)),
+    : [el('p', {}, n > 1 && weak.length === 1 && 'Schwächstes Glied: ', el('b', {}, maybe.length ? 'Nur Vermutung' : LEVEL[low]), weak.length > 1 && (weak.length === n ? n === 2 ? ' bei beiden Schritten' : ` bei allen ${n} Schritten` : ` bei ${weak.length} von ${n} Schritten`)),
       n > 1 && el('p', {}, weak.length > 1 && 'Der nächste davon: ', bond(first)), first.origin && el('p', {}, el('small', {}, 'Herkunft: ' + origin(first.origin))),
       n > 1 && weak.length === 1 && el('p', { className: 'dim' }, 'Die ganze Verbindung ist nur so sicher wie dieser Schritt.')];
   const list = n > 1 && el('details', { className: 'chain', open: chained ?? n <= 4 }, el('summary', {}, `Kette mit ${n} Schritten`), go(start), ...steps.flatMap(s => {
     const line = svg('svg', { 'aria-hidden': 'true' }, svg('path', { class: 'proof ' + s.level, d: 'M2 0V30' }));
-    return [el('div', { className: 'step' + (s === first && !SURE.has(low) ? ' worst' : '') }, line, [role(s.p, s.k).split(',')[0] || kin(1, rank(s.p)), LEVEL[s.level] + knownBy(s)].join(' · ')), el('div', {}, go(s.p), ' ', el('small', {}, life(P.get(s.p))))];
+    return [el('div', { className: 'step' + (s === first && !SURE.has(low) ? ' worst' : '') }, line, [role(s.p, s.k).split(',')[0] || kin(1, rank(s.p)), (s.guess ? 'Nur Vermutung' : LEVEL[s.level]) + knownBy(s)].join(' · ')), el('div', {}, go(s.p), ' ', el('small', {}, life(P.get(s.p))))];
   }));
   if (list) list.firstChild.addEventListener('click', () => { chained = !list.open; });
   return [el('h3', {}, 'Verbindung zu ' + name(start)), el('p', {}, kin(n, rank(id))), el('div', { className: 'verdict ' + low }, ...text), ...(list ? [list] : [])];
@@ -1524,7 +1539,7 @@ function brief(p, box) {
       ...assumed.has(cur) ? fact('Ort vermutet', `${TOWN.get(assumed.get(cur).place).name} (${whence(assumed.get(cur))})`) : [],
       ...fact('Beruf', ...jobLines(cur)),
       ...kinsfolk('Eltern', of(parents, cur), x => role(x, cur)), ...kinsfolk('Partner', of(mates, cur)), ...kinsfolk('Kinder', of(kids, cur)), ...kinsfolk('Geschwister', siblings(cur)),
-      ...fact('Stand', dot(p.level), LEVEL[p.level] + knownBy(p)), ...(low && !SURE.has(low) ? fact('Verbindung', dot(low), LEVEL[low]) : [])));
+      ...fact('Stand', dot(p.level), LEVEL[p.level] + knownBy(p)), ...(low && !SURE.has(low) ? fact('Verbindung', dot(low), steps.some(s => s.guess) ? VAGUE : LEVEL[low]) : [])));
   $('side').scrollTop = 0;
 }
 function detail() {

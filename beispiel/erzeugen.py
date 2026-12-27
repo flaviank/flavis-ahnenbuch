@@ -47,8 +47,11 @@ PEOPLE = {
     40: ("Kilian Kipfelberger", "Kipfelberger", "abt 1825", "Bamberg", "1888", "Passau", LEAD),
     48: ("Broder Wattjes", "Wattjes", "1822-06-06", "Husum", "1881-08-01", "Husum", REG),
     49: ("Wiebke Halligsen", "Halligsen", "1830-03-27", "Husum", "1895-11-11", "Husum", LEAD),
+    80: ("Veit Kipfelberger", "Kipfelberger", "abt 1790", "Bamberg", "1851-03-02", "Bamberg", REG),
     64: ("Vinzenz Tannhuber", "Tannhuber", "abt 1795", "Hallstatt", "1858-01-17", "Hallstatt", LEAD),
 }
+# Nur vermutete Eltern: ab hier strichelt die Ansicht, auch wenn die Person selbst belegt ist
+MAYBE = {40: "Vermutung: gleicher Name und Beruf, Herkunft aus Bamberg nicht belegt"}
 WED = {2: ("1986-06-14", "Linz"), 4: ("1955-05-07", "Linz"), 6: ("1959-08-22", "Husum"), 8: ("1922-10-10", "Hallstatt"), 10: ("1925-02-03", "Passau"), 16: ("1890-04-22", "Hallstatt")}
 PLACES = [("Hallstatt", "Oberösterreich", "Österreich", 47.5622, 13.6493), ("Linz", "Oberösterreich", "Österreich", 48.3064, 14.2861),
           ("Passau", "Bayern", "Deutschland", 48.5665, 13.4312), ("Bamberg", "Bayern", "Deutschland", 49.8988, 10.9028),
@@ -90,7 +93,7 @@ def main():
         ids[n] = call(*args)["id"]
     for n in PEOPLE:
         if n > 1:
-            call("relate", "parent", ids[n], ids[n // 2], "--origin", PEOPLE[n][6])
+            call("relate", "parent", ids[n], ids[n // 2], "--origin", MAYBE.get(n, PEOPLE[n][6]))
         if n % 2 == 0 and n + 1 in PEOPLE:
             call("relate", "spouse", ids[n], ids[n + 1], "--origin", PEOPLE[n][6], *(("--date", WED[n][0], "--place", WED[n][1]) if n in WED else ()))
     # Zwei mögliche Väter: der eingetragene Ehemann der Mutter und der leibliche Vater laut Familie

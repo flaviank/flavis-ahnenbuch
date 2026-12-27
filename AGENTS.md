@@ -98,7 +98,7 @@ Stief- und Pflegeeltern stehen in Baum und Personenkarte, zählen aber nicht als
 ## Wie sicher ist eine Angabe?
 Die Farbstärke in der Ansicht kommt aus der Herkunft (`--origin`) im Forschungsbuch, siehe `origin_level()` in `ansicht/bauen.py`:
 - Urkunde, Kirchenbuch, Matrik, Tauf-, Trau- und Sterbeeintrag, Heiratsbuch, Standesamt, Zivilstand, Register: Dokument vorhanden
-- steht „Vermutung“ oder „wahrscheinlich“ dabei: unsicher
+- steht „Vermutung“ oder „wahrscheinlich“ dabei: unsicher. Bei einer Beziehung strichelt die Ansicht zusätzlich diese Person und alle dahinter. So lässt sich eine gute Spur zeigen, wenn der Nutzer es möchte: Eltern mit ihrer eigenen Quelle anlegen, nur die Beziehung als „Vermutung: …“ mit kurzem Grund
 - „amtlich beglaubigt“ oder „kirchlich beglaubigt“, etwa im Ahnenpass: amtlich beglaubigt
 - `told by family`: laut Familie
 - alles andere, auch fremde Stammbäume und alles mit dem Wort „Index“: unsicher

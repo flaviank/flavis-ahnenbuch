@@ -104,6 +104,7 @@ Neues kommt nur dazu, wenn es etwas ersetzt oder in einen vorhandenen Platz pass
 - Ein Klick auf eine Person: In Kreis, Baum und Karte (`STAGES`) kommen kurze Details daneben (`brief()`), überall sonst die ganze Seite. Ohne Personenseiten zeigt `detail()` wie früher alles in den Details.
 - Eine Personenseite gehört zu dem Reiter, aus dem man kommt (`cameFrom`).
 - Drei Stufen in Kreis und Baum (`rough()`): sicher, laut Familie, unsicher. „Sicher“ sind Dokument, persönlich bekannt, amtlich beglaubigt und bejahte Registerfunde. Die genaue Stufe steht bei der Person und in der Forschung.
+- Gestrichelt heißt „nur vermutet verbunden“ und liegt über der Farbe: Die Farbe zeigt den Stand der Person, die Strichelung die Verbindung. `load()` setzt `guess` an Beziehungen, die unsicher sind und in deren Herkunft „Vermutung“ oder „wahrscheinlich“ steht. Alles dahinter ist mit gestrichelt, immer von der Ausgangsperson aus gerechnet, egal wer gerade in der Mitte steht (`shaky()`).
 - Die Forschung ist eingeklappt, jede Überschrift zeigt die Anzahl.
 - Am Handy kommt das Bild zuerst, darunter die Knöpfe in einer Zeile, dann die Legende.
 
