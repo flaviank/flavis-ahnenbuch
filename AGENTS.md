@@ -60,6 +60,8 @@ Außer der Nutzer möchte es anders:
    - Kein `[?]` in der Notiz einer Suche, wenn der Rest sicher ist: Sie lässt sich sonst nicht bestätigen. Das unsichere Wort getrennt eintragen.
    - Ein Heiratseintrag belegt oft beide Elternpaare. `relation-proof` verlangt aber eine Suche zu einer Frage über das Kind oder einen Partner. Daher für Braut und Bräutigam je eine Frage anlegen und den Fund bei beiden eintragen.
    - Dazuschreiben, ob der Name im Dokument stand oder ob nach einem schon vermuteten Namen gesucht wurde, und was abweicht.
+   - **Gegenprobe:** Bringt eine Suchmaske, ein Index oder eine Volltextsuche keinen Treffer, mit denselben Einstellungen einen Namen suchen, der dort sicher steht. In die Notiz: `Gegenprobe: NAME, gefunden` oder `nicht gefunden`. Klappt auch das nicht, war die Quelle so nicht durchsuchbar und die Suche zählt nicht als erledigt. War keine möglich, das dazuschreiben. Bei selbst gelesenen Seiten reicht, welche Bilder gelesen wurden und ob alle lesbar waren.
+   - **Blind gegenlesen:** Hängt eine Elternverbindung an einem einzigen, schwer lesbaren Eintrag, liest ihn vor dem Bestätigen ein zweites Modell, ohne die Vermutung zu kennen. Wie: `UNTERAGENTS.md`, „Blind gegenlesen“.
 4. Neue Orte in `orte.csv`, Taufe, Beruf und Wohnort in `ereignisse.csv`, Erzählenswertes in `geschichten.csv`, besondere Elternschaft in `eltern.csv`, Registerfunde ohne Bild in `register.csv`, Wissen aus erster Hand in `bekannt.csv`. Diese Dateien direkt bearbeiten.
 5. Vermutungen mit Für und Wider über `hypothesis-add` und `hypothesis-evidence`, nie als Tatsache.
 6. `backup`, `python3 ansicht/bauen.py`, `STAND.md` aktualisieren. Nach neuen Funden daran erinnern, den ganzen Ordner zu sichern.

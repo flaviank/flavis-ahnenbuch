@@ -22,7 +22,7 @@ Ahnenpässe, Stammbücher, Urkunden, Partezettel, Briefe und beschriftete Fotos 
 - **Kein Register im Band?** Zwei Seiten aufschlagen, die Jahre vergleichen und so abschätzen, wo der Eintrag liegen müsste.
 - **Schreibweisen** wechseln ständig, auch innerhalb einer Familie.
 - **Ein Stammbaum im Netz** ist ein guter Wegweiser. Belegt ist etwas erst mit dem Original.
-- **Kein Treffer** heißt nur, dass dort nichts gefunden wurde. Notiere, welche Jahre wirklich gelesen sind.
+- **Kein Treffer** heißt nur, dass dort nichts gefunden wurde. Notiere, welche Jahre wirklich gelesen sind. Bei Suchmasken zur Gegenprobe einen Namen suchen, der sicher drinsteht.
 
 ## Wenn es nicht weitergeht
 - **Adressbücher Jahr für Jahr vergleichen.** Steht die Frau plötzlich als „Witwe“ oder „Wwe.“ da, ist ihr Mann wahrscheinlich kurz davor gestorben. Das grenzt das Todesjahr ein, belegt es aber nicht: Adressbücher hinken oft ein Jahr nach.
