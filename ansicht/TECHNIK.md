@@ -40,6 +40,7 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
   - Eine Generation zeigt ihre Namen ganz oder gar nicht, nie einzelne Felder leer lassen. Erst ganz nah (`deepIn`) zählt das einzelne Feld.
   - Zuerst nur der erste Vorname, dann Vor- und Nachname (notfalls „M. Tannhuber“), dann weitere Vornamen und Jahre, wo Platz ist.
   - `least()` gibt die Mindestbreite je Generation vor, nach außen schmaler. Davon hängt ab, dass die Ringe nacheinander lesbar werden.
+  - Alle Namen einer Generation laufen in dieselbe Richtung, auch wenn quer mehr Text ins Feld passen würde. Nur ganz nah darf ein Feld ausweichen, wenn sein Name sonst nicht passt.
   - Neue Namen blenden weich ein (`come`), „+“ und „−“ vergrößern fließend (`glide`).
   - Der erste Vorname ist nicht immer der Rufname.
 - Adresse: `#kreis/PERSON/MITTE`.

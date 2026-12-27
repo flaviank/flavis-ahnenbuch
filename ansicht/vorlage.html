@@ -798,9 +798,9 @@ function letter() {
     ring.forEach((n, i) => {
       let ls = fit && fit.ls[i], px = fit && fit.px, across = fit && fit.across;
       if (!fit || rich) {
-        const { name, full, brief, y } = n.parts, big = fit ? Math.min(cap, fit.px + 2) : cap, modes = (n.b - n.a) * (inner(g) + deep(g) / 2) > deep(g) ? [true, false] : [false, true];
-        find: for (const [s, yr, min] of [[name, y, 10], [name, '', 10], [full, y, 10], [full, '', 9], ...fit ? [] : [[brief, '', 7]]])
-          for (let q = big; q >= min; q--) for (const a of modes) { const t = lay(n, s, yr, q / z, a, 5); if (t) { ls = t; px = q; across = a; break find; } }
+        const { name, full, brief, y } = n.parts, big = fit ? Math.min(cap, fit.px + 2) : cap, modes = fit ? [fit.across] : [g <= 3, g > 3];   // eine Richtung je Generation
+        find: for (const a of modes) for (const [s, yr, min] of [[name, y, 10], [name, '', 10], [full, y, 10], [full, '', 9], ...fit ? [] : [[brief, '', 7]]])
+          for (let q = big; q >= min; q--) { const t = lay(n, s, yr, q / z, a, 5); if (t) { ls = t; px = q; across = a; break find; } }
       }
       if (!ls) return;
       const since = named.get(n) ?? start; seen.set(n, since); written.push({ n, ls, px, across, since });
@@ -841,9 +841,9 @@ function ink() {
     if (mx < -half || mx > w + half || my < -half || my > h + half) continue;
     ls.forEach((l, i) => {
       const size = l.y ? Math.max(px * .8, 8) : px; pen2(size, !l.y); c2.globalAlpha = alpha * (l.y ? .72 : 1);
-      if (n && across) {                                                // im Bogen, Buchstabe für Buchstabe. Untere Hälfte umdrehen, damit nichts kopfsteht
-        const turn = Math.sin(c) > .01, d = turn ? -1 : 1, q = r + ((rows - 1) / 2 - i) * lh * d - .35 * px * d, cs = steps(l.t, !l.y);
-        for (const [ch, at] of cs) { if (ch === ' ') continue; const a = c + d * (at - cs.all / 2) * size / q, t = a + d * Math.PI / 2, u = Math.cos(t) * f, v = Math.sin(t) * f; c2.setTransform(u, v, -v, u, (x + q * Math.cos(a)) * f, (y + q * Math.sin(a)) * f); c2.fillText(ch, 0, 0); }
+      if (n && across) {                                                // im Bogen, Buchstabe für Buchstabe. Nie umdrehen: Der Fächer reicht nur 15 Grad unter die Waagrechte
+        const q = r + ((rows - 1) / 2 - i) * lh - .35 * px, cs = steps(l.t, !l.y);
+        for (const [ch, at] of cs) { if (ch === ' ') continue; const a = c + (at - cs.all / 2) * size / q, t = a + Math.PI / 2, u = Math.cos(t) * f, v = Math.sin(t) * f; c2.setTransform(u, v, -v, u, (x + q * Math.cos(a)) * f, (y + q * Math.sin(a)) * f); c2.fillText(ch, 0, 0); }
       } else {
         const t = n ? c + (Math.cos(c) < 0 ? Math.PI : 0) : 0, u = Math.cos(t) * f, v = Math.sin(t) * f; c2.setTransform(u, v, -v, u, mx * f, my * f); c2.fillText(l.t, 0, (i - (rows - 1) / 2) * lh + .35 * px);
       }
@@ -853,7 +853,7 @@ function ink() {
   for (const n of shown) {
     if (!told(n.id)) continue;
     const R = (inner(n.g) + deep(n.g)) * z, s = Math.min(1, deep(n.g) * z / 60); if ((n.b - n.a) * R < 44 || s < .55) continue;
-    const a = n.b - 15 * s / R, q = R - 12 * s, t = a + Math.PI / 2 + (Math.sin(a) > .01 ? Math.PI : 0), u = Math.cos(t) * f * s, v = Math.sin(t) * f * s;
+    const a = n.b - 15 * s / R, q = R - 12 * s, t = a + Math.PI / 2, u = Math.cos(t) * f * s, v = Math.sin(t) * f * s;
     c2.setTransform(u, v, -v, u, (x + q * Math.cos(a)) * f, (y + q * Math.sin(a)) * f); c2.translate(-7.5, -6);
     c2.globalAlpha = year && n.state !== 'sure' && n.state !== 'guess' ? .38 : .8; c2.strokeStyle = ground2.ink; c2.lineWidth = 1.4; c2.lineJoin = 'round'; c2.stroke(new Path2D(BOOK));
   }
