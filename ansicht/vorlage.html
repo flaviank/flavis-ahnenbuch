@@ -731,7 +731,7 @@ function circle() {
     }), act(svg('circle', { class: 'mid', r: R0 - 3 }), mid, P.get(mid).name + ', in der Mitte'));
     $('dashes').replaceChildren(...shown.filter(n => n.vague).map(n => {
       const e = Math.min(2.5, deep(n.g) / 6, (n.b - n.a) * inner(n.g) / 6), r = inner(n.g) + e, R = inner(n.g) + deep(n.g) - e, a = n.a + e / r, b = n.b - e / r;
-      return svg('path', { d: `M${at(R, a)}A${arc(R, a, b)}L${at(r, b)}A${arc(r, b, a)}Z` });
+      const line = svg('path', { d: `M${at(R, a)}A${arc(R, a, b)}L${at(r, b)}A${arc(r, b, a)}Z` }); line.thin = Math.min(deep(n.g), (n.b - n.a) * inner(n.g)); return line;
     }));
     lifetimes(t);
     lettered = 0; fitCircle();
@@ -840,7 +840,8 @@ function scene() {
     ground2 = { w: b.width, h: b.height, f, ink: getComputedStyle($('disc')).color }; $('names').width = Math.round(b.width * f); $('names').height = Math.round(b.height * f); stale = false;
   }
   $('turn').setAttribute('transform', `translate(${C.x} ${C.y}) scale(${C.z})`); $('tip').hidden = true;
-  if (C.z !== lettered) letter();
+  // In winzigen Feldern feiner stricheln, sonst verschwindet die Farbe darunter
+  if (C.z !== lettered) { for (const l of $('dashes').children) { const w = Math.max(.25, Math.min(1.4, l.thin * C.z / 16)); l.style.strokeWidth = w; l.style.strokeDasharray = `${w * 3.6} ${w * 2.9}`; } letter(); }
   if (ink()) frame = requestAnimationFrame(scene);
 }
 // Mitte jedes Buchstabens in der Zeile, für Schrift der Größe 1

@@ -496,6 +496,8 @@ def assume_places(data):
         for i in e["persons"] if e["place"] else ():
             known.setdefault(i, []).append(e)
     for r in data["relations"]:
+        if r.get("guess"):                                              # über eine bloße Vermutung wandert kein Ort
+            continue
         if r["kind"] == "spouse":
             near.setdefault(r["a"], []).append((r["b"], "partner"))
             near.setdefault(r["b"], []).append((r["a"], "partner"))

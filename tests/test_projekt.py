@@ -54,12 +54,12 @@ class ProjectTest(unittest.TestCase):
         event = lambda i, kind, date, place: dict(persons=[i], kind=kind, date=date, place=place)
         parent = lambda a, b, **more: dict(kind="parent", a=a, b=b, **more)
         data = dict(
-            people=[person(i) for i in range(1, 10)],
+            people=[person(i) for i in range(1, 11)],
             places=[dict(id="A", lat=1.0), dict(id="B", lat=2.0), dict(id="X", lat=None)],
             events=[event(1, "Tod", "1700", "B"), event(1, "Geburt", "1650", "A"), event(5, "Beruf", "", "X"), event(7, "Geburt", "1800", "X"), event(2, "Beruf", "1690", None)],
-            relations=[parent(2, 1), parent(3, 2), dict(kind="spouse", a=1, b=4), parent(5, 1), parent(6, 1, role="stief"), parent(8, 7)])
+            relations=[parent(2, 1), parent(3, 2), dict(kind="spouse", a=1, b=4), parent(5, 1), parent(6, 1, role="stief"), parent(8, 7), parent(9, 1, guess=True)])
         found = {e["persons"][0]: (e["place"], e["assumed"], e["by"]) for e in bauen.assume_places(data)}
-        # 2: Geburtsort des Kindes, der Beruf ohne Ort ändert nichts. 4: Partner. 3 (nur Vermutung), 5 (eigener Ort), 6 (Stiefkind) und 8 (Lage unklar) bleiben ohne.
+        # 2: Geburtsort des Kindes, der Beruf ohne Ort ändert nichts. 4: Partner. 3 (nur Vermutung), 5 (eigener Ort), 6 (Stiefkind), 8 (Lage unklar) und 9 (nur vermutet verbunden) bleiben ohne.
         self.assertEqual(found, {2: ("A", "kind", 1), 4: ("B", "partner", 1)})
 
     def test_family_records_count_as_documents(self):
