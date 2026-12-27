@@ -2,7 +2,7 @@
 
 Was sich für Nutzer geändert hat, das Neueste zuerst.
 
-## Noch nicht veröffentlicht
+## 1.6 (27.12.2026)
 - Personenseite: Mehrere Bilder hintereinander in einer Lebensgeschichte erscheinen als Galerie, etwa die Werke eines Malers. Ein Klick öffnet sie groß, mit den Pfeiltasten geht es zum nächsten Bild.
 - Kreis: Die Namen einer Generation laufen jetzt alle in dieselbe Richtung. Bisher standen einzelne quer oder andersherum. Das Buch-Zeichen ist kleiner und liegt nicht mehr auf dem Namen.
 - Der Beruf steht jetzt auch in den kurzen Details einer Person. Berufe und andere Ereignisse ohne Ort werden angezeigt, bisher fehlten sie auf der Website.
