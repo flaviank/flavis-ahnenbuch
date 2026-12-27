@@ -95,7 +95,7 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
 - Reiter `#geschichten`, gezeichnet von `tales()`. Zu sehen nur, wenn die Personenseiten an sind und es mindestens eine Geschichte gibt.
 - Wer hineinkommt, entscheidet `read_lives()`: ab `STORY` Wörtern eigenem Text, ohne Überschriften, Fußnoten und Bildunterschriften. `geschichte: ja` oder `nein` in der Kopfzeile geht vor. Der längste Text steht zuerst.
 - Mit Bild ist eine Kachel doppelt so breit. Kurze Kacheln füllen Lücken (`dense`), die Reihenfolge kann daher leicht abweichen.
-- Das kleine Buch (`BOOK`) steht im Kreis auf der Leinwand in der äußeren Ecke, sobald das Feld groß genug ist, im Baum auf der Karte.
+- Das kleine Buch (`BOOK`) steht im Kreis auf der Leinwand in der äußeren Ecke, sobald das Feld groß genug ist und der Name daneben passt (`bookAt`, `n.tight`), im Baum auf der Karte.
 
 ## Bedienung: Grundsätze
 Neues kommt nur dazu, wenn es etwas ersetzt oder in einen vorhandenen Platz passt. Im Zweifel weglassen.
