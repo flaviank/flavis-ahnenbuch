@@ -239,6 +239,9 @@ aside .lead{font:400 18px/1.4 var(--serif);margin:10px 0 14px}aside dd>div+div{m
 #seite .sources{counter-reset:s}#seite .sources li{counter-increment:s;display:flex;gap:10px;padding:4px 0;font-size:15px;border-radius:6px}#seite .sources li::before{content:counter(s);color:var(--dim);min-width:20px;text-align:right}#seite .sources li>span{flex:1}#seite .sources li.hit{background:var(--soft)}
 @media(max-width:900px){#seite{padding:14px 0 30px}#seite h2{font-size:36px}#seite .cols{display:flex;flex-direction:column;gap:26px}#seite .cols>*{width:100%}#seite .box{order:-1}#seite .course li{grid-template-columns:84px minmax(0,1fr)}}
 @media(max-width:560px){#seite .story figure{float:none;width:100%;margin:6px 0 18px}#seite .story figure img{max-height:340px}}
+/* Galerie: mehrere Bilder hintereinander im Text */
+#seite .story .works{clear:both;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:26px 22px;align-items:end;margin:14px 0 26px}#seite .story .works figure{float:none;width:auto;margin:0;align-self:end}#seite .story .works img{max-height:300px}
+@media(max-width:560px){#seite .story .works{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}#seite .story .works figure img{max-height:220px}}
 /* Vollansicht, immer dunkel */
 #viewer{color-scheme:dark;border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:#101310;color:var(--ink);font-size:16px;overscroll-behavior:contain}
 #viewer:focus-visible{outline:none}
@@ -1567,7 +1570,10 @@ function dossier() {
   const status = x => el('small', {}, dot(x.level), LEVEL[x.level] + knownBy(x)), a = year(p.birth), b = year(p.death), exact = [p.birth, p.death].every(s => /^\d{4}-\d\d-\d\d$/.test(s || ''));
   const age = a && b && ![p.birth, p.death].some(s => /[a-zäöü?]|\d{4}-\d{4}/i.test(s)) ? exact ? `mit ${b - a - (p.death.slice(5) < p.birth.slice(5))} Jahren` : `mit etwa ${b - a} Jahren` : '';
   const fact = (k, ...v) => { const x = v.filter(Boolean); return x.length ? [el('dt', {}, k), ...x.map(y => el('dd', {}, ...[y].flat()))] : []; };
-  const figure = i => { const d = byKey(i.doc), g = d.pages[i.page]; return el('figure', {}, el('button', { onclick: () => look(d, i.page, docs.includes(d) ? docs : [d]), ariaLabel: `${i.caption || d.title}, groß ansehen` }, cropped(i.box, el('img', { src: g.pretty || g.href || g.thumb, alt: i.caption || d.title }))), i.caption && el('figcaption', {}, i.caption)); };
+  const figure = (i, set) => { const d = byKey(i.doc), g = d.pages[i.page]; return el('figure', {}, el('button', { onclick: () => look(d, i.page, set || (docs.includes(d) ? docs : [d])), ariaLabel: `${i.caption || d.title}, groß ansehen` }, cropped(i.box, el('img', { src: g.pretty || g.href || g.thumb, alt: i.caption || d.title }))), i.caption && el('figcaption', {}, i.caption)); };
+  const blocks = tale.blocks.reduce((all, x) => { const last = all.at(-1); if (x.image && last?.works) last.works.push(x.image); else all.push(x.image ? { works: [x.image] } : x); return all; }, []);
+  const works = list => { if (list.length < 2) return figure(list[0]); const set = [...new Set(list.map(i => byKey(i.doc)))]; return el('div', { className: 'works' }, ...list.map(i => figure(i, set))); };
+  const hung = new Set(blocks.filter(x => x.works?.length > 1).flatMap(x => x.works.map(i => i.doc)));      // hängt schon in der Galerie, unten nicht noch einmal zeigen
   const point = n => el('sup', {}, el('button', { title: 'Zur Quelle', ariaLabel: `Quelle ${n}`, onclick: () => { const li = $('seite').querySelectorAll('.sources li')[n - 1]; for (const x of li.parentNode.children) x.classList.toggle('hit', x === li); li.scrollIntoView({ block: 'center' }); } }, String(n)));
   const toTown = id => { view = 'karte'; town = id; write(); show(); dock(true); };
   const inner = (text, to) => { const [kind, id] = to.split(':'); return kind === 'person' ? P.has(+id) ? go(+id, text) : text : kind === 'ort' ? TOWN.get(id)?.y != null ? el('button', { className: 'link', title: 'Auf der Karte zeigen', onclick: () => toTown(id) }, text) : text : el('a', { href: to, target: '_blank', rel: 'noopener noreferrer' }, text); };
@@ -1576,14 +1582,14 @@ function dossier() {
   const events = D.events.filter(e => !e.assumed && e.persons.includes(cur)).sort((x, y) => (x.date.match(/\d{4}.*/) || ['9999'])[0].localeCompare((y.date.match(/\d{4}.*/) || ['9999'])[0]));
   const jobs = [...new Set(events.filter(e => e.kind === 'Beruf' && e.text).map(e => e.text))];
   const section = (title, ...kids) => [el('h3', {}, title), ...kids.filter(Boolean)];
-  const tiles = docs.filter(d => d.pages[bestPage(d, cur)[0]].image).map(d => { const [n] = bestPage(d, cur); return el('li', {}, el('button', { className: 'tile', onclick: () => look(d, n, docs) }, el('span', { className: 'view' }, framed(d.pages[n])), el('b', {}, d.title), el('small', {}, day(d.date)))); });
+  const tiles = docs.filter(d => !hung.has(d.key) && d.pages[bestPage(d, cur)[0]].image).map(d => { const [n] = bestPage(d, cur); return el('li', {}, el('button', { className: 'tile', onclick: () => look(d, n, docs) }, el('span', { className: 'view' }, framed(d.pages[n])), el('b', {}, d.title), el('small', {}, day(d.date)))); });
   const papers = docs.filter(d => !d.pages[bestPage(d, cur)[0]].image).map(d => { const [n] = bestPage(d, cur); return el('li', {}, el('button', { className: 'link', onclick: () => look(d, n, docs) }, d.title), ' ', el('small', {}, day(d.date))); });
   const missing = [!p.birth && 'Geburtsdatum', !p.birthPlace && 'Geburtsort', p.dead && !p.death && 'Sterbedatum', p.dead && !p.deathPlace && 'Sterbeort', !p.surname && 'Geburtsname', of(roots, cur).length < 2 && (of(roots, cur).length ? 'ein Elternteil' : 'beide Eltern')].filter(Boolean);
   const text = el('div', { className: 'text' },
-    ...tale.blocks.length ? section('Leben', el('div', { className: 'story' }, ...tale.blocks.map(x => x.title ? el('h4', {}, x.title) : x.image ? figure(x.image) : el('p', {}, ...cited(x.text)))), !tale.gelesen && el('small', {}, 'Entwurf, von der Familie noch nicht gelesen')) : [],
+    ...tale.blocks.length ? section('Leben', el('div', { className: 'story' }, ...blocks.map(x => x.title ? el('h4', {}, x.title) : x.works ? works(x.works) : el('p', {}, ...cited(x.text)))), !tale.gelesen && el('small', {}, 'Entwurf, von der Familie noch nicht gelesen')) : [],
     ...p.note ? tale.blocks.length ? [el('details', {}, el('summary', {}, 'Notiz aus der Forschung'), ...prose(p.note))] : section('Was wir wissen', el('div', { className: 'story' }, ...prose(p.note))) : [],
     ...events.length ? section('Stationen', el('ul', { className: 'course' }, ...events.map(e => el('li', {}, el('time', {}, day(e.date) || 'ohne Datum'), el('div', {}, [e.kind, TOWN.get(e.place)?.name].filter(Boolean).join(' in '), e.text && el('small', {}, el('br'), e.text), e.stand === 'hinweis' && el('small', {}, el('br'), 'unsicher')))))) : [],
-    ...docs.length ? section('Bilder und Dokumente', tiles.length > 0 && el('ul', { className: 'pics' }, ...tiles), papers.length > 0 && el('ul', { className: 'papers' }, ...papers)) : [],
+    ...tiles.length || papers.length ? section('Bilder und Dokumente', tiles.length > 0 && el('ul', { className: 'pics' }, ...tiles), papers.length > 0 && el('ul', { className: 'papers' }, ...papers)) : [],
     ...link(cur),
     ...qs.some(q => q.open) || missing.length ? section('Was noch offen ist', el('ul', {}, ...qs.filter(q => q.open).map(q => el('li', {}, q.text)), missing.length ? el('li', {}, 'Es fehlt: ' + missing.join(', ')) : '')) : [],
     ...qs.length ? [el('details', { className: 'part' }, el('summary', {}, 'Fragen, Vermutungen und Suchen'), el('ul', {}, ...qs.map(q => el('li', {}, (q.open ? 'Offen: ' : 'Geklärt: ') + q.text, q.answer && el('p', {}, q.answer), ...hypos(q), searches(q)))))] : [],

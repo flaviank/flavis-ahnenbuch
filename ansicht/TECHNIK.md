@@ -90,6 +90,7 @@ Für alle, die etwas daran ändern. Neues immer mit `--beispiel` prüfen, auch i
 - Nur an, wenn in `AGENTS.local.md` die Zeile `Personenseiten: ja` steht (`wants_pages()`), im Beispiel immer.
 - Verweise hängen an Nummern (`person:12`, `ort:O003`). `read_lives()` prüft jeden, von kaputten bleibt der reine Text. „Erwähnt bei“ entsteht umgekehrt aus denselben Verweisen.
 - `read_lives()` in `bauen.py` liest `forschungsbuch/leben/NUMMER.md` (Aufbau in `LEBENSGESCHICHTEN.md`), macht aus Fußnoten `[[1]]` und meldet fehlende Bilder und Quellen. Ohne Datei steht dort die Notiz aus dem Forschungsbuch.
+- Zwei oder mehr Bilder hintereinander im Text fasst `dossier()` zur Galerie zusammen (`works`). Was dort hängt, fehlt unten bei „Bilder und Dokumente“.
 
 ## Geschichten, so funktioniert es
 - Reiter `#geschichten`, gezeichnet von `tales()`. Zu sehen nur, wenn die Personenseiten an sind und es mindestens eine Geschichte gibt.
