@@ -24,7 +24,7 @@ Du brauchst Python ab 3.9 und ein KI-Programm, das auf deinem Computer Dateien l
 2. Schreiben: „Lies AGENTS.md und richte alles ein.“
 3. Neuen Chat im selben Ordner öffnen und schreiben: „Hilf mir, meine Vorfahren zu finden.“
 
-Dann führt es dich durch den Anfang. Am meisten hilft, was du schon hast: Namen der Großeltern, Fotos von Ahnenpass, Stammbuch und Urkunden, eine GEDCOM-Datei. Tipps zum Fotografieren und Fragen für Eltern und Großeltern stehen in [Erste Schritte](ERSTE-SCHRITTE.md).
+Dann führt es dich durch den Anfang. Am meisten hilft, was du schon hast: Namen der Großeltern, Fotos von Ahnenpass, Stammbuch und Urkunden, eine GEDCOM-Datei. Fehlen Unterlagen, kannst du mit Sprachnotizen von Eltern, Großeltern oder anderen Verwandten anfangen. Eine Vorlage zum Einsprechen und Tipps zum Fotografieren stehen in [Erste Schritte](ERSTE-SCHRITTE.md).
 
 ## Im Alltag
 - **Dokument gefunden?** In den Chat geben oder den Dateipfad nennen. Der Agent legt es ab, liest es und trägt es ein.

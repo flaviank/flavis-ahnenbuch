@@ -3,6 +3,7 @@
 Was sich für Nutzer geändert hat, das Neueste zuerst.
 
 ## Noch nicht veröffentlicht
+- Einstieg ohne Unterlagen: Eine Vorlage für Sprachnotizen hilft, aus Familienerinnerungen einen ersten Stammbaum und eine Suchliste aufzubauen.
 - Kreis und Baum: Beruht eine Verbindung nur auf einer Vermutung, sind diese Person und alle dahinter gestrichelt umrandet. Die Farbe zeigt weiter, wie gut die Person selbst belegt ist. So bleiben auch unsichere Spuren sichtbar, ohne wie Tatsachen auszusehen.
 
 ## 1.6 (27.12.2026)

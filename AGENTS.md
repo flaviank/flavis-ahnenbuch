@@ -27,6 +27,7 @@ Steht im Forschungsbuch noch fast niemand, führe den Nutzer freundlich durch de
 1. Sag in zwei, drei Sätzen, wie es abläuft. Dann die Startfragen des Skills.
 2. Eltern und Großeltern aufnehmen. Bei Lebenden reichen Name und Verwandtschaft.
 3. Frag, was daheim liegt (Ahnenpass, Stammbuch, Urkunden, alte Fotos, GEDCOM-Datei), und gib kurze Tipps zum Fotografieren. Kommt ein Bild unscharf oder verkleinert an, sag es und bitte um die Originaldatei.
+   - Fehlen Unterlagen oder ein vorhandener Stammbaum, biete gleich die Sprachnotiz aus `ERSTE-SCHRITTE.md` an. Ein Gespräch mit Einverständnis, ein lokales Transkript oder Stichpunkte reichen. Halte die Aussagen mit Datum und erzählender Person in `unterlagen/AUSSAGEN.md` fest. Ordne sie als „laut Familie“ ein und halte Unsicherheiten und Widersprüche fest. Erfasse daraus zuerst die nahen Generationen und leite konkrete Fragen für `unterlagen/SUCHLISTE.md` ab. Bei Lebenden reichen Name und Verwandtschaft.
 4. Biete Fragen für Eltern, Großeltern oder andere Verwandte an: aus `unterlagen/FAMILIENFRAGEN.md` höchstens zehn passende, abgestimmt auf die Person und die Lücken im Baum, zum Ausdrucken oder Verschicken. Antworten kommen nach `unterlagen/AUSSAGEN.md`.
 5. Zeig früh ein Ergebnis: Ansicht erzeugen, sobald Eltern und Großeltern eingetragen sind.
 6. Sag am Ende jeder Runde, was du allein weitersuchst und welche eine Sache der Nutzer als Nächstes beitragen könnte. Halte in `STAND.md` fest, was vom Einstieg noch offen ist.
