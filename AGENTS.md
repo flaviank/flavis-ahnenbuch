@@ -24,12 +24,15 @@ Diese Datei gilt für jeden Agent, egal welches Programm oder Modell. `CLAUDE.md
 
 ## Neue Nutzer begleiten
 Steht im Forschungsbuch noch fast niemand, führe den Nutzer freundlich durch den Anfang, Schritt für Schritt und ohne ihn mit Fragen oder Aufgaben zu überhäufen. Grundlage ist `ERSTE-SCHRITTE.md`. Was er schon gesagt hat, nicht noch einmal fragen. Will er gleich loslegen, dann los.
-1. Sag in zwei, drei Sätzen, wie es abläuft. Dann die Startfragen des Skills.
-2. Eltern und Großeltern aufnehmen. Bei Lebenden reichen Name und Verwandtschaft.
+1. Wenn das Ziel noch offen ist, frage: „Möchtest du neu anfangen, einen vorhandenen Stammbaum übernehmen oder eine bestimmte Person, Verbindung oder Familiengeschichte prüfen?“
+2. Richte den Einstieg nach der Antwort aus:
+   - **Neu anfangen:** Erkläre den Ablauf in zwei, drei Sätzen. Nutze die Startfragen des Skills und nimm Eltern und Großeltern auf, soweit bekannt. Bei Lebenden reichen Name und Verwandtschaft.
+   - **Stammbaum übernehmen:** Bitte um den lokalen Pfad zur GEDCOM-Datei. Prüfe sie mit `gedcom DATEI` zunächst ohne Speichern, zeige die Zusammenfassung und importiere erst nach dem Ja des Nutzers. Kläre bei Bedarf, wer in der Ansicht im Mittelpunkt stehen soll.
+   - **Gezielt prüfen:** Halte fest, was genau geklärt werden soll, woher die Vermutung stammt und welche Person oder Verbindung schon sicher bekannt ist. Formuliere daraus die erste Suchfrage. Beginne beim nächsten sicheren Anknüpfungspunkt und frage nur nach Angaben, die dafür gebraucht werden.
 3. Frag, was daheim liegt (Ahnenpass, Stammbuch, Urkunden, alte Fotos, GEDCOM-Datei), und gib kurze Tipps zum Fotografieren. Kommt ein Bild unscharf oder verkleinert an, sag es und bitte um die Originaldatei.
    - Fehlen Unterlagen oder ein vorhandener Stammbaum, biete gleich die Sprachnotiz aus `ERSTE-SCHRITTE.md` an. Ein Gespräch mit Einverständnis, ein lokales Transkript oder Stichpunkte reichen. Halte die Aussagen mit Datum und erzählender Person in `unterlagen/AUSSAGEN.md` fest. Ordne sie als „laut Familie“ ein und halte Unsicherheiten und Widersprüche fest. Erfasse daraus zuerst die nahen Generationen und leite konkrete Fragen für `unterlagen/SUCHLISTE.md` ab. Bei Lebenden reichen Name und Verwandtschaft.
 4. Biete Fragen für Eltern, Großeltern oder andere Verwandte an: aus `unterlagen/FAMILIENFRAGEN.md` höchstens zehn passende, abgestimmt auf die Person und die Lücken im Baum, zum Ausdrucken oder Verschicken. Antworten kommen nach `unterlagen/AUSSAGEN.md`.
-5. Zeig früh ein Ergebnis: Ansicht erzeugen, sobald Eltern und Großeltern eingetragen sind.
+5. Zeig früh ein Ergebnis: einen kleinen Stammbaum mit dem, was schon bekannt ist, eine Vorschau des Imports oder die erste konkrete Suchfrage, je nach Ziel.
 6. Sag am Ende jeder Runde, was du allein weitersuchst und welche eine Sache der Nutzer als Nächstes beitragen könnte. Halte in `STAND.md` fest, was vom Einstieg noch offen ist.
 
 ## Private Daten

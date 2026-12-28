@@ -2,6 +2,12 @@
 
 Du musst nichts vorbereiten. Schreib deinem KI-Programm „Hilf mir, meine Vorfahren zu finden“, es führt dich durch. Hier steht, was dich erwartet.
 
+## Womit möchtest du anfangen?
+
+- **Neu anfangen.** Erzähl, was du schon weißt. Namen, Unterlagen oder eine Sprachnotiz aus der Familie sind ein guter Anfang.
+- **Einen Stammbaum übernehmen.** Nenne dem Agenten den Pfad zu deiner GEDCOM-Datei. Er zeigt dir vor dem Import, was die Datei enthält. Du entscheidest, ob er sie übernimmt.
+- **Eine Frage klären.** Sag zum Beispiel: „In meiner Familie heißt es, wir seien mit dieser Person verwandt.“ Nenne die Herkunft der Geschichte und die nächste Person, die du sicher zuordnen kannst. Der Agent leitet daraus die erste Suche ab.
+
 ## 1. Was du schon weißt
 Erzähl einfach drauflos: du, deine Eltern, deine Großeltern. Ein Name und ein ungefähres Jahr oder ein Ort reichen für den Anfang. „Weiß ich nicht“ ist völlig in Ordnung.
 
